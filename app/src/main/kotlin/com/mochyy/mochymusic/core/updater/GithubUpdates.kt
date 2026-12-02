@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.core.content.FileProvider
 import com.mochyy.mochymusic.BuildConfig
+import com.mochyy.mochymusic.core.Brand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
@@ -15,13 +16,10 @@ import java.net.URL
 const val GithubOwner = "realidkroo"
 const val GithubRepo = "Mochy-Music"
 
+// attribution only: the licence text and the contributor list belong to the upstream project,
+// so these keep pointing at it. anything promotional lives in core/Brand.kt instead.
 const val GithubProfileUrl = "https://github.com/$GithubOwner"
 const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
-const val InstagramUrl = "https://www.instagram.com/furfurrfoxx/"
-// Threads names follow the Instagram one
-const val ThreadsUrl = "https://www.threads.net/@furfurrfoxx"
-// dev spaces hides the discord row while this is blank
-const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
 
 private const val ReleasesApi =
     "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
@@ -104,6 +102,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
 
 /** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
 private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
+    // a build that doesn't take upstream updates never asks github anything
+    if (!Brand.UpdatesFromUpstream) return Result.success(emptyList())
     val deferred = synchronized(cacheLock) {
         if (!force) {
             val cached = cachedResult

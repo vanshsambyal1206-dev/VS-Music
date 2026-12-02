@@ -74,7 +74,7 @@ internal object GitHubReleases {
         }
         val target = File(folder, release.asset.replace(Regex("[^A-Za-z0-9._-]"), "-"))
         return try {
-            client.newCall(Request.Builder().url(release.url).header("User-Agent", "Mochy").build()).execute().use { response ->
+            client.newCall(Request.Builder().url(release.url).header("User-Agent", "VS Music").build()).execute().use { response ->
                 if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
                 copyCapped(response.body.byteStream(), target)
             }
@@ -107,7 +107,7 @@ internal object GitHubReleases {
     private fun apiRequest(url: String) = Request.Builder()
         .url(url)
         .header("Accept", "application/vnd.github+json")
-        .header("User-Agent", "Mochy")
+        .header("User-Agent", "VS Music")
         .build()
 
     // a release asset can be anything, so stop reading once it's past what a module zip could ever be

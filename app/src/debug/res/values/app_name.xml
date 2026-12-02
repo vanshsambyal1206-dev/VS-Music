@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">mochy Debug</string>
+    <string name="app_name">VS Music Debug</string>
+    <string name="app_name_launcher">VS Debug</string>
 </resources>

@@ -545,7 +545,7 @@ private fun HomeShell() {
         ) {
             Icon(
                 painter = painterResource(R.drawable.ic_mochy_mark),
-                contentDescription = "Mochy",
+                contentDescription = "VS Music",
                 tint = Color.White,
                 modifier = Modifier
                     .launchMarkTarget()
@@ -1856,7 +1856,7 @@ fun HomeScreen(
                     Box(contentAlignment = Alignment.CenterStart) {
                         Icon(
                             painter = painterResource(R.drawable.ic_mochy_mark),
-                            contentDescription = "Mochy",
+                            contentDescription = "VS Music",
                             tint = Color.White,
                             modifier = Modifier
                                 .launchMarkTarget()

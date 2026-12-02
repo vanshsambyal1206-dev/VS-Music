@@ -809,7 +809,7 @@ private fun newExportFile(context: Context, ext: String, monthLabel: String): Fi
     val dir = exportDir(context)
     dir.listFiles()?.filter { it.name != "carrier.png" && System.currentTimeMillis() - it.lastModified() > 60_000L }?.forEach { it.delete() }
     val slug = monthLabel.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "recap" }
-    return File(dir, "mochy-$slug-${System.currentTimeMillis()}.$ext")
+    return File(dir, "vs-music-$slug-${System.currentTimeMillis()}.$ext")
 }
 
 // the shared folders only take files without a permission from android 10 on
@@ -820,7 +820,7 @@ private suspend fun saveToGallery(context: Context, file: File, mimeType: String
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
             put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
-            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES) + "/Mochy")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, (if (isVideo) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES) + "/VS Music")
         }
         val collection = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
         val uri = context.contentResolver.insert(collection, values) ?: return@runCatching false

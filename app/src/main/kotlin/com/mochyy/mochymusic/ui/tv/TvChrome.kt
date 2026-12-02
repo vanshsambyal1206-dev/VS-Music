@@ -168,10 +168,10 @@ internal fun TvNowPlayingPill(
 
 // the places down the right edge; playlists live in the library
 internal enum class TvTab(val route: String, val icon: Any, val label: Int) {
-    Home(TvRoutes.Home, R.drawable.nav_mochy_outline, R.string.home),
+    Home(TvRoutes.Home, R.raw.home, R.string.home),
     Search(TvRoutes.Search, R.raw.search, R.string.search),
     Library(TvRoutes.Library, R.raw.lib, R.string.your_library),
-    Mochy(TvRoutes.Mochy, R.drawable.nav_mochy_outline, R.string.tv_mochy),
+    Mochy(TvRoutes.Mochy, R.drawable.ic_vs_mark, R.string.tv_mochy),
 }
 
 @Composable

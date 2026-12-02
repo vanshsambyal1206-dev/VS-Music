@@ -54,7 +54,6 @@ import kotlinx.coroutines.flow.first
 /** bump it when the terms change, and everyone is asked again before their next visit */
 internal const val StoreTermsVersion = 1
 
-private const val ReleasesUrl = "https://github.com/realidkroo/Mochy-Music/releases"
 private val WelcomeSurface = Color(0xFF1E1E1E)
 private val TermsShape = RoundedCornerShape(28.dp)
 private val ArtHeight = 210.dp
@@ -186,8 +185,12 @@ internal fun ForkNote(modifier: Modifier = Modifier) {
         Text(stringResource(R.string.module_store_fork_body), color = BrowserSoft, fontFamily = InterFontFamily, fontSize = 14.sp, lineHeight = 20.sp)
         ForkPart(stringResource(R.string.module_store_fork_users_title), stringResource(R.string.module_store_fork_users))
         ForkPart(stringResource(R.string.module_store_fork_devs_title), stringResource(R.string.module_store_fork_devs))
-        Spacer(Modifier.height(18.dp))
-        PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(ReleasesUrl) })
+        // the "get the official build" pill only shows when this build has a page of its own to point at
+        val ownPage = com.mochyy.mochymusic.core.Brand.RepoUrl
+        if (ownPage.isNotBlank()) {
+            Spacer(Modifier.height(18.dp))
+            PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(ownPage) })
+        }
     }
 }
 

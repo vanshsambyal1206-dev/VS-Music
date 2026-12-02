@@ -1,3 +1,6 @@
+// VS Music — forked app from Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
+// GPL-3.0. See NOTICE.md at the repo root for the full credit chain.
+
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import com.android.build.api.dsl.ApplicationExtension
 import java.util.Properties
@@ -29,7 +32,7 @@ extensions.configure<ApplicationExtension> {
         minSdk = 24
         targetSdk = 37
         versionCode = 74
-        versionName = "8.5.1 build#1313"
+        versionName = "8.5.2 build#1313"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true

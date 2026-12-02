@@ -338,8 +338,13 @@ class ModuleFeed @Inject constructor(
     }
 
     companion object {
-        // the worker's address (see the mochy-module-feed project); blank makes the browser say it isn't set up
-        const val FeedUrl = "https://mochy-module-feed.mochyy.workers.dev"
+        // The worker's address (see the mochy-module-feed project); blank makes the browser say it isn't set up.
+        //
+        // Blank here on purpose: that worker only answers builds signed with the upstream release key, so in
+        // this fork it can only ever show a page telling people to go and install the official app. With it
+        // blank the Module Store card leaves Settings and the store switches itself off; adding your own feed
+        // back is this one line, plus a server that accepts your signing key.
+        const val FeedUrl = ""
 
         private const val SessionKey = "session"
         private const val PrefsName = "module_browser"

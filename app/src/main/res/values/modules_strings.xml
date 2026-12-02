@@ -28,14 +28,14 @@
     <string name="module_remove_short">Remove</string>
     <string name="module_remove_title">Remove %1$s?</string>
     <string name="module_remove_body">Its settings and anything you added to it go with it. You can add it again any time.</string>
-    <string name="modules_find_more_body">A module is a service someone else runs. Mochy only asks it for songs, lyrics or a look, and it can\'t touch anything else in the app.</string>
+    <string name="modules_find_more_body">A module is a service someone else runs. VS Music only asks it for songs, lyrics or a look, and it can\'t touch anything else in the app.</string>
     <string name="modules_add_from_link">Add from a link</string>
     <string name="modules_link_hint">https://… or a GitHub project</string>
     <string name="modules_link_check">Check the link</string>
     <string name="modules_link_checking">Checking…</string>
     <string name="modules_link_not_a_link">That doesn\'t look like a link. It should start with https://</string>
     <string name="modules_link_unreachable">Couldn\'t reach that link. Check it and your connection, then try again.</string>
-    <string name="modules_link_not_a_module">That link answered, but it isn\'t a module Mochy can use.</string>
+    <string name="modules_link_not_a_module">That link answered, but it isn\'t a module VS Music can use.</string>
     <string name="modules_link_website">That\'s a website, not a module. If it\'s a Monochrome site, add it on Monochrome\'s page under Servers instead.</string>
     <string name="modules_add_from_file">Add from a file</string>
     <string name="modules_add_from_file_body">A module someone sent you as a .zip. A look works straight from the file, and so does one that brings its own code. Others that play songs or lyrics need their service online.</string>
@@ -65,7 +65,7 @@
     <string name="module_server_built_in">Built in</string>
     <string name="module_server_remove">Remove %1$s</string>
     <string name="module_server_add">Add a server</string>
-    <string name="module_server_add_body">Paste a Monochrome site, or its server\'s own link. Mochy checks that it can search there before adding it.</string>
+    <string name="module_server_add_body">Paste a Monochrome site, or its server\'s own link. VS Music checks that it can search there before adding it.</string>
     <string name="module_server_add_button">Find and add</string>
     <string name="module_server_finding">Looking for its server…</string>
     <string name="module_server_not_found">Couldn\'t find a Monochrome server there. Try the site\'s main page, or the server\'s own link.</string>
@@ -84,13 +84,13 @@
     <string name="module_info_version">Version</string>
     <string name="module_info_author">Author</string>
     <string name="module_info_status">Status</string>
-    <string name="module_info_built_in">Built into Mochy</string>
+    <string name="module_info_built_in">Built into VS Music</string>
     <string name="module_shader_problem">One of its shaders didn\'t load, so its player or bar shows the fallback there: %1$s</string>
     <string name="module_shader_needs_13">Its player shaders need Android 13, so this phone shows their fallbacks.</string>
     <string name="module_lyrics_shader_needs_13">Its custom lyrics shaders need Android 13, so this phone shows plain custom lyrics.</string>
-    <string name="module_glass_problem">Its glass didn\'t load, so the bars keep Mochy\'s frost: %1$s</string>
+    <string name="module_glass_problem">Its glass didn\'t load, so the bars keep VS Music\'s frost: %1$s</string>
     <string name="module_glass_needs_10">Its glass needs Android 10 or newer, so this phone uses the fallback.</string>
-    <string name="module_glass_needs_13">Its glass needs Android 13 or newer, so this phone keeps Mochy\'s frost.</string>
+    <string name="module_glass_needs_13">Its glass needs Android 13 or newer, so this phone keeps VS Music\'s frost.</string>
     <string name="module_look_covered">%1$s is on above this look, so where both change the same thing, %1$s wins.</string>
     <string name="module_look_raise">Put this look on top</string>
     <string name="module_data_saver_on">Data saver is on</string>
@@ -139,10 +139,10 @@
     <string name="module_items_nothing">There\'s nothing in there %1$s can use.</string>
     <string name="module_items_broken">What\'s in there is broken, so it can\'t run. Ask whoever made it for a fixed copy.</string>
     <string name="module_items_too_big">That\'s too big for %1$s to take.</string>
-    <string name="modules_file_not_signed">This module runs its own code, so it has to be signed with the same key as your Mochy, and this copy isn\'t. Get the one made for your build of Mochy.</string>
-    <string name="modules_code_broken">This module\'s code didn\'t start. It may be made for a different version of Mochy.</string>
+    <string name="modules_file_not_signed">This module runs its own code, so it has to be signed with the same key as your VS Music, and this copy isn\'t. Get the one made for your build of VS Music.</string>
+    <string name="modules_code_broken">This module\'s code didn\'t start. It may be made for a different version of VS Music.</string>
     <string name="modules_github_no_release">That GitHub project hasn\'t published a release yet. Ask whoever made it to publish one with the module\'s .zip attached.</string>
-    <string name="modules_github_no_module">The newest release has no module in it. Mochy looks for a .zip with \"mochyymodule\" in its name, like glass.mochyymodule.zip.</string>
+    <string name="modules_github_no_module">The newest release has no module in it. VS Music looks for a .zip with \"mochyymodule\" in its name, like glass.mochyymodule.zip.</string>
     <string name="skin_customise_row">Customise %1$s</string>
     <string name="skin_customise_title">Customise</string>
     <string name="skin_audio_lossy">Lossy</string>
@@ -159,7 +159,7 @@
     <string name="module_update_to">Update to %1$s</string>
     <string name="module_update_now">Update now</string>
     <string name="module_update_none">You\'re on the newest one. Checked %1$s.</string>
-    <string name="module_update_never">Mochy looks for a newer one a few times a day.</string>
+    <string name="module_update_never">VS Music looks for a newer one a few times a day.</string>
     <string name="module_update_from">From %1$s</string>
     <string name="module_update_check">Check for updates</string>
     <string name="module_updated">%1$s is up to date now.</string>
@@ -209,7 +209,7 @@
     <string name="module_browser_get">Get</string>
     <string name="settings_module_store">Module Store</string>
     <string name="module_store_welcome_title">Welcome to Module Store!</string>
-    <string name="module_store_welcome_body">Hello %1$s, welcome! We want to make Mochy better and easier to use, so we made a place to find modules from the community. There\'s one catch: you\'ll need to be in our Discord to use it. Before you go on, have a read of the terms below, including what we take from your Discord account.</string>
+    <string name="module_store_welcome_body">Hello %1$s, welcome! We want to make VS Music better and easier to use, so we made a place to find modules from the community. There\'s one catch: you\'ll need to be in our Discord to use it. Before you go on, have a read of the terms below, including what we take from your Discord account.</string>
     <string name="module_store_welcome_there">there</string>
     <string name="module_store_terms_intro">By using the Module Store, you agree to the following.</string>
     <string-array name="module_store_terms">
@@ -220,23 +220,23 @@
         <item>Staying in Mochy\'s Bar</item>
         <item>The store is for members of Mochy\'s Bar. If you leave the server or get removed, you lose access to the store. Modules you already added keep working.</item>
         <item>Community modules</item>
-        <item>Modules are made by the community, not by Mochy. Only add modules you trust; Mochy isn\'t responsible for what a module does.</item>
+        <item>Modules are made by the community, not by VS Music. Only add modules you trust; VS Music isn\'t responsible for what a module does.</item>
         <item>Paid modules</item>
         <item>Paid modules are sold by their makers on Discord. You can download one once Discord says you have access to it.</item>
         <item>Official builds only</item>
-        <item>The store only works in official builds of Mochy. Forks and changed copies can\'t use it.</item>
+        <item>The store only works in official builds of VS Music. Forks and changed copies can\'t use it.</item>
         <item>Changes</item>
         <item>These terms can change. If they do, we\'ll ask you again before your next visit.</item>
     </string-array>
     <string name="module_store_next">Next</string>
     <string name="module_store_read_first">Read to the end to continue</string>
     <string name="module_store_fork_title">You\'re using a fork</string>
-    <string name="module_store_fork_body">This copy of Mochy isn\'t an official build, so the Module Store turned it away.</string>
+    <string name="module_store_fork_body">This copy of VS Music isn\'t an official build, so the Module Store turned it away.</string>
     <string name="module_store_fork_users_title">What this means for you</string>
-    <string name="module_store_fork_users">You can\'t open the Module Store in this copy. Everything else works, including modules you add yourself. To use the store, get Mochy from its official releases.</string>
-    <string name="module_store_fork_devs_title">Building your own Mochy?</string>
+    <string name="module_store_fork_users">You can\'t open the Module Store in this copy. Everything else works, including modules you add yourself. To use the store, get VS Music from its official releases.</string>
+    <string name="module_store_fork_devs_title">Building your own VS Music?</string>
     <string name="module_store_fork_devs">The store only answers official builds, which carry a key that isn\'t in the public code. To take it out of your fork, set FeedUrl to an empty string in modules/browser/ModuleFeed.kt: the Module Store card leaves Settings and the store switches itself off.</string>
-    <string name="module_store_fork_get">Get official Mochy</string>
+    <string name="module_store_fork_get">Get official VS Music</string>
     <string name="experimental_simulate_fork_title">Pretend to be a fork</string>
     <string name="experimental_simulate_fork_desc">The Module Store treats this phone like a fork, so you can see the page a fork gets. Turn it off to go back to the store.</string>
     <string name="module_store_update_title">There\'s an update</string>
@@ -258,7 +258,7 @@
     <!-- buttons and notes on a module's own pages, and on pages a module shows in place of Mochy's -->
     <string name="module_page_play">Play</string>
     <string name="module_page_shuffle">Shuffle</string>
-    <string name="module_page_original">Open Mochy\'s page</string>
+    <string name="module_page_original">Open VS Music\'s page</string>
     <string name="module_page_use_player">Use this player</string>
     <string name="module_page_more_songs">Show more</string>
     <string name="module_page_no_player">Turn this module on to see its player here.</string>
@@ -292,9 +292,9 @@
     <!-- script and code module security warning sheets -->
     <string name="module_script_warn_title">Heads up: third-party script</string>
     <string name="module_script_warn_code_title">Heads up: code module</string>
-    <string name="module_script_warn_body">Scripts run third-party code made by other people, not Mochy. Make sure you trust where this came from before adding it.</string>
+    <string name="module_script_warn_body">Scripts run third-party code made by other people, not VS Music. Make sure you trust where this came from before adding it.</string>
     <string name="module_script_warn_code_body">This module carries its own executable code (like a JS script runner). Only install it if you trust where it came from.</string>
-    <string name="module_script_sandbox_title">What Mochy locks down</string>
+    <string name="module_script_sandbox_title">What VS Music locks down</string>
     <string name="module_script_sandbox_body">Your YouTube login, WebDAV and cloud backup passwords, Discord session, API keys, local network, and private app files are sealed off. Anything trying to extract them gets blocked.</string>
     <string name="module_script_risks_title">Keep in mind</string>
     <string name="module_script_risks_body">A script can see the songs you search and play through it, and can talk to external servers on the internet. Remove it any time from its page.</string>
@@ -302,10 +302,10 @@
     <string name="module_script_flags_title">Things to double-check</string>
     <string name="module_script_warn_continue">I understand, continue</string>
     <string name="module_script_blocked_title">Blocked — nice try</string>
-    <string name="module_script_blocked_body">Mochy stopped this before it could run because it tried to reach protected data, local network addresses, or app internals.</string>
+    <string name="module_script_blocked_body">VS Music stopped this before it could run because it tried to reach protected data, local network addresses, or app internals.</string>
     <string name="module_script_blocked_reasons">What got caught</string>
     <string name="modules_confirm_code_note">Heads up: this module runs its own code. You\'ll see a security check before it gets added.</string>
-    <string name="module_items_blocked">Blocked for security: this tried to access private Mochy data or local network addresses.</string>
+    <string name="module_items_blocked">Blocked for security: this tried to access private VS Music data or local network addresses.</string>
 
     <!-- interactive live surface player block -->
     <string name="skin_surface_preview_title">PLAY</string>
@@ -313,7 +313,7 @@
     <string name="skin_surface_loading">Starting…</string>
     <string name="skin_surface_missing_asset">Data file not found in this module</string>
     <string name="skin_surface_engine_missing">This surface block needs its signed code APK (module.apk)</string>
-    <string name="skin_surface_other_loaded">Another surface engine is already running. Restart Mochy to switch.</string>
+    <string name="skin_surface_other_loaded">Another surface engine is already running. Restart VS Music to switch.</string>
     <string name="skin_surface_error">Couldn\'t start surface: %1$s</string>
     <string name="skin_surface_btn_menu">ESC</string>
     <string name="skin_surface_btn_map">MAP</string>

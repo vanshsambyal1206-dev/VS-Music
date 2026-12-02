@@ -58,6 +58,7 @@ import coil3.request.ImageRequest
 import coil3.request.crossfade
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.core.updater.GithubOwner
 import com.mochyy.mochymusic.core.updater.GithubRepo
 import com.mochyy.mochymusic.core.updater.GithubRepoUrl
@@ -483,7 +484,7 @@ private fun ColumnScope.AboutSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // zero-size layout places the spinning ring behind the top icon without pushing the column down
         VersionRing(
-            text = "MOCHY $installed",
+            text = "VS MUSIC $installed",
             scrollProgress = { scrollState.value / ringScrollRangePx },
             modifier =
                 Modifier
@@ -567,40 +568,49 @@ private fun ColumnScope.AboutSheetContent(
                 )
             }
 
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_actions))
-            Spacer(Modifier.height(8.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                AboutPillRow(
-                    text = stringResource(R.string.about_support_me),
-                    onClick = { popup.showSupportSheet() },
-                )
-                AboutPillRow(
-                    text = stringResource(R.string.about_github),
-                    onClick = { context.openUrl(GithubRepoUrl) },
-                )
+            if (Brand.hasActions) {
+                Spacer(Modifier.height(18.dp))
+                SectionHeader(stringResource(R.string.about_actions))
+                Spacer(Modifier.height(8.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (Brand.hasDonations) {
+                        AboutPillRow(
+                            text = stringResource(R.string.about_support_me),
+                            onClick = { popup.showSupportSheet() },
+                        )
+                    }
+                    if (Brand.RepoUrl.isNotBlank()) {
+                        AboutPillRow(
+                            text = stringResource(R.string.about_github),
+                            onClick = { context.openUrl(Brand.RepoUrl) },
+                        )
+                    }
+                }
             }
 
-            Spacer(Modifier.height(18.dp))
-            SectionHeader(stringResource(R.string.about_meet_lead_dev))
-            Spacer(Modifier.height(8.dp))
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(24.dp))
-                        .background(MenuRowSurface)
-                        .padding(vertical = 6.dp),
-            ) {
-                LeadDevs.forEach { dev ->
-                    PersonRow(
-                        name = dev.name,
-                        subtitle = null,
-                        avatarUrl = githubAvatarUrl(dev.githubUser),
-                        fallbackRes = dev.fallbackAvatar,
-                        showArrow = true,
-                        onClick = { onOpenDevSpace(dev.devSpaceIndex) },
-                    )
+            // the maintainer rows only exist when this build names one
+            if (Brand.Developer.isNotBlank()) {
+                Spacer(Modifier.height(18.dp))
+                SectionHeader(stringResource(R.string.about_meet_lead_dev))
+                Spacer(Modifier.height(8.dp))
+                Column(
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(24.dp))
+                            .background(MenuRowSurface)
+                            .padding(vertical = 6.dp),
+                ) {
+                    LeadDevs.forEach { dev ->
+                        PersonRow(
+                            name = dev.name,
+                            subtitle = null,
+                            avatarUrl = githubAvatarUrl(dev.githubUser),
+                            fallbackRes = dev.fallbackAvatar,
+                            showArrow = true,
+                            onClick = { onOpenDevSpace(dev.devSpaceIndex) },
+                        )
+                    }
                 }
             }
 
@@ -624,6 +634,13 @@ private fun ColumnScope.AboutSheetContent(
                         onClick = { context.openUrl(credit.url) },
                     )
                 }
+                PersonRow(
+                    name = "Mochy Music",
+                    subtitle = stringResource(R.string.about_fork_credit),
+                    avatarUrl = githubAvatarUrl("realidkroo"),
+                    showArrow = true,
+                    onClick = { context.openUrl("https://github.com/realidkroo/mochy-music") },
+                )
             }
 
             Spacer(Modifier.height(8.dp))
@@ -724,6 +741,13 @@ private fun ColumnScope.CreditsSheetContent() {
                     onClick = { context.openUrl(credit.url) },
                 )
             }
+            PersonRow(
+                name = "Mochy Music",
+                subtitle = stringResource(R.string.about_fork_credit),
+                avatarUrl = githubAvatarUrl("realidkroo"),
+                showArrow = true,
+                onClick = { context.openUrl("https://github.com/realidkroo/mochy-music") },
+            )
         }
         Spacer(Modifier.height(8.dp))
     }

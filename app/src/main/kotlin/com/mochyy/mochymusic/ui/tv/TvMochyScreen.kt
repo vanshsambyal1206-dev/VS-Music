@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.BuildConfig
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.link.tv.TvControl
 import com.mochyy.mochymusic.link.tv.TvProfile
 import com.mochyy.mochymusic.link.tv.TvProfiles
@@ -70,28 +71,39 @@ internal fun TvMochyScreen(profile: TvProfile) {
     val first = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { first.requestFocus() } }
 
-    val tiles = listOf(
-        TvMochyTile(
-            "phone",
-            stringResource(R.string.tv_your_phone),
-            current.phone?.name ?: stringResource(R.string.tv_mochy_link_phone),
-            R.drawable.smartphone,
-            wide = true,
-        ) { actions.navController.navigate(TvRoutes.Phone) },
-        TvMochyTile("profiles", stringResource(R.string.tv_whos_listening), current.name, R.drawable.person) { actions.switchProfile() },
-        TvMochyTile(
-            "control",
-            stringResource(R.string.tv_mochy_phone_control),
-            stringResource(if (phoneControl) R.string.tv_on else R.string.tv_off),
-            R.drawable.sync,
-        ) { TvControl.setAllowed(!phoneControl) },
-        TvMochyTile("updates", stringResource(R.string.tv_mochy_updates), stringResource(R.string.tv_mochy_version, BuildConfig.VERSION_NAME), R.drawable.sync) {
-            popup.showUpdateSheet(updateState)
-        },
-        TvMochyTile("support", stringResource(R.string.tv_mochy_support), stringResource(R.string.tv_mochy_support_detail), R.drawable.favorite) {
-            popup.showDonateSheet()
-        },
-    )
+    val tiles = buildList {
+        add(
+            TvMochyTile(
+                "phone",
+                stringResource(R.string.tv_your_phone),
+                current.phone?.name ?: stringResource(R.string.tv_mochy_link_phone),
+                R.drawable.smartphone,
+                wide = true,
+            ) { actions.navController.navigate(TvRoutes.Phone) },
+        )
+        add(TvMochyTile("profiles", stringResource(R.string.tv_whos_listening), current.name, R.drawable.person) { actions.switchProfile() })
+        add(
+            TvMochyTile(
+                "control",
+                stringResource(R.string.tv_mochy_phone_control),
+                stringResource(if (phoneControl) R.string.tv_on else R.string.tv_off),
+                R.drawable.sync,
+            ) { TvControl.setAllowed(!phoneControl) },
+        )
+        add(
+            TvMochyTile("updates", stringResource(R.string.tv_mochy_updates), stringResource(R.string.tv_mochy_version, BuildConfig.VERSION_NAME), R.drawable.sync) {
+                popup.showUpdateSheet(updateState)
+            },
+        )
+        // the support tile only exists when this build has somewhere of its own to send you
+        if (Brand.hasActions) {
+            add(
+                TvMochyTile("support", stringResource(R.string.tv_mochy_support), stringResource(R.string.tv_mochy_support_detail), R.drawable.favorite) {
+                    popup.showDonateSheet()
+                },
+            )
+        }
+    }
 
     Row(Modifier.fillMaxSize().padding(start = TvSpace.Start, end = TvSpace.End)) {
         Column(Modifier.width(250.dp).padding(top = TvSpace.Top)) {

@@ -83,6 +83,7 @@ import com.mochyy.mochymusic.core.updater.UpdateState
 import com.mochyy.mochymusic.core.updater.canLeaveNightly
 import com.mochyy.mochymusic.core.updater.installedIsNightly
 import com.mochyy.mochymusic.core.updater.saveUpdateChannel
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.core.updater.updateChannel
 import com.mochyy.mochymusic.core.updater.apkFileFor
 import com.mochyy.mochymusic.core.updater.downloadApk
@@ -213,7 +214,7 @@ private fun ColumnScope.UpdateSheetContent(
     Box(Modifier.fillMaxWidth()) {
         // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
         VersionRing(
-            text = "MOCHY $installed",
+            text = "VS MUSIC $installed",
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .layout { measurable, constraints ->
@@ -242,7 +243,7 @@ private fun ColumnScope.UpdateSheetContent(
             }
 
             Spacer(Modifier.height(14.dp))
-            Text("Mochy", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
+            Text("VS Music", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     installed,
@@ -256,24 +257,29 @@ private fun ColumnScope.UpdateSheetContent(
             }
 
             Spacer(Modifier.height(16.dp))
-            UpdateStatusCard(
-                state = state,
-                onUpdate = { popup.showUpdateDetailSheet(it) },
-                onRetry = checkAgain,
-            )
+            // no update check on a build that doesn't take upstream releases, so nothing to report
+            if (Brand.UpdatesFromUpstream) {
+                UpdateStatusCard(
+                    state = state,
+                    onUpdate = { popup.showUpdateDetailSheet(it) },
+                    onRetry = checkAgain,
+                )
+            }
 
             Spacer(Modifier.height(22.dp))
             Text(stringResource(R.string.update_actions), fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
             Spacer(Modifier.height(10.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                ActionRow(
-                    icon = R.drawable.refresh,
-                    label = if (state is UpdateState.Checking) stringResource(
-                                R.string.update_checking,
-                            ) else stringResource(R.string.update_check_for_update),
-                    spinning = state is UpdateState.Checking,
-                    onClick = checkAgain,
-                )
+                if (Brand.UpdatesFromUpstream) {
+                    ActionRow(
+                        icon = R.drawable.refresh,
+                        label = if (state is UpdateState.Checking) stringResource(
+                                    R.string.update_checking,
+                                ) else stringResource(R.string.update_check_for_update),
+                        spinning = state is UpdateState.Checking,
+                        onClick = checkAgain,
+                    )
+                }
                 AnimatedVisibility(
                     visible = previous != null,
                     enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = 420f)) + fadeIn(),
@@ -300,39 +306,44 @@ private fun ColumnScope.UpdateSheetContent(
                         )
                     }
                 }
-                if (channel == UpdateChannel.Release) {
-                    ActionRow(
-                        icon = R.drawable.bedtime,
-                        label = stringResource(R.string.channel_switch_to_nightly),
-                        onClick = { popup.showPathChangeSheet(toNightly = true) { switchTo(UpdateChannel.Nightly) } },
-                    )
-                } else {
-                    val canLeave = canLeaveNightly(latestRelease)
-                    ActionRow(
-                        icon = R.drawable.update,
-                        label = stringResource(R.string.channel_switch_to_release),
-                        hint = if (canLeave) null else stringResource(R.string.channel_release_waits),
-                        enabled = canLeave,
-                        onClick = {
-                            // nothing nightly installed yet, so there's nothing to warn about
-                            if (installedIsNightly) {
-                                popup.showPathChangeSheet(toNightly = false) { switchTo(UpdateChannel.Release) }
-                            } else {
-                                switchTo(UpdateChannel.Release)
-                            }
-                        },
-                    )
+                if (Brand.UpdatesFromUpstream) {
+                    if (channel == UpdateChannel.Release) {
+                        ActionRow(
+                            icon = R.drawable.bedtime,
+                            label = stringResource(R.string.channel_switch_to_nightly),
+                            onClick = { popup.showPathChangeSheet(toNightly = true) { switchTo(UpdateChannel.Nightly) } },
+                        )
+                    } else {
+                        val canLeave = canLeaveNightly(latestRelease)
+                        ActionRow(
+                            icon = R.drawable.update,
+                            label = stringResource(R.string.channel_switch_to_release),
+                            hint = if (canLeave) null else stringResource(R.string.channel_release_waits),
+                            enabled = canLeave,
+                            onClick = {
+                                // nothing nightly installed yet, so there's nothing to warn about
+                                if (installedIsNightly) {
+                                    popup.showPathChangeSheet(toNightly = false) { switchTo(UpdateChannel.Release) }
+                                } else {
+                                    switchTo(UpdateChannel.Release)
+                                }
+                            },
+                        )
+                    }
                 }
                 ActionRow(
                     icon = R.drawable.info,
                     label = stringResource(R.string.about_app),
                     onClick = { popup.showAboutSheet(onOpenDevSpace = onOpenDevSpace) },
                 )
-                ActionRow(
-                    icon = R.drawable.favorite,
-                    label = stringResource(R.string.update_help_us),
-                    onClick = { popup.showSupportSheet() },
-                )
+                // a build with nothing to donate to and no repo of its own has nothing to ask for
+                if (Brand.hasActions) {
+                    ActionRow(
+                        icon = R.drawable.favorite,
+                        label = stringResource(R.string.update_help_us),
+                        onClick = { popup.showSupportSheet() },
+                    )
+                }
             }
             Spacer(Modifier.height(6.dp))
         }
@@ -393,7 +404,7 @@ private fun UpdateStatusCard(
                     action = stringResource(R.string.update_action_update_now),
                     onAction = { onUpdate(shown.release) },
                 )
-                UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "…", pulsing = true)
+                UpdateState.Checking -> StatusRow(title = stringResource(R.string.update_status_looking), big = "â€¦", pulsing = true)
                 UpdateState.UpToDate -> StatusRow(title = stringResource(R.string.update_status_latest), big = stringResource(R.string.update_status_all_good))
                 is UpdateState.Failed -> StatusRow(
                     title = stringResource(R.string.update_status_failed),
@@ -636,7 +647,7 @@ private fun ColumnScope.UpdateDetailContent(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                text = "${BuildConfig.APPLICATION_ID} · ${formatBytes(release.apkSizeBytes)}",
+                text = "${BuildConfig.APPLICATION_ID} Â· ${formatBytes(release.apkSizeBytes)}",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 11.sp,
                 maxLines = 1,

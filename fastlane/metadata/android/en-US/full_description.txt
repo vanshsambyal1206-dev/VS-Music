@@ -15,3 +15,7 @@ A Material 3 YouTube Music client for Android
 - Android Auto support
 - Personalized quick picks
 - Material 3
+
+<br><b>Credits:</b>
+
+VS Music started out as a fork of Mochy Music by realidkroo (github.com/realidkroo/mochy-music) and keeps that project's GPL-3.0 spirit: free, no paywalls, no ads.

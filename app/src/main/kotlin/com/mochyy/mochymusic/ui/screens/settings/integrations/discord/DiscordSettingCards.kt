@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.R
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.discord.PresenceButton
 import com.mochyy.mochymusic.discord.PresenceButtonTarget
 import com.mochyy.mochymusic.discord.PresenceImage
@@ -511,7 +512,10 @@ internal fun DiscordButtonCard(
         FieldLabel(stringResource(R.string.discord_field_opens))
         DiscordDropdown(
             selected = button.target,
-            options = PresenceButtonTarget.entries,
+            // no repo of its own means nothing for that button to open, so the choice goes away
+            options = PresenceButtonTarget.entries.filter {
+                it != PresenceButtonTarget.MOCHY || Brand.RepoUrl.isNotBlank()
+            },
             label = { target ->
                 when (target) {
                     PresenceButtonTarget.YOUTUBE_MUSIC -> context.getString(R.string.discord_target_youtube_music)

@@ -48,15 +48,19 @@ import com.mochyy.mochymusic.ui.screens.update.VersionRing
 import com.mochyy.mochymusic.ui.screens.update.openUrl
 import com.mochyy.mochymusic.ui.component.sheetHandleRoom
 
-const val KofiUrl = "https://ko-fi.com/realidkroo"
-const val SocialBuzzUrl = "https://sociabuzz.com/realidkroo/tribe"
-const val BuyMeACoffeeUrl = "https://buymeacoffee.com/realkeichii"
+// where this build's donation links point lives in core/Brand.kt. a blank one drops its row,
+// and with every one blank the sheet never opens at all.
+private val KofiUrl = com.mochyy.mochymusic.core.Brand.KofiUrl
+private val SocialBuzzUrl = com.mochyy.mochymusic.core.Brand.SociaBuzzUrl
+private val BuyMeACoffeeUrl = com.mochyy.mochymusic.core.Brand.BuyMeACoffeeUrl
 
 // the title tucks up over her faded bottom by this much, like the mock
 private val TitleOverlap = 18.dp
 
 /** shows the donate sheet, on top of the support sheet when that's what opened it */
 fun PopupSheetState.showDonateSheet() {
+    // no donation service configured on this build: stay shut rather than open an empty page
+    if (!com.mochyy.mochymusic.core.Brand.hasDonations) return
     val popup = this
     show(
         fullBleed = true,
@@ -76,7 +80,7 @@ private fun DonateSheetContent() {
         val room = sheetHandleRoom()
 
         VersionRing(
-            text = "MOCHY MUSIC",
+            text = "VS MUSIC",
             modifier =
                 Modifier
                     .align(Alignment.TopEnd)
@@ -127,26 +131,32 @@ private fun DonateSheetContent() {
 
             Spacer(Modifier.height(24.dp))
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                DonateLinkRow(
-                    title = stringResource(R.string.donate_kofi),
-                    icon = R.drawable.ic_kofi,
-                    iconSize = 22.dp,
-                    onClick = { context.openUrl(KofiUrl) },
-                )
-                DonateLinkRow(
-                    title = stringResource(R.string.donate_sociabuzz),
-                    subtitle = stringResource(R.string.donate_sociabuzz_desc),
-                    icon = R.drawable.link,
-                    iconSize = 16.dp,
-                    iconTint = Color.Black,
-                    onClick = { context.openUrl(SocialBuzzUrl) },
-                )
-                DonateLinkRow(
-                    title = stringResource(R.string.donate_buymeacoffee),
-                    icon = R.drawable.ic_bmc_logo,
-                    iconSize = 20.dp,
-                    onClick = { context.openUrl(BuyMeACoffeeUrl) },
-                )
+                if (KofiUrl.isNotBlank()) {
+                    DonateLinkRow(
+                        title = stringResource(R.string.donate_kofi),
+                        icon = R.drawable.ic_kofi,
+                        iconSize = 22.dp,
+                        onClick = { context.openUrl(KofiUrl) },
+                    )
+                }
+                if (SocialBuzzUrl.isNotBlank()) {
+                    DonateLinkRow(
+                        title = stringResource(R.string.donate_sociabuzz),
+                        subtitle = stringResource(R.string.donate_sociabuzz_desc),
+                        icon = R.drawable.link,
+                        iconSize = 16.dp,
+                        iconTint = Color.Black,
+                        onClick = { context.openUrl(SocialBuzzUrl) },
+                    )
+                }
+                if (BuyMeACoffeeUrl.isNotBlank()) {
+                    DonateLinkRow(
+                        title = stringResource(R.string.donate_buymeacoffee),
+                        icon = R.drawable.ic_bmc_logo,
+                        iconSize = 20.dp,
+                        onClick = { context.openUrl(BuyMeACoffeeUrl) },
+                    )
+                }
             }
 
             Spacer(Modifier.height(22.dp))

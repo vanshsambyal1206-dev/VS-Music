@@ -105,7 +105,7 @@ class AutoEqRepository @Inject constructor(
     }
 
     private fun download(url: String): String {
-        val request = Request.Builder().url(url).header("User-Agent", "Mochy").build()
+        val request = Request.Builder().url(url).header("User-Agent", "VS Music").build()
         client.newCall(request).execute().use { response ->
             if (!response.isSuccessful) throw IOException("AutoEq ${response.code} for $url")
             return response.body?.string() ?: throw IOException("Empty AutoEq response")

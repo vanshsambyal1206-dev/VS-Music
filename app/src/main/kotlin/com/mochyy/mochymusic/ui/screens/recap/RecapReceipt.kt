@@ -231,7 +231,7 @@ internal fun RecapReceiptPaper(
     ) {
         ReceiptCenterLine(dashes)
         Text(
-            text = "MOCHY",
+            text = "VS MUSIC",
             style = editorialText(20f, FontWeight.ExtraBold, ReceiptInk, trackingEm = 0.12f),
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),

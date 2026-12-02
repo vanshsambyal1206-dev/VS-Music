@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.core.updater.GithubRepoUrl
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.ui.component.PopupSheetHandleHeight
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.screens.update.openUrl
@@ -37,6 +37,8 @@ private const val BandEndsOnCharacter = 0.53f
 
 /** shows the support sheet, donate us! pushes the donate sheet on top of it */
 fun PopupSheetState.showSupportSheet() {
+    // a build with no donation links and no repo of its own has nothing to ask for
+    if (!Brand.hasActions) return
     val popup = this
     show(fullBleed = true, topFade = false, buttonBar = { SupportButtons(popup) }) {
         SupportSheetContent()
@@ -105,17 +107,23 @@ private fun SupportSheetContent() {
 private fun SupportButtons(popup: PopupSheetState) {
     val context = LocalContext.current
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DonatePillButton(
-                text = stringResource(R.string.supplemental_support_donate),
-                onClick = { popup.showDonateSheet() },
-                modifier = Modifier.weight(1f),
-            )
-            DonatePillButton(
-                text = stringResource(R.string.supplemental_support_star),
-                onClick = { context.openUrl(GithubRepoUrl) },
-                modifier = Modifier.weight(1f),
-            )
+        if (Brand.hasActions) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (Brand.hasDonations) {
+                    DonatePillButton(
+                        text = stringResource(R.string.supplemental_support_donate),
+                        onClick = { popup.showDonateSheet() },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (Brand.RepoUrl.isNotBlank()) {
+                    DonatePillButton(
+                        text = stringResource(R.string.supplemental_support_star),
+                        onClick = { context.openUrl(Brand.RepoUrl) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+            }
         }
         DonatePillButton(
             text = stringResource(R.string.supplemental_support_dismiss),

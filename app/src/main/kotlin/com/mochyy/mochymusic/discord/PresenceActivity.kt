@@ -3,7 +3,7 @@
 package com.mochyy.mochymusic.discord
 
 import android.net.Uri
-import com.mochyy.mochymusic.core.updater.GithubRepoUrl
+import com.mochyy.mochymusic.core.Brand
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
@@ -96,8 +96,10 @@ data class PresenceActivity(
                 startMs = start,
                 endMs = end,
                 buttons = listOf(settings.button1, settings.button2).mapNotNull { button ->
+                    // a target with no link configured (this build has no repo of its own) drops out
+                    val url = button.target.linkFor(track).takeIf { it.isNotBlank() } ?: return@mapNotNull null
                     PresenceText.line(button.text, track, maxLength = 32)
-                        ?.let { Link(label = it, url = button.target.linkFor(track)) }
+                        ?.let { Link(label = it, url = url) }
                 },
             )
         }
@@ -126,6 +128,6 @@ fun PresenceButtonTarget.linkFor(track: NowPlaying): String {
         PresenceButtonTarget.SPOTIFY -> "https://open.spotify.com/search/$query"
         PresenceButtonTarget.APPLE_MUSIC -> "https://music.apple.com/search?term=$query"
         PresenceButtonTarget.TIDAL -> "https://listen.tidal.com/search?q=$query"
-        PresenceButtonTarget.MOCHY -> GithubRepoUrl
+        PresenceButtonTarget.MOCHY -> Brand.RepoUrl
     }
 }

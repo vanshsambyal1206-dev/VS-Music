@@ -1,4 +1,6 @@
 // App.kt
+// Lineage: built on top of Mochy, the open source Android player by realidkroo.
+// VS Music is a renamed fork of it; NOTICE.md has the details.
 
 package com.mochyy.mochymusic
 

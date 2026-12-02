@@ -95,7 +95,7 @@ private fun slot(left: Float, top: Float, d: Float, into: FloatArray) {
     into[2] = d
 }
 
-internal const val GiantWord = "MOCHY"
+internal const val GiantWord = "VS MUSIC"
 
 // the order the outer rows slide in as the columns turn into rows
 private val HelloRows = intArrayOf(-2, 2, -3, 3, -4, 4)

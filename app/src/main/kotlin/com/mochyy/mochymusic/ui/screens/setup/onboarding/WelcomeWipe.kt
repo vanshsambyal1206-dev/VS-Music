@@ -23,7 +23,7 @@ import com.mochyy.mochymusic.ui.theme.InterFontFamily
 
 private val CurtainFill = Color(0xFFD9D9D9)
 private val CurtainOutline = Color(0xFFB4B4B4)
-private const val CurtainWord = "MOCHYMOCHYMOCHY"
+private const val CurtainWord = "VSMUSICVSMUSIC"
 
 /** the curtain's width in screens: wider than the page, so it covers everything for a moment without ever stopping */
 internal const val CurtainSpan = 1.45f

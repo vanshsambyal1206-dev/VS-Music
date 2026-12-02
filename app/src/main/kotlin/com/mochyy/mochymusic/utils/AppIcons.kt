@@ -20,10 +20,10 @@ enum class AppIconFamily(@StringRes val title: Int) {
     Anime(R.string.app_icon_family_anime),
     ;
 
-    // the art this family wears on a custom colour: the outline goes dark on a pale one, like on white
+    // the art this family wears on a custom colour: the mark and the outline both go dark on a pale one, so they stay visible
     @DrawableRes
     fun artOn(color: AppIconColor): Int = when (this) {
-        Mark -> R.drawable.ic_launcher_mark
+        Mark -> if (color.pale) R.drawable.ic_launcher_mark_dark else R.drawable.ic_launcher_mark
         Outline -> if (color.pale) R.drawable.ic_launcher_outline_dark else R.drawable.ic_launcher_monochrome
         Anime -> R.drawable.ic_launcher_anime
     }
@@ -62,7 +62,7 @@ class AppIcon private constructor(
         // the ready-made ones, each family's in the order its row shows them
         val presets: List<AppIcon> = listOf(
             Default,
-            AppIcon("MarkWhite", "IconMarkWhite", AppIconFamily.Mark, R.drawable.ic_launcher_mark, R.color.app_icon_white, R.string.app_icon_white),
+            AppIcon("MarkWhite", "IconMarkWhite", AppIconFamily.Mark, R.drawable.ic_launcher_mark_dark, R.color.app_icon_white, R.string.app_icon_white),
             AppIcon("MarkBlack", "IconMarkBlack", AppIconFamily.Mark, R.drawable.ic_launcher_mark, R.color.app_icon_black, R.string.app_icon_black),
             AppIcon("MarkMaterial", "IconMarkMaterial", AppIconFamily.Mark, R.drawable.ic_launcher_mark, R.color.app_icon_material, R.string.app_icon_material),
             AppIcon("MarkTransparent", "IconMarkTransparent", AppIconFamily.Mark, R.drawable.ic_launcher_mark, null, R.string.app_icon_transparent),

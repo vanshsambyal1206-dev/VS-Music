@@ -458,15 +458,18 @@ fun NavGraphBuilder.navigationBuilder(
         com.mochyy.mochymusic.ui.screens.settings.CrossmixSettingsScreen(navController = navController)
     }
 
-    composable(
-        route = "developer_space?person={person}",
-        arguments = listOf(navArgument("person") { type = NavType.IntType; defaultValue = 0 }),
-    ) { entry ->
-        val person = entry.arguments?.getInt("person") ?: 0
-        com.mochyy.mochymusic.ui.screens.settings.devspace.DeveloperSpaceScreen(
-            navController = navController,
-            initialPage = person,
-        )
+    // no developer pages at all on a build that doesn't name a developer
+    if (com.mochyy.mochymusic.core.Brand.Developer.isNotBlank()) {
+        composable(
+            route = "developer_space?person={person}",
+            arguments = listOf(navArgument("person") { type = NavType.IntType; defaultValue = 0 }),
+        ) { entry ->
+            val person = entry.arguments?.getInt("person") ?: 0
+            com.mochyy.mochymusic.ui.screens.settings.devspace.DeveloperSpaceScreen(
+                navController = navController,
+                initialPage = person,
+            )
+        }
     }
 
     composable(com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute) {

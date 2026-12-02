@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.mochyy.mochymusic.LocalPlayerConnection
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.constants.DonateFirstPromptShownKey
 import com.mochyy.mochymusic.constants.DonateOpenPromptAtKey
 import com.mochyy.mochymusic.constants.DonatePlaytimeMsKey
@@ -60,6 +61,8 @@ private const val AppOpenSettleMs = 2_000L
 /** place once inside PopupSheetHost's content, enabled = false (setup wizard still up) holds everything */
 @Composable
 fun DonatePromptScheduler(enabled: Boolean) {
+    // nothing to ask for on a build with no donation links and no repo of its own
+    if (!Brand.hasActions) return
     val context = LocalContext.current
     val playerConnection = LocalPlayerConnection.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle

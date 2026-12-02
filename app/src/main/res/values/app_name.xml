@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Mochy</string>
+    <!-- what the app calls itself inside its own screens -->
+    <string name="app_name">VS Music</string>
+    <!-- what the launcher, the task switcher and the install dialog show -->
+    <string name="app_name_launcher">VS</string>
 </resources>

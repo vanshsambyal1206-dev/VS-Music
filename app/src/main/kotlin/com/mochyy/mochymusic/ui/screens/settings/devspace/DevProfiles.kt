@@ -47,9 +47,7 @@ import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
 import coil3.request.transformations
 import com.mochyy.mochymusic.R
-import com.mochyy.mochymusic.core.updater.DiscordUrl
-import com.mochyy.mochymusic.core.updater.InstagramUrl
-import com.mochyy.mochymusic.core.updater.ThreadsUrl
+import com.mochyy.mochymusic.core.Brand
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.pressBounce
 import com.mochyy.mochymusic.ui.screens.donate.showDonateSheet
@@ -73,11 +71,12 @@ internal val DevPeople = listOf(
         name = "idkroo",
         bio = "ui ux guy here uhh idk what to write here, pls star the repo",
         avatar = R.drawable.frame_51_3,
-        takesDonations = true,
+        // this build only offers a donate row when it has somewhere of its own to send you
+        takesDonations = Brand.hasDonations,
         socials = listOf(
-            DevSocial("Instagram", InstagramUrl),
-            DevSocial("Discord", DiscordUrl),
-            DevSocial("Threads", ThreadsUrl),
+            DevSocial("Instagram", Brand.InstagramUrl),
+            DevSocial("Discord", Brand.DiscordUrl),
+            DevSocial("Threads", Brand.ThreadsUrl),
         ).filter { it.url.isNotBlank() },
     ),
     DevPerson(
