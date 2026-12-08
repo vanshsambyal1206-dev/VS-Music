@@ -53,7 +53,7 @@
 3. Open the downloaded file. Android will ask you to allow installs from your browser or file manager, say yes (you can turn it off again after).
 4. Open VS Music. It walks you through a username, importing (you can skip it) and a blur check. No account needed to start listening.
 
-Updating works the same way: install the new apk over the old one and your library stays. VS Music also tells you inside the app when there is a new one.
+Updating works the same way: install the new apk over the old one and your library stays. New builds show up on the [releases page](https://github.com/vanshsambyal1206-dev/VS-Music/releases).
 
 | Build | Use it when |
 |---|---|
