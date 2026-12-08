@@ -2,6 +2,7 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
+import com.mochyy.mochymusic.modules.ModuleFlairs
 import android.graphics.Shader
 import android.os.Build
 import androidx.compose.ui.draw.drawWithCache
@@ -21,6 +22,9 @@ import com.mochyy.mochymusic.ui.component.DownscaledBlur
 import com.mochyy.mochymusic.ui.component.LocalBlurQuality
 import com.mochyy.mochymusic.ui.component.ScrollAwayCover
 import com.mochyy.mochymusic.ui.component.rememberElementBlurAvailable
+import com.mochyy.mochymusic.ui.theme.CircleShape
+import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+import com.mochyy.mochymusic.ui.theme.squarable
 import com.mochyy.mochymusic.ui.utils.scrollEdgeFade
 import android.text.format.Formatter
 import androidx.compose.foundation.background
@@ -45,8 +49,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -105,8 +107,8 @@ private val StorePageMaxWidth = 760.dp
 private val PageCard = Color.White.copy(alpha = 0.16f)
 private val PageInk = Color.White.copy(alpha = 0.88f)
 private val PageSoft = Color.White.copy(alpha = 0.62f)
-private val CardShape = RoundedCornerShape(26.dp)
-private val PreviewShape = RoundedCornerShape(26.dp)
+private val CardShape by squarable { RoundedCornerShape(26.dp) }
+private val PreviewShape by squarable { RoundedCornerShape(26.dp) }
 private const val StoreFootBlur = 28f
 // the same red as removing a module on its own page
 private val RemoveFill = Color(0x33FF453A)
@@ -371,16 +373,11 @@ private fun FactLine() {
     Box(Modifier.padding(horizontal = 14.dp).width(1.5.dp).fillMaxHeight().background(PageSoft))
 }
 
-// the first two flairs stacked in small pills, as the forum names them
+// the first two flairs stacked in small pills, as the forum names them, in the colours the hub gives them
 @Composable
 private fun Flairs(tags: List<String>) {
     Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        tags.take(2).forEach { tag ->
-            Text(
-                tag, color = PageInk, fontFamily = InterFontFamily, fontWeight = FontWeight.Medium, fontSize = 9.sp, lineHeight = 11.sp, maxLines = 1,
-                modifier = Modifier.clip(CircleShape).background(PageCard).padding(horizontal = 8.dp, vertical = 2.dp),
-            )
-        }
+        ModuleFlairs.ofTags(tags.take(2)).forEach { flair -> FlairPill(flair, small = true) }
     }
 }
 
