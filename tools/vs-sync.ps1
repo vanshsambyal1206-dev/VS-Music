@@ -55,8 +55,10 @@ function Fail([string]$m) { Write-Host "   $m" -ForegroundColor Red; exit 1 }
 
 function GradleValue([string]$name) {
     $m = Select-String -Path 'app/build.gradle.kts' -Pattern ("{0}\s*=\s*`"([^`"]+)`"" -f [regex]::Escape($name))
-    if (-not $m) { return $null }
-    return $m.Matches[0].Groups[1].Value
+    if ($m) { return $m.Matches[0].Groups[1].Value }
+    $m = Select-String -Path 'app/build.gradle.kts' -Pattern ("{0}\s*=\s*([^\s/]+)" -f [regex]::Escape($name))
+    if ($m) { return $m.Matches[0].Groups[1].Value }
+    return $null
 }
 
 # ---------------------------------------------------------------- preflight
