@@ -7,25 +7,21 @@
   <sub>Built on top of <a href="https://github.com/realidkroo/mochy-music">Mochy Music</a> by realidkroo — the original project this app was forked from.</sub>
   <br/>
 <p align="center">
-<a href="https://trendshift.io/repositories/305501?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-305501" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/305501" alt="realidkroo%2FMochy-Music | Trendshift" width="250" height="55"/>
-</a>
 
-<br/>
-<p align="center">
-
-<a href="https://github.com/realidkroo/mochy-music/releases">
-    <img src="https://shieldcn.dev/github/downloads/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=fab387" alt="Downloads">
+<a href="https://github.com/vanshsambyal1206-dev/VS-Music/releases">
+    <img src="https://shieldcn.dev/github/downloads/vanshsambyal1206-dev/VS-Music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=fab387" alt="Downloads">
 </a>
-  <a href="https://github.com/realidkroo/mochy-music/stargazers">
-    <img src="https://shieldcn.dev/github/stars/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=f9e2af" alt="Stars">
+  <a href="https://github.com/vanshsambyal1206-dev/VS-Music/stargazers">
+    <img src="https://shieldcn.dev/github/stars/vanshsambyal1206-dev/VS-Music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=f9e2af" alt="Stars">
   </a>
-  <a href="https://github.com/realidkroo/mochy-music/network/members">
-    <img src="https://shieldcn.dev/github/forks/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=89b4fa" alt="Forks">
-      <a href="https://github.com/realidkroo/mochy-music/releases">
+  <a href="https://github.com/vanshsambyal1206-dev/VS-Music/network/members">
+    <img src="https://shieldcn.dev/github/forks/vanshsambyal1206-dev/VS-Music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=89b4fa" alt="Forks">
+  </a>
+      <a href="https://github.com/vanshsambyal1206-dev/VS-Music/releases">
     <img src="https://shieldcn.dev/badge/Android-8.0%2B-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logo=android&logoColor=94e2d5" alt="Android 8.0+">
   </a>
-  <a href="https://github.com/realidkroo/mochy-music/releases/latest">
-    <img src="https://shieldcn.dev/github/release/realidkroo/mochy-music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=cba6f7" alt="Release">
+  <a href="https://github.com/vanshsambyal1206-dev/VS-Music/releases/latest">
+    <img src="https://shieldcn.dev/github/release/vanshsambyal1206-dev/VS-Music.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=cba6f7" alt="Release">
   </a>
   <a href="https://www.figma.com/board/NWTElXRZ21LaaJotjuOe8D/Untitled?node-id=0-1&t=bMsq80RJXYybjXsh-1">
     <img src="https://shieldcn.dev/badge/Roadmap-View-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logoColor=b4befe" alt="Roadmap">
@@ -33,28 +29,26 @@
   <a href="https://discord.gg/4DAafDMxZb">
   <img src="https://shieldcn.dev/badge/Discord-Join%20Server-313244.svg?mode=dark&radius=999&font=geist&split=true&height=28&fontSize=13&labelColor=1e1e2e&labelTextColor=ffffff&color=313244&valueColor=ffffff&logo=discord&logoColor=b4befe" alt="Mochy's Bar">
 </a>
-
-</a>
 </p>
 </div>
 
 
 > [!WARNING]
-> Mochy is still in beta, expect some bugs! Reporting them helps a lot.
+> VS Music is still in beta, expect some bugs! Reporting them helps a lot.
 
 > [!WARNING]
-> Only download from here or [Mochy web](https://mochy.fun) if you are visiting or from [Mochy.app-inpersonator](https://mochy.app) **This is not our site!!! if you are the owner please contact me, that just blatant mispersonating.. We DONT provide Flac/Hi res sources OFFICIALLY!**
+> Only download VS Music from the releases page of this repo. A build from a random site, mediafire or telegram link could be modified, and then your logins would not be safe.
 
-**Full documentation:** [mochy.fun/wiki](https://mochy.fun/wiki/),
+**Upstream documentation:** [mochy.fun/wiki](https://mochy.fun/wiki/) - written for the Mochy base this app is built on.
 
 > [!NOTE]
-> This is the VS Music fork. The download, issue and wiki links below still point at the original Mochy repository until VS Music has its own releases and docs.
+> VS Music is a fork of Mochy Music by realidkroo. Releases, issues and the install steps below all live in this repository now.
 
 ---
 
 ## Hhhh-how to install? :3
 
-1. On your phone, open the [latest release](https://github.com/realidkroo/mochy-music/releases/latest).
+1. On your phone, open the [latest release](https://github.com/vanshsambyal1206-dev/VS-Music/releases/latest).
 2. Download the `.apk` that matches your phone. If you are not sure, pick **arm64**, that is almost every phone from the last 8 years. The **universal** one works everywhere but is bigger.
 3. Open the downloaded file. Android will ask you to allow installs from your browser or file manager, say yes (you can turn it off again after).
 4. Open VS Music. It walks you through a username, importing (you can skip it) and a blur check. No account needed to start listening.
@@ -149,8 +143,8 @@ You only need this if you want to change the code. If you just want to use the a
 ### Steps
 
 ```bash
-git clone https://github.com/realidkroo/mochy-music.git
-cd mochy-music
+git clone https://github.com/vanshsambyal1206-dev/VS-Music.git
+cd VS-Music
 ```
 
 1. Open the folder in Android Studio once and let it finish syncing. This also creates `local.properties` with your SDK path.
@@ -201,7 +195,7 @@ Never commit your keys. Libre.fm works without any key.
 - `Unresolved reference` or Hilt errors that make no sense: delete the `build/` folders and `.gradle/` and build again.
 - Stuck or weird Gradle: `./build.sh -k`, then try again.
 - Wrong Java: make sure Gradle uses JDK 21 (Android Studio → Settings → Build Tools → Gradle → Gradle JDK).
-- Still stuck? Open an [issue](https://github.com/realidkroo/mochy-music/issues) with the error text.
+- Still stuck? Open an [issue](https://github.com/vanshsambyal1206-dev/VS-Music/issues) with the error text.
 
 ---
 
@@ -217,7 +211,7 @@ Want to send a fix? Read [CONTRIBUTING](.github/CONTRIBUTING.md) first. The shor
 > [!NOTE]
 > AI written code is fine, blind AI slop is not. Read it, run it and understand it before you send it.
 
-Found a bug? Report it on [issues](https://github.com/realidkroo/mochy-music/issues) with your VS Music version, Android version, device, and what happened. Logs (`adb logcat`) and a screenshot help a lot.
+Found a bug? Report it on [issues](https://github.com/vanshsambyal1206-dev/VS-Music/issues) with your VS Music version, Android version, device, and what happened. Logs (`adb logcat`) and a screenshot help a lot.
 
 ---
 
@@ -276,11 +270,11 @@ These are the open source apis and server we get gets its lyrics, streams and da
 ---
 ## Star History
 
-<a href="https://www.star-history.com/?repos=realidkroo%2Fmochy-music&type=date&legend=top-left">
+<a href="https://www.star-history.com/?repos=vanshsambyal1206-dev%2FVS-Music&type=date&legend=top-left">
  <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=realidkroo/mochy-music&type=date&legend=top-left" />
+   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=vanshsambyal1206-dev/VS-Music&type=date&theme=dark&legend=top-left" />
+   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=vanshsambyal1206-dev/VS-Music&type=date&theme=light&legend=top-left" />
+   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=vanshsambyal1206-dev/VS-Music&type=date&theme=light&legend=top-left" />
  </picture>
 </a>
 
