@@ -232,7 +232,7 @@ internal fun ProfileIdCard(
                 }
             }
             MarqueeStrip(
-                text = "MOCHY",
+                text = "VS MUSIC",
                 color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.78f) else Color(0xFFDCDCDC),
                 background = if (silver) Color.Black.copy(alpha = 0.16f) else Color(0xFF222222),
                 modifier = Modifier

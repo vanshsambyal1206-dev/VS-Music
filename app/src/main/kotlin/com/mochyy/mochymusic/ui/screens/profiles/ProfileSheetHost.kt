@@ -308,7 +308,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
                     .graphicsLayer { alpha = (1f - progress() * 2.3f).coerceIn(0f, 1f) },
             ) {
                 MarqueeStrip(
-                    text = "MOCHY",
+                    text = "VS MUSIC",
                     color = Color(0xFFDCDCDC),
                     background = Color.Transparent,
                     fontSizeSp = unitDp.value * 16.5f,
