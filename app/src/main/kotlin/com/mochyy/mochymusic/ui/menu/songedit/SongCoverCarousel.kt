@@ -108,7 +108,7 @@ internal fun SongCoverCarousel(state: SongEditState, modifier: Modifier = Modifi
         if (picked != null) pagerState.animateScrollToPage(CustomPage)
     }
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage to picked }.collect { (page, uri) ->
+        snapshotFlow { Triple(pagerState.currentPage, picked, found.size) }.collect { (page, uri, _) ->
             state.cover = when (page) {
                 CustomPage -> uri?.let(CoverPick::Picture)
                 CurrentPage -> null
@@ -125,7 +125,7 @@ internal fun SongCoverCarousel(state: SongEditState, modifier: Modifier = Modifi
                 state = pagerState,
                 pageSize = PageSize.Fixed(card),
                 pageSpacing = 14.dp,
-                contentPadding = PaddingValues(horizontal = (maxWidth - card) / 2),
+                contentPadding = PaddingValues(horizontal = ((maxWidth - card) / 2).coerceAtLeast(0.dp)),
                 key = { page -> if (page < FixedPages) "fixed$page" else found.getOrNull(page - FixedPages)?.url ?: page },
                 modifier = Modifier.fillMaxWidth(),
             ) { page ->

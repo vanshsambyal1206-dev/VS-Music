@@ -121,11 +121,12 @@ class PlayerConnection(
         playbackState = MutableStateFlow(initialState.first)
         playWhenReady = MutableStateFlow(initialState.second)
         // a pause or play fade shows what you pressed straight away, not when the player catches up
+        // eager, so a stand-in with no screen watching it still answers a paired device with what's true now
         isPlaying = combine(playbackState, playWhenReady, service.transport.playIntent) { state, ready, intent ->
             (intent ?: ready) && state != STATE_ENDED
         }.stateIn(
             scope,
-            SharingStarted.Lazily,
+            SharingStarted.Eagerly,
             initialState.third
         )
 
@@ -198,6 +199,8 @@ class PlayerConnection(
             if (steerTarget.value != null) return steerNow.value?.positionAt(System.currentTimeMillis())?.coerceAtLeast(0L) ?: 0L
             val cast = service.castConnectionHandler
             if (cast?.isCasting?.value == true) return cast.currentPositionNow().coerceAtLeast(0L)
+            // a pause fade keeps the song playing under it and rewinds after: show where it will land
+            service.transport.pauseAnchor?.let { return it }
             return attachedPlayer?.currentPosition?.coerceAtLeast(0L) ?: 0L
         }
 
@@ -228,7 +231,8 @@ class PlayerConnection(
             if (cast?.isCasting?.value == true) {
                 return cast.castIsPlaying.value && !cast.castIsBuffering.value
             }
-            return attachedPlayer?.isPlaying == true
+            // a pause fade is the pause already happening: the bar holds at the point it will rewind to
+            return attachedPlayer?.isPlaying == true && service.transport.pauseAnchor == null
         }
 
     val effectivePlaybackSpeed: Float
@@ -330,6 +334,8 @@ class PlayerConnection(
         }.distinctUntilChanged()
 
     val queueTitle = MutableStateFlow<String?>(null)
+    val queueMoodChips get() = service.queueMoodChips
+    val queueMoodLoading get() = service.queueMoodLoading
     val queueWindows = MutableStateFlow<List<Timeline.Window>>(emptyList())
     val currentMediaItemIndex = MutableStateFlow(-1)
     val currentWindowIndex = MutableStateFlow(-1)
@@ -408,9 +414,11 @@ class PlayerConnection(
                     } else {
                         val p = attachedPlayer
                         if (p != null) {
-                            val position = p.currentPosition.coerceAtLeast(0L)
+                            // held at the pause fade's anchor, so the bar doesn't run ahead of the pause
+                            val anchor = service.transport.pauseAnchor
+                            val position = anchor ?: p.currentPosition.coerceAtLeast(0L)
                             val duration = p.duration.coerceAtLeast(0L)
-                            moving = p.isPlaying || p.playbackState == Player.STATE_BUFFERING
+                            moving = anchor == null && (p.isPlaying || p.playbackState == Player.STATE_BUFFERING)
                             trySend(
                                 com.mochyy.mochymusic.ui.player.models.ProgressState(
                                     position = position,
@@ -645,6 +653,10 @@ class PlayerConnection(
     }
 
     fun setInfiniteQueueEnabled(enabled: Boolean) = service.setInfiniteQueueEnabled(enabled)
+
+    fun refreshQueueMoods() = service.refreshQueueMoods()
+
+    fun selectQueueMood(chip: com.mochyy.mochymusic.module.catalog.QueueChip) = service.selectQueueMood(chip)
 
     fun playNext(item: MediaItem) = playNext(listOf(item))
 

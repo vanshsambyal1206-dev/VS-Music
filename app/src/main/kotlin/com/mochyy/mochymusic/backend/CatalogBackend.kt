@@ -39,6 +39,7 @@ import com.mochyy.mochymusic.module.catalog.SongItem
 import com.mochyy.mochymusic.module.catalog.StreamTrackingInfo
 import com.mochyy.mochymusic.module.catalog.VideoCaptionsInfo
 import com.mochyy.mochymusic.module.catalog.WatchEndpoint
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +72,19 @@ object CatalogBackend {
     private val _activeProviderName = MutableStateFlow<String?>(null)
     val activeProviderName: StateFlow<String?> = _activeProviderName.asStateFlow()
 
+    private val _queueMoodsSupported = MutableStateFlow(false)
+    val queueMoodsSupported: StateFlow<Boolean> = _queueMoodsSupported.asStateFlow()
+
+    private val _queueMoodsEnabled = MutableStateFlow(false)
+    val queueMoodsEnabled: StateFlow<Boolean> = _queueMoodsEnabled.asStateFlow()
+
+    @Volatile
+    var onSetQueueMoodsEnabled: ((Boolean) -> Unit)? = null
+
+    fun setQueueMoodsEnabled(enabled: Boolean) {
+        onSetQueueMoodsEnabled?.invoke(enabled)
+    }
+
     val activeModuleId: String?
         get() = activeModule?.info?.id
 
@@ -97,6 +111,20 @@ object CatalogBackend {
 
     @Volatile
     var dataSyncId: String? = null
+        set(value) {
+            field = value
+            pushConfig()
+        }
+
+    @Volatile
+    var authUser: String? = null
+        set(value) {
+            field = value
+            pushConfig()
+        }
+
+    @Volatile
+    var pageId: String? = null
         set(value) {
             field = value
             pushConfig()
@@ -150,10 +178,13 @@ object CatalogBackend {
         get() = activeModule?.hasSessionToken() == true
 
     /** called by ModuleRegistry whenever active modules or .mochypck packs change */
-    fun setActive(module: CatalogModule?) {
+    fun setActive(module: CatalogModule?, picks: Map<String, String> = emptyMap()) {
         activeModule = module
         _isAvailable.value = module != null
         _activeProviderName.value = module?.info?.name
+        val supportsMoods = module?.choices?.any { it.id == "queue_moods" } == true
+        _queueMoodsSupported.value = supportsMoods
+        _queueMoodsEnabled.value = supportsMoods && picks["queue_moods"] == "on"
         if (module != null) {
             pushConfig()
             module.currentVisitorData()?.takeIf { it.isNotBlank() }?.let { visitorData = it }
@@ -174,6 +205,8 @@ object CatalogBackend {
                     ipVersion = ipVersion,
                     streamEngine = streamEngine,
                     accountIsPremium = accountIsPremium,
+                    authUser = authUser,
+                    pageId = pageId,
                 ),
             )
         }
@@ -386,14 +419,47 @@ object CatalogBackend {
     suspend fun moveSongPlaylist(playlistId: String, setVideoId: String, successorSetVideoId: String?): Result<Unit> =
         withBackend { if (!it.moveSongPlaylist(playlistId, setVideoId, successorSetVideoId)) throw IOException("Move song failed") }
 
+    suspend fun playbackTracking(videoId: String, playlistId: String? = null): Result<StreamTrackingInfo> =
+        withBackendNonNull { it.playbackTracking(videoId, playlistId) }
+
     suspend fun registerPlayback(tracking: StreamTrackingInfo, cpn: String): Result<Unit> =
         withBackend { if (!it.registerPlayback(tracking, cpn)) throw IOException("Playback registration failed") }
 
-    suspend fun reportWatchtime(tracking: StreamTrackingInfo, cpn: String, playedSeconds: Double, totalSeconds: Double): Result<Unit> =
-        withBackend { if (!it.reportWatchtime(tracking, cpn, playedSeconds, totalSeconds)) throw IOException("Watchtime report failed") }
+    suspend fun reportAtr(tracking: StreamTrackingInfo, cpn: String): Result<Unit> =
+        withBackend { if (!it.reportAtr(tracking, cpn)) throw IOException("ATR report failed") }
+
+    suspend fun reportWatchtime(
+        tracking: StreamTrackingInfo,
+        cpn: String,
+        playedSeconds: Double,
+        totalSeconds: Double,
+        startSeconds: Double = 0.0,
+        isFinal: Boolean = false,
+    ): Result<Unit> =
+        withBackend {
+            if (!it.reportWatchtime(tracking, cpn, playedSeconds, totalSeconds, startSeconds, isFinal)) {
+                throw IOException("Watchtime report failed")
+            }
+        }
 }
 
-/** walks continuation pages of a playlist until exhausted or the cap is reached */
+private const val MAX_CONTINUATION_PAGES = 500
+private const val MAX_CONSECUTIVE_EMPTY_PAGES = 3
+
+private suspend fun <T> fetchContinuationWithRetry(block: suspend () -> Result<T>): T? {
+    var waitMs = 600L
+    repeat(3) { attempt ->
+        val res = block()
+        if (res.isSuccess) return res.getOrNull()
+        if (attempt < 2) {
+            delay(waitMs)
+            waitMs *= 2
+        }
+    }
+    return null
+}
+
+/** walks continuation pages of a playlist until exhausted or the safety cap is reached */
 @JvmName("completedPlaylistPage")
 suspend fun Result<PlaylistPage>.completed(): Result<PlaylistPage> = runCatching {
     val page = getOrThrow()
@@ -401,17 +467,24 @@ suspend fun Result<PlaylistPage>.completed(): Result<PlaylistPage> = runCatching
     var continuation = page.songsContinuation
     val seen = HashSet<String>()
     var requests = 0
-    while (continuation != null && requests < 50 && seen.add(continuation)) {
+    var emptyStreak = 0
+    while (continuation != null && requests < MAX_CONTINUATION_PAGES && seen.add(continuation)) {
+        val token = continuation
         requests++
-        val next = CatalogBackend.playlistContinuation(continuation).getOrNull() ?: break
-        if (next.songs.isEmpty()) break
-        songs += next.songs
+        val next = fetchContinuationWithRetry { CatalogBackend.playlistContinuation(token) } ?: break
+        if (next.songs.isEmpty()) {
+            emptyStreak++
+            if (emptyStreak >= MAX_CONSECUTIVE_EMPTY_PAGES) break
+        } else {
+            emptyStreak = 0
+            songs += next.songs
+        }
         continuation = next.continuation
     }
     page.copy(songs = songs, songsContinuation = continuation)
 }
 
-/** walks continuation pages of a library shelf until exhausted or the cap is reached */
+/** walks continuation pages of a library shelf until exhausted or the safety cap is reached */
 @JvmName("completedLibraryPage")
 suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> = runCatching {
     val page = getOrThrow()
@@ -419,11 +492,18 @@ suspend fun Result<LibraryPage>.completed(): Result<LibraryPage> = runCatching {
     var continuation = page.continuation
     val seen = HashSet<String>()
     var requests = 0
-    while (continuation != null && requests < 50 && seen.add(continuation)) {
+    var emptyStreak = 0
+    while (continuation != null && requests < MAX_CONTINUATION_PAGES && seen.add(continuation)) {
+        val token = continuation
         requests++
-        val next = CatalogBackend.libraryContinuation(continuation).getOrNull() ?: break
-        if (next.items.isEmpty()) break
-        items += next.items
+        val next = fetchContinuationWithRetry { CatalogBackend.libraryContinuation(token) } ?: break
+        if (next.items.isEmpty()) {
+            emptyStreak++
+            if (emptyStreak >= MAX_CONSECUTIVE_EMPTY_PAGES) break
+        } else {
+            emptyStreak = 0
+            items += next.items
+        }
         continuation = next.continuation
     }
     page.copy(items = items, continuation = continuation)

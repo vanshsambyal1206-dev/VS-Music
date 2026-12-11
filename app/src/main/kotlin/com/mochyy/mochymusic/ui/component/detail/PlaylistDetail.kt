@@ -167,6 +167,8 @@ internal val PlaylistTracking = (-0.06).em
 internal val PillContent = Color(0xFF2F2F2F)
 internal val PillFill = Color.White.copy(alpha = 0.64f)
 internal val TrackShape by squarable { RoundedCornerShape(9.dp) }
+// matches the 47dp pill's 17dp corner around the 37dp mini cover (5dp vertical inset)
+internal val PillCoverShape by squarable { RoundedCornerShape(12.dp) }
 
 // a pressed track lights a pill from one side of the screen to the other, like the swipe slab
 private val TrackHighlight = RoundedHighlight(cornerRadius = 100.dp, spillX = (-10).dp)
@@ -718,7 +720,7 @@ internal fun PlaylistTopBar(
             // the theme colour underneath keeps the sharp rows from showing through the frost
             ProgressiveGlassBackground(
                 state = glassState,
-                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
+                maxBlurRadius = { 34f },
                 tint = background.value.copy(alpha = 0.4f),
                 foundationColor = background.value,
                 direction = BlurDirection.BottomToTop,
@@ -856,7 +858,7 @@ private fun BackPill(
     val density = LocalDensity.current
     // the round one is a true capsule, ends fully rounded like the Library's search field
     val pillShape = if (round) RoundedCornerShape(50) else RoundedCornerShape(17.dp)
-    val miniShape = if (round) CircleShape else TrackShape
+    val miniShape = if (round) CircleShape else PillCoverShape
 
     Box(
         modifier = Modifier
@@ -908,9 +910,7 @@ private fun BackPill(
                 painter = painterResource(R.drawable.arrow_back_ios),
                 contentDescription = stringResource(R.string.back_button_desc),
                 tint = backInk,
-                modifier = Modifier
-                    .size(16.dp)
-                    .offset(x = 2.dp),
+                modifier = Modifier.size(16.dp).offset(x = (-0.5).dp),
             )
         }
 

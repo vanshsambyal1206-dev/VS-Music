@@ -41,7 +41,7 @@ class GlassState {
     var renderNode by mutableStateOf<Any?>(null)
     var rootPosition by mutableStateOf(Offset.Zero)
     // bumped whenever glassRoot records a fresh display list so fallback gl surfaces skip idle captures
-    @Volatile internal var drawGeneration: Long = 0L
+    internal var drawGeneration by mutableLongStateOf(0L)
     // count of active fallback glass readers; api 29-30 skips recording when zero
     internal val fallbackReaders = mutableIntStateOf(0)
     // notified whenever glassRoot records a fresh frame so api 29-32 fallback glass updates live instead of freezing on mount
@@ -69,6 +69,7 @@ class GlassState {
     fun discard() {
         val node = renderNode ?: return
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) glassNodeDiscard(node)
+        drawGeneration++
     }
 }
 
@@ -361,19 +362,23 @@ internal fun DownscaledBlur(
                     renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                         val mode = tileMode ?: android.graphics.Shader.TileMode.DECAL
                         if (mask is ShaderBrush) {
-                            val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
-                            val cache = maskCache
-                            if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
-                                cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask
-                            ) {
-                                cache.effect = maskedBlurEffect(quantized, mode, mask.createShader(size))
-                                cache.radius = quantized
-                                cache.width = size.width
-                                cache.height = size.height
-                                cache.tileOrdinal = mode.ordinal
-                                cache.mask = mask
+                            if (size.minDimension <= 0f) {
+                                null
+                            } else {
+                                val quantized = if (r > 0.5f) BlurEffectCache.quantize(r) else 0f
+                                val cache = maskCache
+                                if (cache.effect == null || cache.radius != quantized || cache.width != size.width ||
+                                    cache.height != size.height || cache.tileOrdinal != mode.ordinal || cache.mask != mask
+                                ) {
+                                    cache.effect = maskedBlurEffect(quantized, mode, mask.createShader(size))
+                                    cache.radius = quantized
+                                    cache.width = size.width
+                                    cache.height = size.height
+                                    cache.tileOrdinal = mode.ordinal
+                                    cache.mask = mask
+                                }
+                                cache.effect
                             }
-                            cache.effect
                         } else {
                             BlurEffectCache.get(r, mode)
                         }

@@ -739,7 +739,7 @@ internal fun ArtistTopBar(
         if (showChrome) {
             ProgressiveGlassBackground(
                 state = glassState,
-                maxBlurRadius = { 34f * morph().coerceIn(0f, 1f) },
+                maxBlurRadius = { 34f },
                 tint = background.value.copy(alpha = 0.4f),
                 foundationColor = background.value,
                 direction = BlurDirection.BottomToTop,
@@ -774,9 +774,7 @@ internal fun ArtistTopBar(
                     painter = painterResource(R.drawable.arrow_back_ios),
                     contentDescription = stringResource(R.string.back_button_desc),
                     tint = Color.White,
-                    modifier = Modifier
-                        .size(16.dp)
-                        .offset(x = 2.dp),
+                    modifier = Modifier.size(16.dp).offset(x = (-0.5).dp),
                 )
             }
             Text(

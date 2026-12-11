@@ -425,6 +425,8 @@ private fun PlayerSheet(
     }
     // a module player without an editor page of its own edits through its customise sheet, over the player
     var moduleCustomiseOpen by remember { mutableStateOf(false) }
+    var lockModuleCustomise by remember { mutableStateOf<com.mochyy.mochymusic.modules.skin.ModuleStyle?>(null) }
+    var lockEditTarget by remember { mutableStateOf<Pair<com.mochyy.mochymusic.constants.LockScreenStyle, com.mochyy.mochymusic.modules.skin.ModuleStyle?>?>(null) }
     // the flagship's editor on a module player: its parts as tiles, a panel for the open one
     val appContext = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val moduleRegistry = remember(appContext) {
@@ -645,12 +647,12 @@ private fun PlayerSheet(
     var lyricsImmersive by remember { mutableStateOf(false) }
     // the queue hides the controls the same way when scrolled, each page with its own flag so one never hides the other's controls
     var queueImmersive by remember { mutableStateOf(false) }
-    // kept as State so toggling lyrics/queue immersion doesn't recompose the entire player every frame for 420ms
+    // kept as State so toggling lyrics/queue immersion doesn't recompose the entire player every frame
     val controlsHiddenState = animateFloatAsState(
         targetValue = if (
             (lyricsImmersive && showLyrics) || (queueImmersive && showQueue)
         ) 1f else 0f,
-        animationSpec = tween(durationMillis = 420, easing = CubicBezierEasing(0.4f, 0f, 0.2f, 1f)),
+        animationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.Morph,
         label = "lyricsControlsHide",
     )
 
@@ -742,6 +744,7 @@ private fun PlayerSheet(
         val swipe = remember(transition, deck, morph, screenHeightPx, density) {
             val commitPx = with(density) { PageSwipeCommit.toPx() }
             val flingPx = with(density) { PageSwipeFling.toPx() }
+            val bottomBarGuardPx = with(density) { 12.dp.toPx() }
             object : ExpandedSwipe {
                 // summed per gesture because one move is too small to tell a vertical swipe from a horizontal one
                 private var sumStart = Offset.Unspecified
@@ -829,6 +832,8 @@ private fun PlayerSheet(
                 }
 
                 override fun canCollapseFrom(start: Offset): Boolean {
+                    // Never collapse the player from a touch starting on the bottom lyrics/queue pill or bottom card deck (protects taps on sensitive/high-DPI touchscreens)
+                    if (rects.bottomBar?.inflate(bottomBarGuardPx)?.contains(start) == true) return false
                     if (!owned()) return true
                     val pageOpen = transition.page != PlayerPage.NONE
                     // down to the cover's top when there's room above it, with a page open the cover is the header thumbnail inside the strip anyway
@@ -1351,6 +1356,7 @@ private fun PlayerSheet(
                         .align(Alignment.BottomCenter)
                         .widthIn(max = 600.dp)
                         .padding(horizontal = 26.dp)
+                        .onGloballyPositioned { if (state.isExpanded) rects.bottomBar = it.boundsInRoot() }
                         .then(Modifier.studioAnchor(studioAnchors) { it.card })
                         .then(Modifier.studioBarLayer(studioParts) { it.card })
                         .then(Modifier.studioPiece(studioPieces, StudioPieces.CARD_STACK))
@@ -1372,6 +1378,7 @@ private fun PlayerSheet(
                     .widthIn(max = 600.dp)
                     .padding(bottom = flagshipBarFootprint() - FlagshipBarHeight)
                     .padding(horizontal = 26.dp)
+                    .onGloballyPositioned { if (state.isExpanded) rects.bottomBar = it.boundsInRoot() }
                     .studioAnchor(studioAnchors) { it.volumeBar }
                     .studioBarLayer(studioParts) { it.volumeBar }
                     .studioPiece(studioPieces, StudioPieces.VOLUME_BAR)
@@ -1993,12 +2000,35 @@ private fun PlayerSheet(
                     studio.go(StudioStage.EDIT)
                 }
             },
+            onEditLock = { lockStyle, moduleStyle ->
+                lockEditTarget = lockStyle to moduleStyle
+            },
         )
         // the Poster's, the iPod's and the bedside's sheets, each over its own style
         if (playerStyle == PlayerStyle.POSTER || playerStyle == PlayerStyle.IPOD || playerStyle.isBedside) {
             com.mochyy.mochymusic.ui.player.studio.StyleSheets(studio)
         }
         if (moduleCustomiseOpen) com.mochyy.mochymusic.ui.player.menu.SkinCustomiseSheet(onDismiss = { moduleCustomiseOpen = false })
+        lockEditTarget?.let { (_, moduleStyle) ->
+            com.mochyy.mochymusic.ui.player.lockscreen.LockScreenEditSheet(
+                onDismiss = { lockEditTarget = null },
+                moduleStyle = moduleStyle,
+                onOpenModuleOptions = { target ->
+                    val editor = target.player.editor
+                    if (editor != null) {
+                        styleActions.onOpenRoute(com.mochyy.mochymusic.ui.screens.settings.modules.modulePageRoute(target.skin.moduleId, editor))
+                    } else {
+                        lockModuleCustomise = target
+                    }
+                },
+            )
+        }
+        lockModuleCustomise?.let { target ->
+            com.mochyy.mochymusic.ui.player.menu.SkinCustomiseSheet(
+                onDismiss = { lockModuleCustomise = null },
+                targetStyle = target,
+            )
+        }
         if (playerStyle.flagshipFamily) {
             val (showBigDiscStyles) = rememberPreference(com.mochyy.mochymusic.constants.ShowBigDiscStylesKey, defaultValue = false)
             val coverStyles = remember(showBigDiscStyles, coverStyle) {
@@ -2077,10 +2107,11 @@ private fun Modifier.blurBleedRoom(room: androidx.compose.ui.unit.Dp): Modifier 
     }
 
 
-// where the cover and the controls sit on screen (root px), for the swipe handler
+// where the cover, controls, and bottom pill/deck sit on screen (root px), for the swipe handler
 private class PlayerRects {
     var cover: androidx.compose.ui.geometry.Rect? = null
     var controls: androidx.compose.ui.geometry.Rect? = null
+    var bottomBar: androidx.compose.ui.geometry.Rect? = null
 }
 
 // runs the block each time the sheet starts heading down, read here so the flip doesn't recompose the player
@@ -2148,16 +2179,19 @@ private fun ExpandMenuOverlay(
             val bgJob = launch {
                 bgAlpha.animateTo(
                     targetValue = 0f,
-                    animationSpec = tween(durationMillis = 260, easing = CubicBezierEasing(0.22f, 1f, 0.36f, 1f))
+                    animationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.NavFade,
                 )
             }
             val itemsJob = launch {
                 val exitJobs = itemProgress.mapIndexed { index, anim ->
                     launch {
-                        kotlinx.coroutines.delay(index * 25L)
+                        kotlinx.coroutines.delay(index * 20L)
                         anim.animateTo(
                             targetValue = 0f,
-                            animationSpec = tween(durationMillis = 180, easing = androidx.compose.animation.core.FastOutSlowInEasing)
+                            animationSpec = androidx.compose.animation.core.spring(
+                                dampingRatio = 0.90f,
+                                stiffness = 420f,
+                            ),
                         )
                     }
                 }
@@ -2176,7 +2210,7 @@ private fun ExpandMenuOverlay(
             val bottomPx = (screenHeightPx - chevronRect.bottom).coerceAtLeast(0f)
             with(density) { bottomPx.toDp() }
         } else {
-            (screenHeight * 0.19f) + 93.dp - controlsDrawShift
+            ((screenHeight * 0.19f) + 93.dp - controlsDrawShift).coerceAtLeast(0.dp)
         }
 
         val menuBottomDp = if (chevronRect != null) {
@@ -2189,7 +2223,7 @@ private fun ExpandMenuOverlay(
 
         // a chevron on the screen's left opens the menu the other way round, buttons up from it on its own line with names to their right
         val fromLeft = chevronRect != null && chevronRect.center.x < with(density) { screenWidth.toPx() } / 2f
-        val chevronStartDp = with(density) { (chevronRect?.left ?: 0f).toDp() }
+        val chevronStartDp = with(density) { (chevronRect?.left ?: 0f).coerceAtLeast(0f).toDp() }
         val chevronSizeDp = with(density) { (chevronRect?.width ?: 0f).toDp() }.coerceAtLeast(34.dp)
 
         // right edge of the chevron actually tapped, the lyrics page chevron and the song info one don't share an exact x

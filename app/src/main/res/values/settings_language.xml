@@ -198,6 +198,7 @@
     <string name="settings_floating_lyrics">Floating lyrics</string>
     <string name="settings_notification_lyrics">Lyrics in the notification</string>
     <string name="settings_island_lyrics">Lyrics on the island</string>
+    <string name="settings_island_lyrics_lead">Show lines early</string>
     <string name="settings_island_lyrics_permission">Turn on live updates for VS Music so the lyrics can show on the island</string>
     <string name="island_lyrics_channel">Lyrics on the island</string>
     <string name="island_lyrics_song">%1$s · %2$s</string>
@@ -214,4 +215,14 @@
     <string name="ai_artists_hint">They stay out of Home, radio and autoplay. Tap one to let it back in.</string>
     <string name="ai_artists_empty">Nothing here yet. When an AI song slips through, open the player\'s menu and tap This is AI music.</string>
     <string name="ai_artists_show_again">Show again</string>
+    <string name="settings_grid_section_recommendations">Recommendations</string>
+    <string name="settings_grid_section_audio">Audio Stuff</string>
+    <string name="settings_grid_section_behaviour_looks">App Behaviour and looks</string>
+    <string name="settings_grid_section_integrations_module">Integrations &amp; module</string>
+    <string name="settings_grid_section_app_usage">App usage</string>
+    <string name="settings_storage_manager">Storage manager</string>
+    <string name="settings_grid_crumb">settings/%1$s</string>
+    <string name="settings_view_label">view</string>
+    <string name="settings_view_grid">Grid view</string>
+    <string name="settings_view_list">List view</string>
 </resources>

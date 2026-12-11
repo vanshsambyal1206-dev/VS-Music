@@ -89,10 +89,7 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.launch
 import kotlin.math.pow
 
-private val PlayerSheetAnimationSpec = spring<Dp>(
-    dampingRatio = 0.96f,
-    stiffness = 80f
-)
+private val PlayerSheetAnimationSpec = com.mochyy.mochymusic.ui.utils.MochyMotion.PlayerSheetDp
 
 // how far past the touch slop a drag has to go, summed over the whole drag, before the sheet opens or closes for it
 private val SheetSwipeCommit = 8.dp
@@ -110,16 +107,16 @@ private val SheetCloseTravel = 36.dp
 // the mini player let go of slowly opens once it was pulled this far up; less drops back into the mini player
 private val SheetOpenTravel = 36.dp
 
-// how quickly a sheet let go of still settles (the soft spring's own pace); a faster finger raises it
-private const val SettleOmega = 8.94f
+// how quickly a sheet let go of still settles (matched to PlayerSheetDp sqrt(240) ≈ 15.5); a faster finger raises it
+private const val SettleOmega = 15.5f
 private const val MaxSettleOmega = 42f
 
 // how far the mini player has to be pulled down over the drag before it's dismissed, which stops playback and clears the queue
 private val MiniPlayerDismissCommit = 48.dp
 
 private val PlayerSheetHorizontalAnimationSpec = spring<Float>(
-    dampingRatio = 0.92f,
-    stiffness = 90f
+    dampingRatio = 0.90f,
+    stiffness = 320f
 )
 
 /** How far the mini player tilts and shrinks under a press. */
@@ -814,7 +811,8 @@ private suspend fun androidx.compose.ui.input.pointer.PointerInputScope.detectSh
         }
     }
     val distance = total.getDistance()
-    onDragStart(started.position)
+    // Report the initial touch-down position (not the post-slop point) so region guards like the lyrics pill stay accurate even if the thumb rolled slightly
+    onDragStart(down.position)
     onDrag(started, if (distance > 0f) total * ((distance - slop) / distance) else Offset.Zero)
     val finished = drag(started.id) {
         onDrag(it, it.positionChange())
@@ -841,25 +839,22 @@ class BottomSheetState(
     private val coroutineScope: CoroutineScope,
     private val animatable: Animatable<Dp, AnimationVector1D>,
     private val onAnchorChanged: (Int) -> Unit,
+    val dismissedBound: Dp,
     val collapsedBound: Dp,
+    val expandedBound: Dp,
     /** How far a list pulled past its top drags the sheet closed, px (see the nested scroll). */
     private val collapsePullPx: Float = 24f,
+    private val densityPx: Float = 3f,
     // where the sheet was last sent, kept across the new states made when the bounds change so it holds through a resize while the value catches up
     private val anchor: () -> Int = { -1 },
 ) : DraggableState by draggableState {
     /** Optional handler run before collapsing on Back (e.g. closing Lyrics or Queue first). */
     var backInterceptor: (() -> Boolean)? = null
 
-    val dismissedBound: Dp
-        get() = animatable.lowerBound!!
-
-    val expandedBound: Dp
-        get() = animatable.upperBound!!
-
     val value by animatable.asState()
 
     val isDismissed by derivedStateOf {
-        value == animatable.lowerBound!!
+        value == dismissedBound
     }
 
     val isCollapsed by derivedStateOf {
@@ -867,23 +862,30 @@ class BottomSheetState(
     }
 
     val isExpanded by derivedStateOf {
-        value == animatable.upperBound
+        value == expandedBound
     }
 
     // open or on its way there, is expanded only holds once the open spring settles and drops on a window height change, so the player's menus and swipe down go by this instead
     val isExpandedOrExpanding by derivedStateOf { anchor() == expandedAnchor }
 
     val progress by derivedStateOf {
-        1f - (animatable.upperBound!! - animatable.value) / (animatable.upperBound!! - collapsedBound)
+        val span = expandedBound - collapsedBound
+        if (span <= 0.dp) {
+            if (isExpandedOrExpanding) 1f else 0f
+        } else {
+            val raw = 1f - (expandedBound - animatable.value) / span
+            if (raw.isFinite()) raw else 0f
+        }
     }
 
     var horizontalOffset by androidx.compose.runtime.mutableFloatStateOf(0f)
         internal set
 
-    suspend fun animateHorizontalOffsetTo(targetValue: Float) {
+    suspend fun animateHorizontalOffsetTo(targetValue: Float, initialVelocity: Float = 0f) {
         androidx.compose.animation.core.animate(
             initialValue = horizontalOffset,
             targetValue = targetValue,
+            initialVelocity = initialVelocity,
             animationSpec = PlayerSheetHorizontalAnimationSpec
         ) { value, _ ->
             horizontalOffset = value
@@ -900,7 +902,7 @@ class BottomSheetState(
     fun expand(animationSpec: AnimationSpec<Dp>) {
         onAnchorChanged(expandedAnchor)
         coroutineScope.launch {
-            animatable.animateTo(animatable.upperBound!!, animationSpec)
+            animatable.animateTo(expandedBound, animationSpec)
         }
     }
 
@@ -923,13 +925,13 @@ class BottomSheetState(
     fun dismiss() {
         onAnchorChanged(dismissedAnchor)
         coroutineScope.launch {
-            animatable.animateTo(animatable.lowerBound!!)
+            animatable.animateTo(dismissedBound)
         }
     }
 
     suspend fun dismissAndWait() {
         onAnchorChanged(dismissedAnchor)
-        animatable.animateTo(animatable.lowerBound!!)
+        animatable.animateTo(dismissedBound)
     }
 
     fun snapTo(value: Dp) {
@@ -949,14 +951,16 @@ class BottomSheetState(
     fun hold() {
         heldAt = animatable.value
         isHeld = true
-        coroutineScope.launch { animatable.stop() }
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) { animatable.stop() }
     }
 
     // moves the held sheet with the finger (px, down positive), never past open or the mini player
     fun dragHeld(deltaPx: Float, density: Float) {
-        heldAt = (heldAt - (deltaPx / density).dp).coerceIn(collapsedBound, expandedBound)
+        val low = minOf(collapsedBound, expandedBound)
+        val high = maxOf(collapsedBound, expandedBound)
+        heldAt = (heldAt - (deltaPx / density).dp).coerceIn(low, high)
         val target = heldAt
-        coroutineScope.launch { animatable.snapTo(target) }
+        coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) { animatable.snapTo(target) }
     }
 
     // lets the sheet go at the finger's speed (px/s, down positive): a fast flick lands fast, a slow one eases in slowly, never past the end
@@ -978,14 +982,15 @@ class BottomSheetState(
     }
 
     fun performFling(velocity: Float, onDismiss: (() -> Unit)?) {
+        val velPx = -velocity
         if (velocity > 250) {
-            expand()
+            release(velPx, densityPx, collapse = false)
         } else if (velocity < -250) {
             if (value < collapsedBound && onDismiss != null) {
                 dismiss()
                 onDismiss.invoke()
             } else {
-                collapse()
+                release(velPx, densityPx, collapse = true)
             }
         } else {
             val l0 = dismissedBound
@@ -999,12 +1004,12 @@ class BottomSheetState(
                         dismiss()
                         onDismiss.invoke()
                     } else {
-                        collapse()
+                        release(velPx, densityPx, collapse = true)
                     }
                 }
 
-                in l1..l2 -> collapse()
-                in l2..l3 -> expand()
+                in l1..l2 -> release(velPx, densityPx, collapse = true)
+                in l2..l3 -> release(velPx, densityPx, collapse = false)
                 else -> Unit
             }
         }
@@ -1053,7 +1058,7 @@ class BottomSheetState(
 
             override suspend fun onPreFling(available: Velocity): Velocity {
                 return if (collapseOnNestedOverscroll && isTopReached && available.y > 100f) {
-                    collapseSoft()
+                    release(available.y, densityPx, collapse = true)
                     available
                 } else {
                     Velocity.Zero
@@ -1089,22 +1094,13 @@ fun rememberBottomSheetState(
         Animatable(0.dp, Dp.VectorConverter)
     }
 
-    val state = remember(dismissedBound, expandedBound, collapsedBound, coroutineScope) {
-        val initialValue = when (previousAnchor) {
-            expandedAnchor -> expandedBound
-            collapsedAnchor -> collapsedBound
-            dismissedAnchor -> dismissedBound
-            else -> error("Unknown BottomSheet anchor")
-        }
+    val safeExpanded = expandedBound.coerceAtLeast(0.dp)
+    val safeDismissed = dismissedBound.coerceAtMost(safeExpanded)
+    val safeCollapsed = collapsedBound.coerceIn(safeDismissed, safeExpanded)
 
-        animatable.updateBounds(dismissedBound.coerceAtMost(expandedBound), expandedBound)
-        coroutineScope.launch {
-            animatable.animateTo(initialValue, NavigationBarAnimationSpec)
-        }
-
+    val state = remember(safeDismissed, safeExpanded, safeCollapsed, coroutineScope) {
         BottomSheetState(
             draggableState = DraggableState { delta ->
-
                 coroutineScope.launch(start = CoroutineStart.UNDISPATCHED) {
                     animatable.snapTo(animatable.value - with(density) { delta.toDp() })
                 }
@@ -1112,10 +1108,26 @@ fun rememberBottomSheetState(
             onAnchorChanged = { previousAnchor = it },
             coroutineScope = coroutineScope,
             animatable = animatable,
-            collapsedBound = collapsedBound,
+            dismissedBound = safeDismissed,
+            collapsedBound = safeCollapsed,
+            expandedBound = safeExpanded,
             collapsePullPx = with(density) { SheetSwipeCommit.toPx() },
+            densityPx = density.density.coerceAtLeast(1f),
             anchor = { previousAnchor },
         )
+    }
+
+    LaunchedEffect(safeDismissed, safeExpanded, safeCollapsed) {
+        val initialValue = when (previousAnchor) {
+            expandedAnchor -> safeExpanded
+            collapsedAnchor -> safeCollapsed
+            dismissedAnchor -> safeDismissed
+            else -> safeDismissed
+        }
+        animatable.updateBounds(safeDismissed, safeExpanded)
+        if (animatable.value != initialValue) {
+            animatable.animateTo(initialValue, NavigationBarAnimationSpec)
+        }
     }
 
     // the sheet always ends where it was last sent, if an animation is cut short the anchor and drawn sheet disagree and the player looks open but reads as closing, so when nothing animates it is sent the rest of the way

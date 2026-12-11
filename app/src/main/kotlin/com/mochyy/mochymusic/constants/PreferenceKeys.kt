@@ -63,6 +63,8 @@ enum class HomeStyle(val displayName: String) {
 }
 
 val HomeStyleKey = stringPreferencesKey("homeStyle")
+val HomeSectionOrderKey = stringPreferencesKey("homeSectionOrder")
+val HomeHiddenSectionsKey = stringPreferencesKey("homeHiddenSections")
 
 // how playlist and album headers are laid out at the top of the page
 enum class PlaylistStyle(val displayName: String) {
@@ -168,6 +170,10 @@ val HomeSearchProviderKey = stringPreferencesKey("homeSearchProvider")
 val SpotifyClientModeKey = booleanPreferencesKey("spotifyClientMode")
 /** Preferred link format when copying a song link: "auto", "youtube", "spotify", or "applemusic". */
 val PreferredShareLinkSourceKey = stringPreferencesKey("preferredShareLinkSource")
+// the "Share to streaming apps" tile, off by default since it sends the track link to a resolver
+val ShareToStreamingAppsKey = booleanPreferencesKey("shareToStreamingApps")
+// the link resolvers as ordered JSON, blank means the defaults
+val LinkResolversKey = stringPreferencesKey("linkResolvers")
 val AppleMusicAutoSyncKey = booleanPreferencesKey("appleMusicAutoSync")
 val AppleMusicSyncHistoryKey = booleanPreferencesKey("appleMusicSyncHistory")
 val AppleMusicSyncLikesKey = booleanPreferencesKey("appleMusicSyncLikes")
@@ -802,6 +808,29 @@ enum class PlayerStyle(val displayName: String, val selectorName: String) {
 
 val PlayerStyleKey = stringPreferencesKey("playerStyle")
 
+// lock screen players picked from the lock screen side of the selector pill; OFF keeps the phone's own lock screen
+enum class LockScreenStyle(val displayName: String, val selectorName: String) {
+    OFF("Off", "Off"),
+    FLAGSHIP("Flagship", "Flagship"),
+    TURNTABLE("Turntable", "Turntable"),
+    MODULE("Module", "Module");
+
+    companion object {
+        // built-in lock screen cards in the selector, Flagship and Turntable first and Off at the end
+        val selectorColumns: List<List<LockScreenStyle>> = listOf(
+            listOf(FLAGSHIP),
+            listOf(TURNTABLE),
+            listOf(OFF),
+        )
+    }
+}
+
+val LockScreenStyleKey = stringPreferencesKey("lockScreenStyle")
+// whether the flagship lock screen shows the transport row under the progress bar (legacy key kept for compatibility)
+val LockScreenFlagshipControlsKey = booleanPreferencesKey("lockScreenFlagshipControls")
+// whether the lock screen player keeps the display awake (always on) while showing
+val LockScreenAlwaysOnKey = booleanPreferencesKey("lockScreenAlwaysOn")
+
 // the tv's "flagship square": the flagship with its whole cover as a rounded square
 val TvFlagshipSquareKey = booleanPreferencesKey("tvFlagshipSquare")
 // a phone on its side: the flagship's cover fills the left and melts into the controls, instead of a rounded square beside them
@@ -956,6 +985,8 @@ val CarLyricsKey = booleanPreferencesKey("carLyrics")
 val NotificationLyricsKey = booleanPreferencesKey("notificationLyrics")
 // the line being sung on the phone's island: an android 16 live update, or the session's title on vivo's origin island; off by default
 val IslandLyricsKey = booleanPreferencesKey("islandLyrics")
+// how far ahead of the song hyperos's super island is sent its line, to make up for the moment it takes to redraw
+val IslandLyricsLeadKey = intPreferencesKey("islandLyricsLeadMs")
 // the line being sung floating over other apps in a little pill, off until turned on and allowed to draw over them
 val FloatingLyricsKey = booleanPreferencesKey("floatingLyrics")
 // where the floating lyrics pill was left on screen, in px from the top left; missing until it's first moved
@@ -997,6 +1028,9 @@ val TranslateLanguageKey = stringPreferencesKey("translateLanguage")
 val LyricsReadingScriptKey = stringPreferencesKey("lyricsReadingScript")
 
 fun defaultReadingScript(): String = if (java.util.Locale.getDefault().language == "ko") "hangul" else "latin"
+
+// a language's readings switch before anyone touches it: on, except korean for someone using the app in korean, who reads hangul already
+fun defaultRomanize(key: Preferences.Key<Boolean>): Boolean = !(key == LyricsRomanizeKoreanKey && java.util.Locale.getDefault().language == "ko")
 
 // extra wishes added to the AI's translation prompt, like "casual speech" or "keep it singable"
 val TranslateInstructionsKey = stringPreferencesKey("translateInstructions")
@@ -1115,6 +1149,8 @@ enum class SearchSource {
 
 val VisitorDataKey = stringPreferencesKey("visitorData")
 val DataSyncIdKey = stringPreferencesKey("dataSyncId")
+val AuthUserKey = stringPreferencesKey("authUser")
+val PageIdKey = stringPreferencesKey("pageId")
 val InnerTubeCookieKey = stringPreferencesKey("innerTubeCookie")
 val AccountNameKey = stringPreferencesKey("accountName")
 val AccountEmailKey = stringPreferencesKey("accountEmail")
@@ -1462,3 +1498,6 @@ val AppFontModeKey = stringPreferencesKey("appFontMode")
 val CustomFontIdKey = stringPreferencesKey("customFontId")
 val CustomFontNameKey = stringPreferencesKey("customFontName")
 val FontCustomizerConfigKey = stringPreferencesKey("fontCustomizerConfig")
+
+// true = redesigned grid settings layout (default), false = classic list layout
+val SettingsGridViewKey = booleanPreferencesKey("settingsGridView")

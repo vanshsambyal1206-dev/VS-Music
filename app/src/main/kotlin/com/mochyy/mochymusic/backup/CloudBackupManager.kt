@@ -209,7 +209,15 @@ class CloudBackupManager @Inject constructor(
             Timber.tag(Tag).w(e, "Backup to the cloud failed")
             val problem = when (e) {
                 is CloudException -> e.problem
-                is TransferException -> CloudProblem.NoRoom
+                is TransferException -> {
+                    val isSpaceError = generateSequence<Throwable>(e) { it.cause }.any {
+                        val m = it.message.orEmpty()
+                        m.contains("ENOSPC", ignoreCase = true) ||
+                            m.contains("No space left", ignoreCase = true) ||
+                            m.contains("free space", ignoreCase = true)
+                    }
+                    if (isSpaceError) CloudProblem.NoRoom else CloudProblem.Busy
+                }
                 is IOException -> CloudProblem.Offline
                 else -> CloudProblem.Busy
             }
@@ -248,6 +256,14 @@ class CloudBackupManager @Inject constructor(
         CloudKind.Dropbox -> DropboxCloud(OAuthSession(OAuthApp.Dropbox, accounts))
         CloudKind.OneDrive -> OneDriveCloud(OAuthSession(OAuthApp.OneDrive, accounts))
         CloudKind.WebDav -> WebDavCloud(account)
+        CloudKind.GoogleDrive -> GoogleDriveCloud(context, account.name)
+    }
+
+    suspend fun connectGoogleDrive(email: String) {
+        val current = accounts.current()
+        if (current?.kind == CloudKind.GoogleDrive && current.name == email) return
+        forgetOldLogin()
+        accounts.save(CloudAccount(kind = CloudKind.GoogleDrive, name = email))
     }
 
     // a browser login being replaced is told to forget its token, so it doesn't linger on dropbox's side
