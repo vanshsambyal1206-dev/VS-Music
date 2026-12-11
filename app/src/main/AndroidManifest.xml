@@ -137,8 +137,15 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.App.Starting"
             android:windowSoftInputMode="adjustResize">
+            <!-- portrait up there is a promise to the splash. Android builds the first window of a cold
+                 start before any of this app's code runs, so WindowTurning cannot steer it: launch from
+                 a sideways phone and the mark is drawn sideways, then onCreate asks for portrait and it
+                 snaps 90 degrees mid-air. This attribute is read before that window exists, so the
+                 splash starts upright and there is nothing to snap away from. The Experimental
+                 landscape unlock still overrides it at runtime; keep the two in step. -->
             <!-- not in the launcher itself: one of the icon aliases below is, the one picked in customisation -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
