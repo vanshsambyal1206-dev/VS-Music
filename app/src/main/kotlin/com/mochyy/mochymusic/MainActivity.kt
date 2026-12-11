@@ -479,7 +479,11 @@ class MainActivity : ComponentActivity() {
 
         window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
         WindowCompat.setDecorFitsSystemWindows(window, false)
-        // upright unless landscape is unlocked in Experimental; set before the first frame, so it never opens sideways and then turns
+        // upright unless landscape is unlocked in Experimental. the manifest already pins the system's
+        // first window to portrait, because that window is drawn before this class even exists; this
+        // call is the runtime hand-over, and it is what lets the Experimental switch actually turn the
+        // app. move the manifest and this default together or the splash and the app start arguing
+        // about which way is up again.
         if (!isTelevision()) {
             com.mochyy.mochymusic.ui.utils.WindowTurning.setUnlocked(this, dataStore[com.mochyy.mochymusic.constants.LandscapeUnlockedKey] == true)
         }

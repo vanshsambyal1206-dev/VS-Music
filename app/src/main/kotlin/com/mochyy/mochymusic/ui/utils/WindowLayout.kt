@@ -40,12 +40,16 @@ fun isLandscapeLayout(): Boolean = isWideLayout() && isLandscapeWindow() && !isT
 object WindowTurning {
     private class Hold(val orientation: Int)
 
+    // the manifest pins MainActivity to portrait so the cold-start splash is born upright; this is the
+    // same promise kept at runtime. USER is the one that hands the wheel back to the phone's own
+    // rotation preference when the Experimental switch is on; plain UNSPECIFIED would read as "use the
+    // manifest" once the manifest has an opinion, and the switch would do nothing. PORTRAIT is the brakes.
     private var base = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
     private val holds = mutableListOf<Hold>()
 
     // Experimental > Unlock landscape; off keeps the whole app upright whichever way the phone is held
     fun setUnlocked(activity: Activity, unlocked: Boolean) {
-        base = if (unlocked) ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        base = if (unlocked) ActivityInfo.SCREEN_ORIENTATION_USER else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
         apply(activity)
     }
 

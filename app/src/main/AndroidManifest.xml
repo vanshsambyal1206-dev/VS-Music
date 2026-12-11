@@ -138,8 +138,17 @@
             android:exported="true"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
+            android:screenOrientation="portrait"
             android:theme="@style/Theme.App.Starting"
             android:windowSoftInputMode="adjustResize">
+            <!-- portrait up there is the peace treaty between the splash and the app. the system draws
+                 the first window of a cold start before a single line of kotlin runs, so WindowTurning
+                 can't talk to it: launch the app from a sideways phone and the splash is born sideways,
+                 then onCreate asks for portrait and the mark gets yanked 90 degrees mid-air like it
+                 walked into the wrong timeline. the attribute is read before that window exists, so the
+                 splash starts upright and there is no rotation to survive. WindowTurning still overrides
+                 this at runtime when Experimental > Unlock landscape is on; keep the two in step. -->
+
             <!-- not in the launcher itself: one of the icon aliases below is, the one picked in customisation -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
