@@ -1641,6 +1641,19 @@ index a7d95d27..84bf456a 100644
              }
  
              Spacer(Modifier.height(22.dp))
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/NameMarquee.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/NameMarquee.kt
+index 4e5b8d24..60218b24 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/NameMarquee.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/NameMarquee.kt
+@@ -38,7 +38,7 @@ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.withContext
+ import kotlin.math.ceil
+ 
+-private const val MarqueeText = "MOCHY MUSIC"
++private const val MarqueeText = "VS MUSIC"
+ 
+ // the band is this many capital-heights tall: two rows, the gap between them, a sliver under the bottom one, the top one tucked a bit past the edge
+ private const val BandInCaps = 2.13f
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/SupportSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/SupportSheet.kt
 index f26e7129..baa30c4a 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/SupportSheet.kt
@@ -1711,10 +1724,32 @@ index 0147dd6f..7f14e302 100644
              style = PlaylistStatsStyle,
              color = Color.White.copy(alpha = 0.62f),
              maxLines = 1,
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
+index 6152b6ff..97689797 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
+@@ -308,7 +308,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
+                     .graphicsLayer { alpha = (1f - progress() * 2.3f).coerceIn(0f, 1f) },
+             ) {
+                 MarqueeStrip(
+-                    text = "MOCHY",
++                    text = "VS MUSIC",
+                     color = Color(0xFFDCDCDC),
+                     background = Color.Transparent,
+                     fontSizeSp = unitDp.value * 16.5f,
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
-index b7edb314..16401424 100644
+index b7edb314..e9acfb5a 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
+@@ -235,7 +235,7 @@ internal fun IdCardBack(
+                 }
+             }
+             MarqueeStrip(
+-                text = "MOCHY",
++                text = "VS MUSIC",
+                 color = Color(0xFF6B6B6B),
+                 background = Color(0xFF222222),
+                 modifier = Modifier
 @@ -308,7 +308,7 @@ private fun ScratchCoating(
          translate(strip.left, strip.top) {
              drawSilver(strip.size, r, now)
@@ -2007,6 +2042,19 @@ index bf4e8903..40803498 100644
      }
  }
  
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProfileIdCard.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProfileIdCard.kt
+index 85ddc452..c28c6720 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProfileIdCard.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/ProfileIdCard.kt
+@@ -232,7 +232,7 @@ internal fun ProfileIdCard(
+                 }
+             }
+             MarqueeStrip(
+-                text = "MOCHY",
++                text = "VS MUSIC",
+                 color = if (silver) Color(0xFF2B2B30).copy(alpha = 0.78f) else Color(0xFFDCDCDC),
+                 background = if (silver) Color.Black.copy(alpha = 0.16f) else Color(0xFF222222),
+                 modifier = Modifier
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/WelcomeWipe.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/WelcomeWipe.kt
 index eb55932f..1bd396fe 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/setup/onboarding/WelcomeWipe.kt
