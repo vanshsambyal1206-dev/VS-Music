@@ -52,13 +52,15 @@ jobs:
         run: |
           base_code=$(grep -m1 'versionCode =' app/build.gradle.kts | grep -o '[0-9]\+' | head -n1)
           base_name=$(grep -m1 'versionName =' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
+          semver="${base_name%% *}"
           code=$((base_code * 100000 + GITHUB_RUN_NUMBER))
-          name="$base_name vs${GITHUB_RUN_NUMBER}"
+          # the updater reads the number after build# and compares it, so exactly one may exist
+          name="$semver build#$code"
           sed -i "s/versionCode = .*/versionCode = $code/" app/build.gradle.kts
           sed -i "s/versionName = .*/versionName = \"$name\"/" app/build.gradle.kts
           echo "VS_CODE=$code" >> "$GITHUB_ENV"
           echo "VS_NAME=$name" >> "$GITHUB_ENV"
-          echo "VS_SEMVER=${base_name%% *}" >> "$GITHUB_ENV"
+          echo "VS_SEMVER=$semver" >> "$GITHUB_ENV"
           echo "stamped $name (code $code)"
 
       - name: Build

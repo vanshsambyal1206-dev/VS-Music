@@ -38,13 +38,12 @@ object Brand {
         get() = hasDonations || RepoUrl.isNotBlank()
 
     /**
-     * Whether this build takes updates from the upstream project's releases.
+     * Whether this build checks GitHub for a newer release of itself.
      *
-     * Off, because an upstream APK would install over this one and take the branding and the
-     * removed links with it, and the signature check refuses it anyway (this build is signed with
-     * its own key). Flip it on only after this build has a release repo of its own — then point
-     * [com.mochyy.mochymusic.core.updater.GithubOwner] and
-     * [com.mochyy.mochymusic.core.updater.GithubRepo] at that repo first.
+     * On: the update check asks this fork's own rolling release
+     * (see [com.mochyy.mochymusic.core.updater.UpdateOwner] and
+     * [com.mochyy.mochymusic.core.updater.UpdateRepo]), never the upstream project's releases.
+     * An upstream APK would install as a different app and is signed with a different key anyway.
      */
-    const val UpdatesFromUpstream = false
+    const val UpdatesFromUpstream = true
 }

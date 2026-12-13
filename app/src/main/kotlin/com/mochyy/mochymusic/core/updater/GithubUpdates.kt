@@ -16,13 +16,18 @@ import java.net.URL
 const val GithubOwner = "realidkroo"
 const val GithubRepo = "Mochy-Music"
 
+// the fork that publishes these builds, where the update check looks. kept apart from the credit
+// links above so the licence, contributors and source links still point at the project this is forked from.
+const val UpdateOwner = "vanshsambyal1206-dev"
+const val UpdateRepo = "VS-Music"
+
 // attribution only: the licence text and the contributor list belong to the upstream project,
 // so these keep pointing at it. anything promotional lives in core/Brand.kt instead.
 const val GithubProfileUrl = "https://github.com/$GithubOwner"
 const val GithubRepoUrl = "https://github.com/$GithubOwner/$GithubRepo"
 
 private const val ReleasesApi =
-    "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
+    "https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases?per_page=20"
 
 data class GithubRelease(
     val title: String,
@@ -223,7 +228,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                             tag = tag,
                             version = displayVersion,
                             body = release.optString("body").orEmpty(),
-                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "$GithubRepoUrl/releases" },
+                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "https://github.com/$UpdateOwner/$UpdateRepo/releases" },
                             apkUrl = apkUrl,
                             apkName = apkName,
                             apkSizeBytes = apkSize,

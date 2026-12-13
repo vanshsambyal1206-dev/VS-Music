@@ -61,7 +61,7 @@ object ApkVerifier {
         if (!parsed.isHttps) return false
         if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return false
         val host = parsed.host.lowercase().trimEnd('.')
-        val repoPrefix = "/$GithubOwner/$GithubRepo/".lowercase()
+        val repoPrefix = "/$UpdateOwner/$UpdateRepo/".lowercase()
         if (host == "github.com") {
             return parsed.encodedPath.lowercase().startsWith("${repoPrefix}releases/")
         }

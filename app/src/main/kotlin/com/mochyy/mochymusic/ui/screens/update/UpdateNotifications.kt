@@ -43,7 +43,9 @@ private const val NotificationId = 1001
 /** call after a launch-time check found release newer than what's installed, posts a notification if one of its three reminders is due */
 fun maybeNotifyUpdate(context: Context, release: GithubRelease, now: Long = System.currentTimeMillis()) {
     val prefs = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
-    val releaseKey = release.tag.ifBlank { release.version }
+    // a rolling release keeps the same tag while its build changes, so the version has to be part
+    // of the key or every build after the first would look like a release already reminded about
+    val releaseKey = "${release.tag}:${release.version}"
 
     // a newer release than the one being tracked starts its own three reminders
     val sameRelease = prefs.getString(KeyRelease, null) == releaseKey
