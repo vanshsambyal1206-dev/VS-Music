@@ -95,13 +95,21 @@ jobs:
         run: |
           mkdir -p out
           cp "$APK_PATH" "out/VS-Music-arm64.apk"
-          cp "$APK_PATH" "out/VS-Music-${VS_SEMVER}-vs${GITHUB_RUN_NUMBER}-arm64.apk"
           notes="VS Music ${VS_NAME}, built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}."
+          # the rolling release keeps exactly one APK: the updater takes the last arm64-named asset
+          # it finds, so leftovers from older runs could be downloaded instead and refuse to install
+          # as a downgrade. per-run APKs stay on the run itself, above.
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest out/* --clobber
+            old_assets=$(gh release view latest --json assets --jq '.assets[].name')
+            gh release upload latest out/VS-Music-arm64.apk --clobber
+            printf '%s\n' "$old_assets" | while read -r name; do
+              if [ -n "$name" ] && [ "$name" != "VS-Music-arm64.apk" ]; then
+                gh release delete-asset latest "$name" --yes
+              fi
+            done
             gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
           else
-            gh release create latest out/* --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
+            gh release create latest out/VS-Music-arm64.apk --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
           fi
 
       - name: Remove the signing key
