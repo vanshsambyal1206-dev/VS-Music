@@ -656,7 +656,7 @@ class MainActivity : ComponentActivity() {
                 val rootMaxWidth = maxWidth
                 val glassState = remember { GlassState().also { rootGlassState = it } }
                 val hideAppChrome = remember { mutableStateOf(false) }
-                val detailAccentColor = remember { mutableStateOf<Color?>(null) }
+                val detailAccentState = remember { com.mochyy.mochymusic.ui.theme.DetailAccentState() }
                 val focusManager = LocalFocusManager.current
                 val density = LocalDensity.current
                 val cutoutInsets = WindowInsets.displayCutout
@@ -978,7 +978,7 @@ class MainActivity : ComponentActivity() {
                     LocalPlayerConnection provides playerConnection,
                     LocalGlassState provides glassState,
                     LocalHideAppChrome provides hideAppChrome,
-                    LocalDetailAccentColor provides detailAccentColor,
+                    com.mochyy.mochymusic.ui.theme.LocalDetailAccentState provides detailAccentState,
                     LocalArtworkColor provides themeColor,
                     LocalPlayerAwareWindowInsets provides playerAwareWindowInsets,
                     LocalDownloadUtil provides downloadUtil,
@@ -1141,14 +1141,9 @@ class MainActivity : ComponentActivity() {
                                     Box {
 
                                         if (!hideAppChrome.value) {
-                                        // keep the detail-accent colour fade in its own scope so opening a coloured page never recomposes BottomSheetPlayer or the nav bar
+                                        // keep the detail-accent colour fade in its own scope and read it at draw time so transitions never recompose BottomSheetPlayer or the nav bar
                                         com.mochyy.mochymusic.ui.utils.OwnScope {
-                                            val detailAccent = if (com.mochyy.mochymusic.ui.theme.LookTheme.noCoverTint) null else LocalDetailAccentColor.current.value
-                                            val navScrimTint by androidx.compose.animation.animateColorAsState(
-                                                targetValue = detailAccent ?: com.mochyy.mochymusic.ui.theme.LookTheme.background ?: Color.Black,
-                                                animationSpec = tween(500),
-                                                label = "navScrimTint"
-                                            )
+                                            val detailAccent = com.mochyy.mochymusic.ui.theme.LocalDetailAccentState.current
                                             Box(
                                                 modifier = Modifier
                                                     .align(Alignment.BottomCenter)
@@ -1156,16 +1151,25 @@ class MainActivity : ComponentActivity() {
                                                     .fillMaxWidth()
                                                     .height(bottomInset + navPadding + 40.dp)
                                                     .drawWithCache {
-                                                        val tint = navScrimTint
-                                                        val brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                        detailAccent.scrimHeightPx = size.height
+                                                        val mask = androidx.compose.ui.graphics.Brush.verticalGradient(
                                                             colors = listOf(
                                                                 Color.Transparent,
-                                                                tint.copy(alpha = 0.5f),
-                                                                tint.copy(alpha = 0.9f),
-                                                                tint
+                                                                Color.White.copy(alpha = 0.5f),
+                                                                Color.White.copy(alpha = 0.9f),
+                                                                Color.White
                                                             )
                                                         )
-                                                        onDrawBehind { drawRect(brush) }
+                                                        onDrawBehind {
+                                                            val baseTint = com.mochyy.mochymusic.ui.theme.LookTheme.background ?: Color.Black
+                                                            drawRect(
+                                                                brush = mask,
+                                                                colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(
+                                                                    detailAccent.scrimColor(baseTint),
+                                                                    androidx.compose.ui.graphics.BlendMode.Modulate,
+                                                                ),
+                                                            )
+                                                        }
                                                     }
                                                     .graphicsLayer {
                                                         val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
@@ -1432,6 +1436,9 @@ class MainActivity : ComponentActivity() {
 
                     // action feedback ("Added to Queue", "Undo"...) drops in over the sheets too
                     com.mochyy.mochymusic.ui.component.TopToastHost()
+
+                    // a module's site check (monochrome's) comes up here only when it wants a tap
+                    com.mochyy.mochymusic.ui.component.WebCheckCardHost()
 
                     // "share song" from any menu opens here, over the app and the player
                     com.mochyy.mochymusic.ui.player.share.song.SongShareHost()
