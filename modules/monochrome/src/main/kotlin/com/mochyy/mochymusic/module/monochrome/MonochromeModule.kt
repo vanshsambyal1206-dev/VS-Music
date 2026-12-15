@@ -45,7 +45,7 @@ class MonochromeModule : SourceModule, ServerListModule {
     override val info = ModuleInfo(
         id = Id,
         name = "Monochrome",
-        version = "2.2",
+        version = "2.3",
         description = "Lossless FLAC for every song Monochrome has, no account needed, with every Audio Lab effect",
         sourceUrl = "https://github.com/monochrome-music/monochrome",
     )
@@ -68,6 +68,13 @@ class MonochromeModule : SourceModule, ServerListModule {
     private var added: List<Server> = emptyList()
 
     private val all: List<Server> get() = added + DefaultServer
+
+    // every request says it's mochy, under mochy's own name and version; monochrome asked for that rather than a borrowed browser's
+    private val headers: Map<String, String> get() = mapOf("Accept" to "application/json", "User-Agent" to host.userAgent)
+    private val streamHeaders: Map<String, String> get() = mapOf("User-Agent" to host.userAgent)
+    private val pageHeaders: Map<String, String> get() = streamHeaders
+    // the relay only answers clients that say which version of its api they speak
+    private val relayHeaders: Map<String, String> get() = headers + ("X-Relay-Client" to "relay/2")
 
     // what monochrome's api handed out after its quick check: the value streams carry as s (blank when it says none is needed) and when it runs out, in unix seconds
     private class Session(val value: String, val expiresAt: Long)
@@ -285,7 +292,9 @@ class MonochromeModule : SourceModule, ServerListModule {
         if (held != null) return held.value
         if (running == null) return null
         report(DiagnosticStep("Quick check", null, "Running Monochrome's quick check…"))
-        val fresh = runCatching { running.get(if (testing) TestCheckWaitMs else CheckWaitMs, TimeUnit.MILLISECONDS) }.getOrNull()
+        // the check gets what's left of mochy's wait for the song once the search and the stream's first bytes have had theirs
+        val wait = if (testing) TestCheckWaitMs else (host.waitMs - CheckMarginMs).coerceAtLeast(CheckWaitMs)
+        val fresh = runCatching { running.get(wait, TimeUnit.MILLISECONDS) }.getOrNull()
         report(DiagnosticStep("Quick check", fresh != null, if (fresh != null) "Passed" else "Not passed yet, Mochy shows it at the top when it needs a tap"))
         return fresh?.value
     }
@@ -507,8 +516,9 @@ class MonochromeModule : SourceModule, ServerListModule {
         // renewed this long before it runs out, the same as monochrome's site, so a song never starts on one about to end
         private const val RenewAheadS = 30L * 60
         private const val NoSessionS = 40L * 60
-        // a song waits this long for a first check inside mochy's 12 s for a module, the test page as long as someone needs to tap
+        // a song waits at least this long for a first check, more when Audio Quality's provider wait is longer, the test page as long as someone needs to tap
         private const val CheckWaitMs = 8_000L
+        private const val CheckMarginMs = 4_000L
         private const val TestCheckWaitMs = 60_000L
         // how long a check that didn't pass rests before the next, by how many in a row didn't
         private val CheckRestMs = longArrayOf(0L, 60_000L, 5 * 60_000L, 15 * 60_000L)
@@ -523,13 +533,9 @@ class MonochromeModule : SourceModule, ServerListModule {
         // a site has a script or two of its own, and only a handful of its links look like servers
         private const val MaxScripts = 4
         private const val MaxCandidates = 8
-        private const val UserAgent =
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-        private val headers = mapOf("Accept" to "application/json", "User-Agent" to UserAgent)
-        private val streamHeaders = mapOf("User-Agent" to UserAgent)
-        private val pageHeaders = mapOf("User-Agent" to UserAgent)
-        // the relay only answers clients that say which version of its api they speak
-        private val relayHeaders = headers + ("X-Relay-Client" to "relay/2")
+        // monochrome's donation page, the message telling them the gift came through mochy, and its own site
+        const val DonateUrl = "https://apiv2.monochrome.st/donate/?message=From%20Mochy"
+        const val SiteUrl = "https://monochrome.st"
         private val HeadRange = "Range" to "bytes=0-41"
         // a bare & between artists, so a name like Simon & Garfunkel keeps its spaced one
         private val RelayArtistJoin = Regex("""(?<! )&(?! )""")

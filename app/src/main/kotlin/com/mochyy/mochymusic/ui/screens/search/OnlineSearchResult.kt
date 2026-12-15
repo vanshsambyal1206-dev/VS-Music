@@ -278,26 +278,39 @@ fun OnlineSearchResult(
         summary?.let { pickTopResult(it.summaries.flatMap { section -> section.items }, viewModel.query) }
     }
 
+    val obscured = com.mochyy.mochymusic.LocalAppContentObscured.current
+    val screenWidthDp = with(androidx.compose.ui.platform.LocalDensity.current) {
+        androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp()
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(SearchColors.page(pureBlack))
     ) {
-        BoxWithConstraints(
+        Box(
             modifier = Modifier
                 .fillMaxSize()
                 // recorded while scrolling too, so the bar's blur never drops out mid-scroll
-                .glassRoot(glassState, isActive = { progressProvider() > 0.01f })
+                .glassRoot(glassState, isActive = { progressProvider() > 0.01f && !obscured.value })
         ) {
             // wide screens show the results two to a row, so the rows aren't mostly empty space
-            val columns = if (maxWidth >= 600.dp) 2 else 1
+            val columns = if (screenWidthDp >= 600.dp) 2 else 1
             // results rise in once each as they land, the same way home's cards do
             val revealSeen = rememberRevealSeenState()
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(
-                    top = if (landscape) statusTop + SearchTopClearance + 34.dp + 18.dp else searchTopBarHeight(withTitle = true, extra = 46.dp),
+                    // with more than one source the header has a second 34dp chip row over the result kinds, plus the 8dp between them
+                    top = if (landscape) {
+                        statusTop + SearchTopClearance + 34.dp + 18.dp +
+                            if (viewModel.sources.size > 1) 42.dp else 0.dp
+                    } else {
+                        searchTopBarHeight(
+                            withTitle = true,
+                            extra = if (viewModel.sources.size > 1) 88.dp else 46.dp,
+                        )
+                    },
                     bottom = bottomInset + 24.dp,
                 ),
             ) {
