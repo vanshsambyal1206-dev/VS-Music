@@ -6,6 +6,8 @@ while leaving alone anything that is a real name, path or token:
 
   * the upstream project and its author  (Mochy Music, mochy-music, mochydh)
   * the Discord community                (Mochy's Bar)
+  * Mochy's real servers                 (mochy.fun, "Mochy's server", the socials and
+                                          listen 2gather strings that name them)
   * on-disk folder names                 (Mochy Backups, Music/Mochy, mochy-preserve, "a Mochy folder")
   * module file formats                  (.mochypck, mochyymodule, mochy://)
   * credit strings                       (wrapped_special_thanks, visit_mochy)
@@ -35,6 +37,7 @@ $protect = @(
     'Mochy Backups',
     'Music/Mochy',
     'mochy-preserve',
+    'mochy.fun',
     'mochydh',
     'mochyymodule',
     '.mochypck',
@@ -49,6 +52,25 @@ $skipNames = @(
     'wrapped_special_thanks',
     'visit_mochy',
     'developer_name'
+)
+
+# socials / listen 2gather talk about Mochy's own server and Discord, which really exist and
+# really do block unofficial builds. Renaming them to "VS Music's server" would claim a server
+# this fork does not run, so they keep the upstream name, like "Mochy's Bar" does.
+$skipNames += @(
+    'socials_connecting',
+    'socials_offline',
+    'socials_server_failed',
+    'socials_fork_title',
+    'socials_unofficial',
+    'social_follow',
+    'social_delete_body',
+    'playlist_stop_failed',
+    'together_footer',
+    'together_not_member',
+    'together_official_only_short',
+    'together_unofficial_app',
+    'together_signed_out'
 )
 
 # strings whose wording is not a plain rename
