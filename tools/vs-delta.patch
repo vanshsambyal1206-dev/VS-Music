@@ -50,6 +50,326 @@ index 00000000..a606228c
 +  shows only "About app" and nothing points at upstream releases.
 +- The launcher and store icon is the VS mark. The `Anime Mochy` icon family is kept on purpose and
 +  still ships the original artwork, as an art credit — do not rename or remove it.
+diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
+index 37070a8f..9e653b66 100644
+--- a/.github/workflows/release.yml
++++ b/.github/workflows/release.yml
+@@ -1,91 +1,32 @@
+-name: Release
++name: VS build
++
++# Rolling VS Music build: every push to main publishes an installable arm64 APK.
++# Fork of Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
+ 
+-# a tag like mochy-10.0.0 builds the signed release and leaves it as a draft; started by hand without a tag it builds apks to download, no release
+ on:
+   push:
+-    tags: [ 'mochy-*' ]
++    branches: [ main ]
+   workflow_dispatch:
+-    inputs:
+-      tag:
+-        description: 'Tag to release, like mochy-10.0.0. Leave empty to only build apks to download'
+-        required: false
+-        default: ''
+-      build:
+-        description: 'What to build when there is no tag'
+-        type: choice
+-        options: [ release-arm64, release-both, release-universal, debug-arm64 ]
+-        default: release-arm64
+ 
+ permissions:
+   contents: write
+ 
+-jobs:
+-  plan:
+-    name: Work out what to build
+-    runs-on: ubuntu-latest
+-    # forks never get the keys, and a build without them would be signed with a throwaway one
+-    if: github.repository == 'realidkroo/Mochy-Music'
+-    outputs:
+-      tag: ${{ steps.plan.outputs.tag }}
+-      version: ${{ steps.plan.outputs.version }}
+-      variant: ${{ steps.plan.outputs.variant }}
+-      abis: ${{ steps.plan.outputs.abis }}
+-    env:
+-      TAG: ${{ github.event.inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
+-      BUILD: ${{ github.event.inputs.build || 'release-arm64' }}
+-    steps:
+-      - uses: actions/checkout@v5
+-        with:
+-          ref: ${{ env.TAG }}
+-          sparse-checkout: app/build.gradle.kts
+-          sparse-checkout-cone-mode: false
+-
+-      - id: plan
+-        run: |
+-          version=$(grep 'versionName =' app/build.gradle.kts | head -n 1 | sed 's/.*versionName = "\(.*\)".*/\1/; s/ build#.*//')
+-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+-          echo "version=$version" >> "$GITHUB_OUTPUT"
+-          if [ -n "$TAG" ]; then
+-            if [ "$TAG" != "mochy-$version" ]; then
+-              echo "::error::tag $TAG doesn't match versionName $version in app/build.gradle.kts"
+-              exit 1
+-            fi
+-            echo 'variant=release' >> "$GITHUB_OUTPUT"
+-            echo 'abis=["arm64","universal"]' >> "$GITHUB_OUTPUT"
+-            exit 0
+-          fi
+-          case "$BUILD" in
+-            release-arm64) echo 'variant=release' >> "$GITHUB_OUTPUT"; echo 'abis=["arm64"]' >> "$GITHUB_OUTPUT" ;;
+-            release-both) echo 'variant=release' >> "$GITHUB_OUTPUT"; echo 'abis=["arm64","universal"]' >> "$GITHUB_OUTPUT" ;;
+-            release-universal) echo 'variant=release' >> "$GITHUB_OUTPUT"; echo 'abis=["universal"]' >> "$GITHUB_OUTPUT" ;;
+-            debug-arm64) echo 'variant=debug' >> "$GITHUB_OUTPUT"; echo 'abis=["arm64"]' >> "$GITHUB_OUTPUT" ;;
+-            *) echo "::error::don't know how to build $BUILD"; exit 1 ;;
+-          esac
++concurrency:
++  group: vs-build-${{ github.ref }}
++  cancel-in-progress: true
+ 
++jobs:
+   build:
+-    name: Build ${{ matrix.abi }}
+-    needs: plan
++    name: Build VS Music arm64
+     runs-on: ubuntu-latest
+-    # each apk builds on its own runner at the same time, so arm64 and universal together take as long as one
+-    strategy:
+-      fail-fast: false
+-      matrix:
+-        abi: ${{ fromJson(needs.plan.outputs.abis) }}
++    timeout-minutes: 60
+     env:
+-      TAG: ${{ needs.plan.outputs.tag }}
+-      VERSION: ${{ needs.plan.outputs.version }}
+-      VARIANT: ${{ needs.plan.outputs.variant }}
+-      ABI: ${{ matrix.abi }}
+-      # the module packs are the same for every apk, so only the first apk's runner builds them
+-      PACKS: ${{ matrix.abi == fromJson(needs.plan.outputs.abis)[0] }}
+-      # sha-256 of mochy's release certificate; the 8.5.x updater only hands over to an apk signed with exactly this
+-      RELEASE_CERT_SHA256: 76660fe9afde54a5850c1ea32753d3d49e9f5667dc7af09feaa1fd823de7da6a
+-      # the debug key from the dev mac, so these debug builds install over the ones built there
+-      DEBUG_CERT_SHA256: a0ed962891984c29e8b7cbc06349795841d52ab20c93ae2d5adf118384bb1ba2
++      # the debug key on the operator's machine; losing it means the phone app can no longer be updated in place
++      EXPECTED_CERT_SHA256: a486f8535a6fafee0bde7c64972e77231711be0f3573aa4daeea529a80ce7de3
++      APK_PATH: app/build/outputs/apk/arm64Foss/profileable/app-arm64-foss-profileable.apk
++
+     steps:
+       - uses: actions/checkout@v5
+-        with:
+-          ref: ${{ env.TAG }}
+ 
+       - name: Set up JDK 21
+         uses: actions/setup-java@v5
+@@ -93,148 +34,84 @@ jobs:
+           java-version: '21'
+           distribution: 'temurin'
+ 
+-      # downloaded libraries and the wrapper are kept between runs, never gradle's build cache: its compiled BuildConfig holds the api keys, and pull request runs can read this repo's caches
+-      - name: Set Up Gradle
++      - name: Set up Gradle
+         uses: gradle/actions/setup-gradle@v4
+-        with:
+-          cache-read-only: ${{ github.ref != 'refs/heads/main' && env.TAG == '' }}
+-          gradle-home-cache-excludes: |
+-            caches/build-cache-1
+-            caches/transforms-4
+ 
+-      - name: Put the signing key in place
++      - name: Restore the signing key
+         env:
+-          RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+           DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+         run: |
+-          if [ "$VARIANT" = "debug" ]; then
+-            needed="DEBUG_KEYSTORE_BASE64"
+-          else
+-            needed="RELEASE_KEYSTORE_BASE64 STORE_PASSWORD KEY_ALIAS KEY_PASSWORD"
+-          fi
+-          for name in $needed; do
+-            if [ -z "${!name}" ]; then
+-              echo "::error::the $name secret is missing, so this build can't be signed with mochy's key"
+-              exit 1
+-            fi
+-          done
+-          if [ "$VARIANT" = "debug" ]; then
+-            mkdir -p ~/.android
+-            echo "$DEBUG_KEYSTORE_BASE64" | base64 --decode > ~/.android/debug.keystore
+-          else
+-            mkdir -p app/keystore
+-            echo "$RELEASE_KEYSTORE_BASE64" | base64 --decode > app/keystore/release.keystore
++          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
++            echo "::error::DEBUG_KEYSTORE_BASE64 is missing, so this build would get a new key and could not update the installed app"
++            exit 1
+           fi
++          mkdir -p "$HOME/.android"
++          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+ 
+-      - name: Warn about missing service keys
+-        env:
+-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+-          LIBREFM_API_KEY: ${{ secrets.LIBREFM_API_KEY }}
+-          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+-          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+-          MODULE_STORE_KEY: ${{ secrets.MODULE_STORE_KEY }}
++      - name: Stamp the build number
+         run: |
+-          for name in LASTFM_API_KEY LIBREFM_API_KEY DISCORD_CLIENT_ID DROPBOX_APP_KEY MODULE_STORE_KEY; do
+-            [ -z "${!name}" ] && echo "::warning::the $name secret is missing, that feature won't work in this build"
+-          done
+-          true
++          base_code=$(grep -m1 'versionCode =' app/build.gradle.kts | grep -o '[0-9]\+' | head -n1)
++          base_name=$(grep -m1 'versionName =' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
++          semver="${base_name%% *}"
++          code=$((base_code * 100000 + GITHUB_RUN_NUMBER))
++          # the updater reads the number after build# and compares it, so exactly one may exist
++          name="$semver build#$code"
++          sed -i "s/versionCode = .*/versionCode = $code/" app/build.gradle.kts
++          sed -i "s/versionName = .*/versionName = \"$name\"/" app/build.gradle.kts
++          echo "VS_CODE=$code" >> "$GITHUB_ENV"
++          echo "VS_NAME=$name" >> "$GITHUB_ENV"
++          echo "VS_SEMVER=$semver" >> "$GITHUB_ENV"
++          echo "stamped $name (code $code)"
+ 
+-      - name: Build the APK
+-        env:
+-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+-          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+-          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+-          MODULE_STORE_KEY: ${{ secrets.MODULE_STORE_KEY }}
+-          LIBREFM_API_KEY: ${{ secrets.LIBREFM_API_KEY }}
+-          LIBREFM_SECRET: ${{ secrets.LIBREFM_SECRET }}
+-          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
+-          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
+-          ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
++      - name: Build
+         run: |
+           chmod +x gradlew
+-          suffix="FossRelease"
+-          packCap="Release"
+-          [ "$VARIANT" = "debug" ] && suffix="FossDebug" && packCap="Debug"
+-          case "$ABI" in
+-            arm64) tasks=":app:assembleArm64$suffix" ;;
+-            universal) tasks=":app:assembleUniversal$suffix" ;;
+-            *) echo "::error::don't know the $ABI apk"; exit 1 ;;
+-          esac
+-          if [ "$PACKS" = "true" ]; then
+-            tasks="$tasks :modules:spotify-pack:compileMochyPack$packCap :modules:applemusic-pack:compileMochyPack$packCap :modules:navidrome-pack:compileMochyPack$packCap"
+-          fi
+-          ./gradlew $tasks --no-configuration-cache --console=plain --warning-mode summary
++          ./gradlew :app:assembleArm64FossProfileable --no-configuration-cache --console=plain
+ 
+-      - name: Check the APK carries the right key
++      - name: Verify package and signature
+         run: |
+-          expected="$RELEASE_CERT_SHA256"
+-          [ "$VARIANT" = "debug" ] && expected="$DEBUG_CERT_SHA256"
+-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)/apksigner
+-          mkdir -p out
+-          apk=$(find app/build/outputs/apk -name "app-$ABI-foss-$VARIANT.apk" | head -n 1)
+-          if [ -z "$apk" ]; then
+-            echo "::error::no $ABI $VARIANT apk was built"
++          test -f "$APK_PATH" || { echo "::error::the APK was not built"; exit 1; }
++          build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n1)
++          digest=$("$build_tools/apksigner" verify --print-certs "$APK_PATH" | grep -i 'SHA-256 digest' | head -n1 | awk '{print $NF}' | tr 'A-F' 'a-f')
++          if [ "$digest" != "$EXPECTED_CERT_SHA256" ]; then
++            echo "::error::the APK is signed with $digest, not the phone's key $EXPECTED_CERT_SHA256"
+             exit 1
+           fi
+-          digest=$("$apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
+-          if [ "$digest" != "$expected" ]; then
+-            echo "::error::$ABI apk is signed with $digest, not mochy's $VARIANT key"
+-            exit 1
+-          fi
+-          cp "$apk" out/
+-          [ "$PACKS" = "true" ] || exit 0
+-          packSuffix=""
+-          [ "$VARIANT" = "debug" ] && packSuffix="-debug"
+-          for svc in spotify applemusic navidrome; do
+-            packApk="modules/$svc-pack/build/outputs/apk/$VARIANT/$svc-pack-$VARIANT.apk"
+-            packFile="modules/$svc-pack/build/outputs/mochy-$svc$packSuffix.mochypck"
+-            if [ ! -f "$packApk" ] || [ ! -f "$packFile" ]; then
+-              echo "::error::missing compiled pack for $svc ($VARIANT)"
+-              exit 1
+-            fi
+-            digest=$("$apksigner" verify --print-certs "$packApk" | grep 'certificate SHA-256 digest' | head -n 1 | awk '{print $NF}')
+-            if [ "$digest" != "$expected" ]; then
+-              echo "::error::$svc pack is signed with $digest, not mochy's $VARIANT key"
+-              exit 1
+-            fi
+-            cp "$packFile" out/
+-          done
++          badging=$("$build_tools/aapt2" dump badging "$APK_PATH")
++          echo "$badging" | head -n1
++          echo "$badging" | grep -q "name='com.mochyy.mochymusic.profileable'" || { echo "::error::wrong package name"; exit 1; }
++          echo "$badging" | grep -q "versionCode='$VS_CODE'" || { echo "::error::wrong versionCode"; exit 1; }
+ 
+-      - name: Keep the apk on the run
++      - name: Keep the APK on the run
+         uses: actions/upload-artifact@v4
+         with:
+-          name: mochy-${{ env.VERSION }}-${{ env.VARIANT }}-${{ env.ABI }}
+-          path: out/*
+-          retention-days: 14
+-
+-      - name: Remove the keys from the runner
+-        if: always()
+-        run: rm -f app/keystore/release.keystore ~/.android/debug.keystore
+-
+-  release:
+-    name: Make the draft release
+-    needs: [ plan, build ]
+-    if: needs.plan.outputs.tag != ''
+-    runs-on: ubuntu-latest
+-    env:
+-      TAG: ${{ needs.plan.outputs.tag }}
+-      VERSION: ${{ needs.plan.outputs.version }}
+-      GH_TOKEN: ${{ github.token }}
+-    steps:
+-      - uses: actions/download-artifact@v4
+-        with:
+-          pattern: mochy-*
+-          path: out
+-          merge-multiple: true
++          name: VS-Music-${{ env.VS_SEMVER }}-vs${{ github.run_number }}
++          path: ${{ env.APK_PATH }}
++          retention-days: 30
+ 
+-      - run: |
+-          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
+-            gh release upload "$TAG" out/* --clobber -R "$GITHUB_REPOSITORY"
++      - name: Publish the rolling release
++        env:
++          GH_TOKEN: ${{ github.token }}
++        run: |
++          mkdir -p out
++          cp "$APK_PATH" "out/VS-Music-arm64.apk"
++          notes="VS Music ${VS_NAME}, built from ${GITHUB_SHA::7} on ${GITHUB_REF_NAME}."
++          # the rolling release keeps exactly one APK: the updater takes the last arm64-named asset
++          # it finds, so leftovers from older runs could be downloaded instead and refuse to install
++          # as a downgrade. per-run APKs stay on the run itself, above.
++          if gh release view latest >/dev/null 2>&1; then
++            old_assets=$(gh release view latest --json assets --jq '.assets[].name')
++            gh release upload latest out/VS-Music-arm64.apk --clobber
++            printf '%s\n' "$old_assets" | while read -r name; do
++              if [ -n "$name" ] && [ "$name" != "VS-Music-arm64.apk" ]; then
++                gh release delete-asset latest "$name" --yes
++              fi
++            done
++            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
+           else
+-            gh release create "$TAG" out/* --draft --title "Mochy $VERSION" --notes "Mochy $VERSION" -R "$GITHUB_REPOSITORY"
++            gh release create latest out/VS-Music-arm64.apk --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
+           fi
++
++      - name: Remove the signing key
++        if: always()
++        run: rm -f "$HOME/.android/debug.keystore"
 diff --git a/Frame 201.png b/Frame 201.png
 deleted file mode 100644
 index e69de29b..00000000
@@ -294,7 +614,7 @@ index 541687da..386fe85d 100644
  </a>
  
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 4b284fcd..4a0ec361 100644
+index 25b62619..b02ddf7c 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -1,3 +1,6 @@
@@ -315,7 +635,7 @@ index 4b284fcd..4a0ec361 100644
 +        applicationId = "com.mochyy.mochymusic"
          minSdk = 24
          targetSdk = 37
-         versionCode = 82
+         versionCode = 83
 diff --git a/app/src/debug/res/values/app_name.xml b/app/src/debug/res/values/app_name.xml
 index 319e7b6b..3c29f425 100644
 --- a/app/src/debug/res/values/app_name.xml
@@ -330,7 +650,7 @@ index 319e7b6b..3c29f425 100644
 +    <string name="app_name_launcher">VS Debug</string>
 +</resources>
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index 94ebea99..cc74cc74 100644
+index ab727b20..368e03e0 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -82,12 +82,13 @@
@@ -366,7 +686,7 @@ index 94ebea99..cc74cc74 100644
              <!-- not in the launcher itself: one of the icon aliases below is, the one picked in customisation -->
              <intent-filter>
                  <action android:name="android.intent.action.MAIN" />
-@@ -236,7 +246,7 @@
+@@ -249,7 +259,7 @@
              android:enabled="true"
              android:exported="true"
              android:icon="@mipmap/ic_launcher"
@@ -375,7 +695,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/ic_launcher_round"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -252,7 +262,7 @@
+@@ -265,7 +275,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_white"
@@ -384,7 +704,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -268,7 +278,7 @@
+@@ -281,7 +291,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_black"
@@ -393,7 +713,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -284,7 +294,7 @@
+@@ -297,7 +307,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_material"
@@ -402,7 +722,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -300,7 +310,7 @@
+@@ -313,7 +323,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_transparent"
@@ -411,7 +731,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -316,7 +326,7 @@
+@@ -329,7 +339,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline"
@@ -420,7 +740,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -332,7 +342,7 @@
+@@ -345,7 +355,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_white"
@@ -429,7 +749,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -348,7 +358,7 @@
+@@ -361,7 +371,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_black"
@@ -438,7 +758,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -364,7 +374,7 @@
+@@ -377,7 +387,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_material"
@@ -447,7 +767,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -380,7 +390,7 @@
+@@ -393,7 +403,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_transparent"
@@ -456,7 +776,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -396,7 +406,7 @@
+@@ -409,7 +419,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_white"
@@ -465,7 +785,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -412,7 +422,7 @@
+@@ -425,7 +435,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_dark"
@@ -474,7 +794,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_dark"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -428,7 +438,7 @@
+@@ -441,7 +451,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_material"
@@ -483,7 +803,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -444,7 +454,7 @@
+@@ -457,7 +467,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_transparent"
@@ -492,7 +812,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -461,7 +471,7 @@
+@@ -474,7 +484,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_red"
@@ -501,7 +821,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -477,7 +487,7 @@
+@@ -490,7 +500,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_orange"
@@ -510,7 +830,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -493,7 +503,7 @@
+@@ -506,7 +516,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_yellow"
@@ -519,7 +839,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -509,7 +519,7 @@
+@@ -522,7 +532,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_green"
@@ -528,7 +848,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -525,7 +535,7 @@
+@@ -538,7 +548,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_teal"
@@ -537,7 +857,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -541,7 +551,7 @@
+@@ -554,7 +564,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_sky"
@@ -546,7 +866,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -557,7 +567,7 @@
+@@ -570,7 +580,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_blue"
@@ -555,7 +875,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -573,7 +583,7 @@
+@@ -586,7 +596,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_indigo"
@@ -564,7 +884,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -589,7 +599,7 @@
+@@ -602,7 +612,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_purple"
@@ -573,7 +893,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -605,7 +615,7 @@
+@@ -618,7 +628,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_pink"
@@ -582,7 +902,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -621,7 +631,7 @@
+@@ -634,7 +644,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_graphite"
@@ -591,7 +911,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -637,7 +647,7 @@
+@@ -650,7 +660,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_cream"
@@ -600,7 +920,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -653,7 +663,7 @@
+@@ -666,7 +676,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_red"
@@ -609,7 +929,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -669,7 +679,7 @@
+@@ -682,7 +692,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_orange"
@@ -618,7 +938,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -685,7 +695,7 @@
+@@ -698,7 +708,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_yellow"
@@ -627,7 +947,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -701,7 +711,7 @@
+@@ -714,7 +724,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_green"
@@ -636,7 +956,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -717,7 +727,7 @@
+@@ -730,7 +740,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_teal"
@@ -645,7 +965,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -733,7 +743,7 @@
+@@ -746,7 +756,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_sky"
@@ -654,7 +974,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -749,7 +759,7 @@
+@@ -762,7 +772,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_blue"
@@ -663,7 +983,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -765,7 +775,7 @@
+@@ -778,7 +788,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_indigo"
@@ -672,7 +992,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -781,7 +791,7 @@
+@@ -794,7 +804,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_purple"
@@ -681,7 +1001,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -797,7 +807,7 @@
+@@ -810,7 +820,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_pink"
@@ -690,7 +1010,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -813,7 +823,7 @@
+@@ -826,7 +836,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_graphite"
@@ -699,7 +1019,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -829,7 +839,7 @@
+@@ -842,7 +852,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_cream"
@@ -708,7 +1028,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -845,7 +855,7 @@
+@@ -858,7 +868,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_red"
@@ -717,7 +1037,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -861,7 +871,7 @@
+@@ -874,7 +884,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_orange"
@@ -726,7 +1046,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -877,7 +887,7 @@
+@@ -890,7 +900,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_yellow"
@@ -735,7 +1055,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -893,7 +903,7 @@
+@@ -906,7 +916,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_green"
@@ -744,7 +1064,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -909,7 +919,7 @@
+@@ -922,7 +932,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_teal"
@@ -753,7 +1073,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -925,7 +935,7 @@
+@@ -938,7 +948,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_sky"
@@ -762,7 +1082,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -941,7 +951,7 @@
+@@ -954,7 +964,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_blue"
@@ -771,7 +1091,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -957,7 +967,7 @@
+@@ -970,7 +980,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_indigo"
@@ -780,7 +1100,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -973,7 +983,7 @@
+@@ -986,7 +996,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_purple"
@@ -789,7 +1109,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -989,7 +999,7 @@
+@@ -1002,7 +1012,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_pink"
@@ -798,7 +1118,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1005,7 +1015,7 @@
+@@ -1018,7 +1028,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_graphite"
@@ -807,7 +1127,7 @@ index 94ebea99..cc74cc74 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1021,7 +1031,7 @@
+@@ -1034,7 +1044,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_cream"
@@ -817,7 +1137,7 @@ index 94ebea99..cc74cc74 100644
              android:targetActivity=".MainActivity">
              <intent-filter>
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
-index 3ae2595b..33f63716 100644
+index 11b99c3a..3ec76798 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 @@ -1,4 +1,6 @@
@@ -828,10 +1148,10 @@ index 3ae2595b..33f63716 100644
  package com.mochyy.mochymusic
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-index bfceb00e..2116170d 100644
+index 89354264..892a8bc0 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-@@ -479,7 +479,11 @@ class MainActivity : ComponentActivity() {
+@@ -493,7 +493,11 @@ class MainActivity : ComponentActivity() {
  
          window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
          WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -844,7 +1164,7 @@ index bfceb00e..2116170d 100644
          if (!isTelevision()) {
              com.mochyy.mochymusic.ui.utils.WindowTurning.setUnlocked(this, dataStore[com.mochyy.mochymusic.constants.LandscapeUnlockedKey] == true)
          }
-@@ -1004,7 +1008,9 @@ class MainActivity : ComponentActivity() {
+@@ -998,7 +1002,9 @@ class MainActivity : ComponentActivity() {
                      com.mochyy.mochymusic.ui.screens.update.UpdateNotificationOpener(
                          requests = openUpdateRequests,
                          onOpenDevSpace = { personIndex ->
@@ -855,7 +1175,7 @@ index bfceb00e..2116170d 100644
                          },
                      )
                      com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
-@@ -1641,7 +1647,7 @@ class MainActivity : ComponentActivity() {
+@@ -1743,7 +1749,7 @@ class MainActivity : ComponentActivity() {
                  }
              }
              com.mochyy.mochymusic.ui.component.TopToaster.show(
@@ -866,10 +1186,10 @@ index bfceb00e..2116170d 100644
          return true
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt
 new file mode 100644
-index 00000000..5d9fa607
+index 00000000..fdbe7aa4
 --- /dev/null
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt
-@@ -0,0 +1,50 @@
+@@ -0,0 +1,49 @@
 +package com.mochyy.mochymusic.core
 +
 +/**
@@ -910,18 +1230,30 @@ index 00000000..5d9fa607
 +        get() = hasDonations || RepoUrl.isNotBlank()
 +
 +    /**
-+     * Whether this build takes updates from the upstream project's releases.
++     * Whether this build checks GitHub for a newer release of itself.
 +     *
-+     * Off, because an upstream APK would install over this one and take the branding and the
-+     * removed links with it, and the signature check refuses it anyway (this build is signed with
-+     * its own key). Flip it on only after this build has a release repo of its own — then point
-+     * [com.mochyy.mochymusic.core.updater.GithubOwner] and
-+     * [com.mochyy.mochymusic.core.updater.GithubRepo] at that repo first.
++     * On: the update check asks this fork's own rolling release
++     * (see [com.mochyy.mochymusic.core.updater.UpdateOwner] and
++     * [com.mochyy.mochymusic.core.updater.UpdateRepo]), never the upstream project's releases.
++     * An upstream APK would install as a different app and is signed with a different key anyway.
 +     */
-+    const val UpdatesFromUpstream = false
++    const val UpdatesFromUpstream = true
 +}
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt
+index 6653b839..44960fbe 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt
+@@ -61,7 +61,7 @@ object ApkVerifier {
+         if (!parsed.isHttps) return false
+         if (parsed.username.isNotEmpty() || parsed.password.isNotEmpty()) return false
+         val host = parsed.host.lowercase().trimEnd('.')
+-        val repoPrefix = "/$GithubOwner/$GithubRepo/".lowercase()
++        val repoPrefix = "/$UpdateOwner/$UpdateRepo/".lowercase()
+         if (host == "github.com") {
+             return parsed.encodedPath.lowercase().startsWith("${repoPrefix}releases/")
+         }
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
-index f89a8f2c..f7439e38 100644
+index f89a8f2c..e8a0f580 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
 @@ -4,6 +4,7 @@ import android.content.Context
@@ -932,10 +1264,15 @@ index f89a8f2c..f7439e38 100644
  import kotlinx.coroutines.Dispatchers
  import kotlinx.coroutines.async
  import kotlinx.coroutines.withContext
-@@ -15,13 +16,10 @@ import java.net.URL
+@@ -15,16 +16,18 @@ import java.net.URL
  const val GithubOwner = "realidkroo"
  const val GithubRepo = "Mochy-Music"
  
++// the fork that publishes these builds, where the update check looks. kept apart from the credit
++// links above so the licence, contributors and source links still point at the project this is forked from.
++const val UpdateOwner = "vanshsambyal1206-dev"
++const val UpdateRepo = "VS-Music"
++
 +// attribution only: the licence text and the contributor list belong to the upstream project,
 +// so these keep pointing at it. anything promotional lives in core/Brand.kt instead.
  const val GithubProfileUrl = "https://github.com/$GithubOwner"
@@ -947,8 +1284,12 @@ index f89a8f2c..f7439e38 100644
 -const val DiscordUrl = "https://discord.gg/NTmqVphbRY"
  
  private const val ReleasesApi =
-     "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
-@@ -101,6 +99,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
+-    "https://api.github.com/repos/$GithubOwner/$GithubRepo/releases?per_page=20"
++    "https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases?per_page=20"
+ 
+ data class GithubRelease(
+     val title: String,
+@@ -101,6 +104,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
  
  /** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
  private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
@@ -957,8 +1298,17 @@ index f89a8f2c..f7439e38 100644
      val deferred = synchronized(cacheLock) {
          if (!force) {
              val cached = cachedResult
+@@ -223,7 +228,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
+                             tag = tag,
+                             version = displayVersion,
+                             body = release.optString("body").orEmpty(),
+-                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "$GithubRepoUrl/releases" },
++                            htmlUrl = release.optString("html_url").orEmpty().ifBlank { "https://github.com/$UpdateOwner/$UpdateRepo/releases" },
+                             apkUrl = apkUrl,
+                             apkName = apkName,
+                             apkSizeBytes = apkSize,
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
-index d90c3048..99c88ac3 100644
+index 377c7464..47199ca8 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
 @@ -129,7 +129,7 @@ class DiscordAuth @Inject constructor(
@@ -1123,10 +1473,10 @@ index 089b5418..2af5e169 100644
              mapOf(
                  LinkWire.AttrId to LinkIdentity.id(context),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
-index cc530f96..0ac0f059 100644
+index fdfa0c55..3a5d9806 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
-@@ -181,7 +181,7 @@ class PhoneLinkHost @Inject constructor(
+@@ -185,7 +185,7 @@ class PhoneLinkHost @Inject constructor(
          advert = LinkAdvert(
              context,
              LinkWire.PhoneServiceType,
@@ -1158,10 +1508,10 @@ index 78254d7a..8c9f75f2 100644
  
      // a release asset can be anything, so stop reading once it's past what a module zip could ever be
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
-index 7a28a0fd..761df555 100644
+index 132119a7..d2b59090 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
-@@ -1095,7 +1095,7 @@ class ModuleRegistry @Inject constructor(
+@@ -1135,7 +1135,7 @@ class ModuleRegistry @Inject constructor(
              val pkg = service.packageName
              val entry = service.metaData?.getString(EntryMetaKey) ?: return@mapNotNull null
              if (pm.checkSignatures(context.packageName, pkg) != PackageManager.SIGNATURE_MATCH) {
@@ -1170,7 +1520,7 @@ index 7a28a0fd..761df555 100644
                  return@mapNotNull null
              }
              runCatching {
-@@ -1104,7 +1104,7 @@ class ModuleRegistry @Inject constructor(
+@@ -1144,7 +1144,7 @@ class ModuleRegistry @Inject constructor(
                  val loader = PathClassLoader(app.sourceDir, app.nativeLibraryDir, ApiOnlyParent(javaClass.classLoader!!))
                  val module = loader.loadClass(entry).getDeclaredConstructor().newInstance() as MochyModule
                  if (module.info.apiVersion != MODULE_API_VERSION) {
@@ -1180,10 +1530,10 @@ index 7a28a0fd..761df555 100644
                  } else if (!ModuleSanitizer.isValidModuleId(module.info.id)) {
                      Timber.tag(Tag).w("Skipping module $pkg: bad id ${module.info.id}")
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/browser/ModuleFeed.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/browser/ModuleFeed.kt
-index c36f8f26..31a47deb 100644
+index 8e2a82da..4cf178fa 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/browser/ModuleFeed.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/browser/ModuleFeed.kt
-@@ -403,8 +403,13 @@ class ModuleFeed @Inject constructor(
+@@ -440,8 +440,13 @@ class ModuleFeed @Inject constructor(
      }
  
      companion object {
@@ -1263,11 +1613,11 @@ index 25b17ed8..32dfbb17 100644
          // the id the audio quality page looks for to list a module's qualities
          const val ChoiceQuality = "quality"
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/playback/ExportTags.kt b/app/src/main/kotlin/com/mochyy/mochymusic/playback/ExportTags.kt
-index ebbf0678..99e6f22f 100644
+index c5c267ca..d13824ec 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/playback/ExportTags.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/playback/ExportTags.kt
-@@ -135,7 +135,7 @@ internal object ExportTagWriter {
-             tags.cover?.let { add("METADATA_BLOCK_PICTURE=" + Base64.encodeToString(flacPicture(it), Base64.NO_WRAP)) }
+@@ -138,7 +138,7 @@ internal object ExportTagWriter {
+             tags.mochyId?.let { add("MOCHY_ID=$it") }
          }
          val out = ByteArrayOutputStream()
 -        val vendor = "Mochy".toByteArray(Charsets.UTF_8)
@@ -1494,10 +1844,10 @@ index 6acd8867..431770c7 100644
          QueueItemData(uid = 2, mediaId = "preview-2", title = "Rain on Glass", artist = "Soft Static", artworkUri = null, duration = 242_000L),
          QueueItemData(uid = 3, mediaId = "preview-3", title = "Late Train", artist = "Koto", artworkUri = null, duration = 185_000L),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-index 69c6984c..e60177b2 100644
+index 143e76ac..ee2ce316 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-@@ -548,7 +548,7 @@ private fun HomeShell() {
+@@ -549,7 +549,7 @@ private fun HomeShell() {
          ) {
              Icon(
                  painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1506,7 +1856,7 @@ index 69c6984c..e60177b2 100644
                  tint = Color.White,
                  modifier = Modifier
                      .launchMarkTarget()
-@@ -1910,7 +1910,7 @@ fun HomeScreen(
+@@ -1937,7 +1937,7 @@ fun HomeScreen(
                      Box(contentAlignment = Alignment.CenterStart) {
                          Icon(
                              painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1516,10 +1866,10 @@ index 69c6984c..e60177b2 100644
                              modifier = Modifier
                                  .launchMarkTarget()
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-index 1d8c3db9..df464dcd 100644
+index 38d4ce37..05c50949 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-@@ -564,15 +564,18 @@ fun NavGraphBuilder.navigationBuilder(
+@@ -756,15 +756,18 @@ fun NavGraphBuilder.navigationBuilder(
          com.mochyy.mochymusic.ui.screens.settings.CrossmixSettingsScreen(navController = navController)
      }
  
@@ -1548,7 +1898,7 @@ index 1d8c3db9..df464dcd 100644
  
      composable(com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute) {
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt
-index 80ac91ab..b7353b9a 100644
+index bf14655e..6b8a6662 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt
 @@ -37,8 +37,8 @@ sealed class Screens(
@@ -1563,7 +1913,7 @@ index 80ac91ab..b7353b9a 100644
      )
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
-index d42c1865..ba5bee6c 100644
+index 954fe77f..5d6b3242 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
 @@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.edit
@@ -1743,10 +2093,10 @@ index f26e7129..baa30c4a 100644
          DonatePillButton(
              text = stringResource(R.string.supplemental_support_dismiss),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
-index 0147dd6f..7f14e302 100644
+index 132674a6..0121fe99 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
-@@ -627,7 +627,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
+@@ -683,7 +683,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
          }
          Spacer(Modifier.width(6.dp))
          Text(
@@ -1756,7 +2106,7 @@ index 0147dd6f..7f14e302 100644
              color = Color.White.copy(alpha = 0.62f),
              maxLines = 1,
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
-index 6152b6ff..97689797 100644
+index 030edaf7..fab8cbbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
 @@ -308,7 +308,7 @@ private fun FlyingCard(controller: ProfileSheetController, origin: OriginHolder)
@@ -1769,10 +2119,10 @@ index 6152b6ff..97689797 100644
                      background = Color.Transparent,
                      fontSizeSp = unitDp.value * 16.5f,
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
-index b7edb314..e9acfb5a 100644
+index f7f8b856..15488d56 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/IdCardBack.kt
-@@ -235,7 +235,7 @@ internal fun IdCardBack(
+@@ -238,7 +238,7 @@ internal fun IdCardBack(
                  }
              }
              MarqueeStrip(
@@ -1781,15 +2131,15 @@ index b7edb314..e9acfb5a 100644
                  color = Color(0xFF6B6B6B),
                  background = Color(0xFF222222),
                  modifier = Modifier
-@@ -308,7 +308,7 @@ private fun ScratchCoating(
-         translate(strip.left, strip.top) {
-             drawSilver(strip.size, r, now)
-             // repeated micro text, like a lottery ticket's coating
--            val micro = measurer.measure("SCRATCH · MOCHY · ", microStyle, softWrap = false, maxLines = 1)
-+            val micro = measurer.measure("SCRATCH · VS MUSIC · ", microStyle, softWrap = false, maxLines = 1)
-             clipRect(0f, 0f, strip.width, strip.height) {
-                 var y = strip.height * 0.18f
-                 var row = 0
+@@ -265,7 +265,7 @@ private fun ScratchCoating(
+     val measurer = rememberTextMeasurer()
+     val microStyle = remember { TextStyle(color = Color(0xFF8E9096), fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 2.sp) }
+     val micro = remember(measurer, microStyle) {
+-        measurer.measure("SCRATCH · MOCHY · ", microStyle, softWrap = false, maxLines = 1)
++        measurer.measure("SCRATCH · VS MUSIC · ", microStyle, softWrap = false, maxLines = 1)
+     }
+     Box(
+         modifier = Modifier
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapGreyScenes.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapGreyScenes.kt
 index c4d5700a..1f6f8642 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapGreyScenes.kt
@@ -1852,10 +2202,10 @@ index c44986b0..c88ecab8 100644
                      modifier =
                          Modifier
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-index 5b13c2e1..d13e843f 100644
+index 071b4c62..8e006df7 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-@@ -495,7 +495,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
+@@ -506,7 +506,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                      Icon(
                          painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1865,10 +2215,10 @@ index 5b13c2e1..d13e843f 100644
                          modifier = Modifier.size(SettingsMarkSize),
                      )
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-index 0c35c1df..b8c901f1 100644
+index 8a56463b..f6982d04 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-@@ -171,7 +171,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
+@@ -173,7 +173,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
  import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
  import com.mochyy.mochymusic.ui.screens.recap.recapDots
  import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
@@ -1877,7 +2227,7 @@ index 0c35c1df..b8c901f1 100644
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
-@@ -334,7 +334,7 @@ fun ProfileScreen(navController: NavController) {
+@@ -335,7 +335,7 @@ fun ProfileScreen(navController: NavController) {
      val time = rememberRecapTime(running = !storyCovering, held = { headerCovered || profile.holdsPage || profileSheet.isOpen || obscured.value })
      val measurer = rememberTextMeasurer()
      val giant = remember {
@@ -1886,19 +2236,19 @@ index 0c35c1df..b8c901f1 100644
      }
  
      // whether there's a recap waiting, so the pull hint can say so now and then
-@@ -878,7 +878,7 @@ fun ProfileScreen(navController: NavController) {
- 
-                         val openDevSpace: (Int) -> Unit = { personIndex ->
-                             zoomOutState.dismissAll()
--                            navController.navigate("developer_space?person=$personIndex")
-+                            if (Brand.Developer.isNotBlank()) navController.navigate("developer_space?person=$personIndex")
+@@ -888,7 +888,7 @@ fun ProfileScreen(navController: NavController) {
+                         val openDevSpace: (Int) -> Unit = remember(zoomOutState, navController) {
+                             { personIndex ->
+                                 zoomOutState.dismissAll()
+-                                navController.navigate("developer_space?person=$personIndex")
++                                if (Brand.Developer.isNotBlank()) navController.navigate("developer_space?person=$personIndex")
+                             }
                          }
                          val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
- 
-@@ -917,14 +917,16 @@ fun ProfileScreen(navController: NavController) {
-                             hasUpdate = hasUpdate,
-                             onCardClick = { zoomOutState.showUpdateSheet(updateState, onOpenDevSpace = openDevSpace) },
-                         )
+@@ -954,14 +954,16 @@ fun ProfileScreen(navController: NavController) {
+                                 modifier = Modifier.weight(1f),
+                             )
+                         }
 -                        Spacer(Modifier.height(12.dp))
 -                        MascotBannerCard(
 -                            mascotRes = R.drawable.mochy_discord,
@@ -1918,9 +2268,9 @@ index 0c35c1df..b8c901f1 100644
 +                            )
 +                        }
                          Spacer(Modifier.height(12.dp))
-                         DeveloperCard(onClick = { zoomOutState.showAboutSheet(onOpenDevSpace = openDevSpace) })
-                         Spacer(Modifier.height(12.dp))
-@@ -998,7 +1000,7 @@ fun ProfileScreen(navController: NavController) {
+                         SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
+                         Spacer(Modifier.height(180.dp))
+@@ -1022,7 +1024,7 @@ fun ProfileScreen(navController: NavController) {
                  ) {
                      Icon(
                          painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1975,7 +2325,7 @@ index 73a5121d..9c3be450 100644
              val code = c.responseCode
              if (code == 403 || code == 429) throw RateLimited()
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
-index 8cd1f310..d2393cd9 100644
+index 84064d62..c3e6d917 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
 @@ -409,7 +409,7 @@ private fun PictureView(picture: PresencePicture) {
@@ -2230,6 +2580,21 @@ index 245493b3..56d657f7 100644
          }
          Spacer(Modifier.height(8.dp))
      }
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateNotifications.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateNotifications.kt
+index 504eb772..456869ee 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateNotifications.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateNotifications.kt
+@@ -43,7 +43,9 @@ private const val NotificationId = 1001
+ /** call after a launch-time check found release newer than what's installed, posts a notification if one of its three reminders is due */
+ fun maybeNotifyUpdate(context: Context, release: GithubRelease, now: Long = System.currentTimeMillis()) {
+     val prefs = context.getSharedPreferences(PrefsName, Context.MODE_PRIVATE)
+-    val releaseKey = release.tag.ifBlank { release.version }
++    // a rolling release keeps the same tag while its build changes, so the version has to be part
++    // of the key or every build after the first would look like a release already reminded about
++    val releaseKey = "${release.tag}:${release.version}"
+ 
+     // a newer release than the one being tracked starts its own three reminders
+     val sameRelease = prefs.getString(KeyRelease, null) == releaseKey
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
 index 0349582c..b54b1c5b 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
@@ -2489,7 +2854,7 @@ index a29aaede..85175736 100644
      }
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/utils/AppIcons.kt b/app/src/main/kotlin/com/mochyy/mochymusic/utils/AppIcons.kt
-index 53e3bed8..0274b176 100644
+index 06032a40..1a6d5550 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/utils/AppIcons.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/utils/AppIcons.kt
 @@ -20,10 +20,10 @@ enum class AppIconFamily(@StringRes val title: Int) {
@@ -10472,6 +10837,27 @@ zLi?nihQwSUUSl6E<pTl&zzX+k;}a0L3BA^xco8+2ph=D0d?G@CnT(n#AB>lOr*m))
 z=Lm<maG{clYW`hiWn~$}>pyPpnf0mPor*|(`hO?>i$N#;|Kb1tBVT#I5lBa*jf|&k
 Tts~*vDG0@Ts&|WSn?3tq)!taC
 
+diff --git a/app/src/main/res/xml/shortcuts.xml b/app/src/main/res/xml/shortcuts.xml
+index b8f50f4b..2b82dd80 100644
+--- a/app/src/main/res/xml/shortcuts.xml
++++ b/app/src/main/res/xml/shortcuts.xml
+@@ -8,7 +8,7 @@
+         <intent
+             android:action="com.mochyy.mochymusic.action.SEARCH"
+             android:targetClass="com.mochyy.mochymusic.MainActivity"
+-            android:targetPackage="com.mochy.mochymusic" />
++            android:targetPackage="com.mochyy.mochymusic" />
+     </shortcut>
+     <shortcut
+         android:enabled="true"
+@@ -18,6 +18,6 @@
+         <intent
+             android:action="com.mochyy.mochymusic.action.LIBRARY"
+             android:targetClass="com.mochyy.mochymusic.MainActivity"
+-            android:targetPackage="com.mochy.mochymusic" />
++            android:targetPackage="com.mochyy.mochymusic" />
+     </shortcut>
+ </shortcuts>
 diff --git a/fastlane/metadata/android/en-US/full_description.txt b/fastlane/metadata/android/en-US/full_description.txt
 index 3972ae8a..442a9c56 100644
 --- a/fastlane/metadata/android/en-US/full_description.txt
