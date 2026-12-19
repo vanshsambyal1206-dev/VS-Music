@@ -127,7 +127,7 @@ constructor(
     // straight from the network and never through the player's cache, the cached stream is often another format than the download asks for and gluing the two made a song that played a few seconds then went silent
     private val dataSourceFactory =
         ResolvingDataSource.Factory(
-            com.mochyy.mochymusic.link.LanHttpDataSource.Factory(
+            ModuleStreamFactory.downloads(com.mochyy.mochymusic.link.LanHttpDataSource.Factory(
                 OkHttpDataSource.Factory(
                     com.mochyy.mochymusic.utils.AppProxy.sharedClient.newBuilder()
                         .dns(object : Dns {
@@ -142,7 +142,7 @@ constructor(
                         })
                         .build(),
                 ),
-            ),
+            )),
         ) { dataSpec ->
             val mediaId = dataSpec.key ?: error("No media id")
 
@@ -161,6 +161,8 @@ constructor(
             moduleDownload(mediaId)?.let { found ->
                 return@Factory dataSpec.buildUpon()
                     .setUri(found.url.toUri())
+                    .setCustomData(if (com.mochyy.mochymusic.modules.security.ModuleTraffic.restricted(found.providerId))
+                        ModuleStreamFactory(found.providerId, found.url, found.headers) else null)
                     .setHttpRequestHeaders(dataSpec.httpRequestHeaders + found.headers)
                     .build()
             }
@@ -328,19 +330,27 @@ constructor(
         }
 
     init {
-        val result = mutableMapOf<String, Download>()
-        val initialStates = mutableMapOf<String, Int>()
-        // close the sqlite cursor once the initial download map is loaded
-        downloadManager.downloadIndex.getDownloads().use { cursor ->
-            while (cursor.moveToNext()) {
-                val download = cursor.download
-                result[download.request.id] = download
-                initialStates[download.request.id] = download.state
+        // load initial download index off the main thread so activity creation skips a full sqlite cursor scan
+        scope.launch(Dispatchers.IO) {
+            val result = mutableMapOf<String, Download>()
+            val initialStates = mutableMapOf<String, Int>()
+            runCatching {
+                downloadManager.downloadIndex.getDownloads().use { cursor ->
+                    while (cursor.moveToNext()) {
+                        val download = cursor.download
+                        result[download.request.id] = download
+                        initialStates[download.request.id] = download.state
+                    }
+                }
             }
-        }
-        downloads.value = result
-        Snapshot.withMutableSnapshot {
-            downloadStates.putAll(initialStates)
+            downloads.update { live ->
+                if (live.isEmpty()) result else result + live
+            }
+            Snapshot.withMutableSnapshot {
+                for ((id, st) in initialStates) {
+                    if (id !in downloadStates) downloadStates[id] = st
+                }
+            }
         }
 
         // drop expired stream urls and stale retry state when the ui hides and nothing is downloading
@@ -424,7 +434,7 @@ constructor(
 
     /** the first module in the download order with a whole file of [mediaId]; null when youtube comes first or nothing else has it */
     private fun moduleDownload(mediaId: String): ModuleDownload? {
-        moduleDownloads[mediaId]?.let { return it }
+        moduleDownloads[mediaId]?.takeIf { sourceModules.isUsableForDownload(it.providerId) }?.let { return it }
         val song = runBlocking(Dispatchers.IO) { database.song(mediaId).first() } ?: return null
         val track = TrackQuery(
             title = song.song.title,
@@ -433,7 +443,11 @@ constructor(
             durationMs = song.song.duration.takeIf { it > 0 }?.times(1000L),
             videoId = youtubeIdOrNull(mediaId),
         )
-        val route = runBlocking(Dispatchers.IO) { sourceModules.downloadRoute(track, failedProviders[mediaId].orEmpty()) }
+        val route = runBlocking(Dispatchers.IO) {
+            if (mediaId.startsWith(com.mochyy.mochymusic.modules.web.ProviderCatalog.prefix)) {
+                sourceModules.exact(mediaId, track, download = true) ?: throw java.io.IOException("Provider download unavailable")
+            } else sourceModules.downloadRoute(track, failedProviders[mediaId].orEmpty())
+        }
         val (module, stream) = route as? SourceModules.Route.Module ?: return null
         val (mimeType, codecs) = savedFormatOf(stream.codec)
 
@@ -480,7 +494,7 @@ constructor(
             if (stored?.stillStands() == true) return
             val song = database.song(songId).first() ?: return
             val found = runCatching { lyricsHelper.getLyrics(song.toMediaMetadata()) }.getOrNull() ?: return
-            if (found.provider == LyricsHelper.NoConnectionProvider) return
+            if (!LyricsHelper.shouldCache(found)) return
             database.query { upsert(LyricsEntity.fromLookup(songId, found.lyrics, found.provider)) }
         }
     }

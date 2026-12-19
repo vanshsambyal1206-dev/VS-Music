@@ -78,6 +78,7 @@ internal val LocalizedSettingsTitles = mapOf(
     "Animation" to R.string.appearance_animation,
     "Lyrics animation" to R.string.appearance_lyrics_animation,
     "Larp mode" to R.string.larp_mode,
+    "Preload mochy" to R.string.settings_preload_animations,
     "Haptics" to R.string.settings_haptics,
     "Haptic sensitivity" to R.string.settings_haptics_sensitivity,
     "Disable App Updates notice" to R.string.settings_updates_notice,
@@ -172,6 +173,7 @@ internal val SettingsIndex = listOf(
     // App behaviour
     SettingsEntry("App behaviour", "App behaviour", "general_settings", "general app language updates network data library privacy"),
     SettingsEntry("Larp mode", "App behaviour", "general_settings", "larp 67 flac 768 khz wadax atlantis dac hi-res lossless bit-perfect flex"),
+    SettingsEntry("Preload mochy", "App behaviour", "general_settings", "preload motion startup loading smooth transitions blur performance", R.string.settings_preload_animations),
     SettingsEntry("App language", "App behaviour", "general_settings", "language bahasa locale device system indonesia english translate", R.string.app_language),
     SettingsEntry("Haptics", "App behaviour", "general_settings", "haptics vibration tactile feedback touch buzz click feel disable off", R.string.settings_haptics),
     SettingsEntry("Haptic sensitivity", "App behaviour", "general_settings", "haptic sensitivity strength gentle strong vibration tactile intensity", R.string.settings_haptics_sensitivity),
@@ -282,7 +284,6 @@ internal val SettingsIndex = listOf(
     SettingsEntry("Block audio recording", "Security & privacy", SecuritySettingsRoute, "audio record capture screen recorder rip drm internal sound", R.string.security_block_audio),
     SettingsEntry("Allow HTTP", "Security & privacy", SecuritySettingsRoute, "http plain cleartext termux localhost 127.0.0.1 local server port home network lan nas tailscale self hosted module", R.string.security_allow_http),
     SettingsEntry("Local network & Tailscale", "Security & privacy", SecuritySettingsRoute, "local network lan tailscale nas home server navidrome self hosted module", R.string.module_local_network),
-    SettingsEntry("Allow unverified script modules", "Security & privacy", SecuritySettingsRoute, "unverified unsigned script code module bypass signing key sideload third party apk", R.string.security_allow_unverified),
 
     // Experimental & devices
     SettingsEntry("Device integration", "Import & sync", DeviceIntegrationRoute, "tv television android tv google tv phone tablet car head unit pair link sync stream downloads big screen remote control devices"),
@@ -302,24 +303,22 @@ private data class IndexedSetting(
     val localizedPage: String,
 )
 
-@Volatile
-private var cachedCatalogLocale: String? = null
+private data class CatalogIndex(val locale: String, val entries: List<IndexedSetting>)
 
 @Volatile
-private var cachedCatalogIndex: List<IndexedSetting>? = null
+private var cachedCatalogIndex: CatalogIndex? = null
 
 // resolve every setting's localized title and page name once per locale so typing never calls getString 200 times per keystroke
 private fun indexedSettings(context: Context): List<IndexedSetting> {
     val locale = context.resources.configuration.locales.toLanguageTags()
     val existing = cachedCatalogIndex
-    if (existing != null && cachedCatalogLocale == locale) return existing
+    if (existing?.locale == locale) return existing.entries
     val built = SettingsIndex.map { entry ->
         val locTitle = (entry.titleRes ?: LocalizedSettingsTitles[entry.title])?.let(context::getString).orEmpty()
         val locPage = (entry.pageRes ?: LocalizedSettingsPages[entry.page])?.let(context::getString).orEmpty()
         IndexedSetting(entry, locTitle, locPage)
     }
-    cachedCatalogLocale = locale
-    cachedCatalogIndex = built
+    cachedCatalogIndex = CatalogIndex(locale, built)
     return built
 }
 

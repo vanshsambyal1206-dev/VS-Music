@@ -14,13 +14,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -43,6 +46,7 @@ import com.mochyy.mochymusic.constants.CanvasBestQualityKey
 import com.mochyy.mochymusic.constants.KeepCanvasesKey
 import com.mochyy.mochymusic.utils.rememberDataSaverActive
 import com.mochyy.mochymusic.utils.rememberPreference
+import kotlinx.coroutines.flow.first
 import okhttp3.OkHttpClient
 import java.util.Locale
 import android.app.ActivityManager
@@ -184,8 +188,9 @@ fun CanvasArtworkPlayer(
     val keepCanvases by rememberPreference(KeepCanvasesKey, defaultValue = true)
     val obscured = LocalAppContentObscured.current.value
     // release the canvas decoder and texture surface while the app is backgrounded so media codecs and gl buffers drop to zero
-    val lifecycle by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    if (!lifecycle.isAtLeast(Lifecycle.State.STARTED)) return
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateAsState()
+    if (!lifecycleState.isAtLeast(Lifecycle.State.STARTED)) return
     val shouldPlay = isPlaying && !obscured
     LaunchedEffect(isVideoReady) { currentOnReadyChange?.invoke(isVideoReady) }
     LaunchedEffect(isVideoReady, playingSide) { currentOnPlayingSize?.invoke(if (isVideoReady) playingSide else 0) }
@@ -227,8 +232,10 @@ fun CanvasArtworkPlayer(
         )
     }
 
-    LaunchedEffect(session, shouldPlay) {
+    // the frame clock can stop before the next composition tears down the decoder
+    LifecycleStartEffect(session, shouldPlay) {
         session.setPlaying(shouldPlay)
+        onStopOrDispose { session.setPlaying(false) }
     }
     LaunchedEffect(session, bestQuality) { session.setBestQuality(bestQuality) }
 
@@ -279,7 +286,7 @@ fun CanvasArtworkPlayer(
                 .build()
 
         isVideoReady = false
-        session.load(mediaItem, shouldPlay)
+        session.load(mediaItem)
     }
 
     DisposableEffect(session) {
@@ -297,22 +304,25 @@ fun CanvasArtworkPlayer(
 
     val currentOnFrameColors by rememberUpdatedState(onFrameColors)
     val sampling = onFrameColors != null
-    LaunchedEffect(session, isVideoReady, sampling, shouldPlay) {
+    LaunchedEffect(session, isVideoReady, sampling, shouldPlay, lifecycle) {
         if (!isVideoReady || !sampling) return@LaunchedEffect
         val sampler = com.mochyy.mochymusic.ui.player.video.VideoFrameSampler(CanvasSamplePx)
         val pixels = IntArray(CanvasSamplePx * CanvasSamplePx)
         try {
-            // a paused canvas never changes, so it's read once and left alone
-            do {
-                if (currentSampleActive() && sampler.read(session.frameSurface, null)) {
-                    val tones = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                        sampler.bitmap.getPixels(pixels, 0, CanvasSamplePx, 0, 0, CanvasSamplePx, CanvasSamplePx)
-                        com.mochyy.mochymusic.ui.player.flagship.ambientTones(pixels, CanvasSamplePx, CanvasSamplePx)
+            lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                do {
+                    // sleep through the sheet motion and the lyrics page until the cover needs colours again
+                    if (!currentSampleActive()) snapshotFlow { currentSampleActive() }.first { it }
+                    if (sampler.read(session.frameSurface, null)) {
+                        val tones = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                            sampler.bitmap.getPixels(pixels, 0, CanvasSamplePx, 0, 0, CanvasSamplePx, CanvasSamplePx)
+                            com.mochyy.mochymusic.ui.player.flagship.ambientTones(pixels, CanvasSamplePx, CanvasSamplePx)
+                        }
+                        currentOnFrameColors?.invoke(tones)
                     }
-                    currentOnFrameColors?.invoke(tones)
-                }
-                kotlinx.coroutines.delay(CanvasSampleMs)
-            } while (shouldPlay)
+                    if (shouldPlay) kotlinx.coroutines.delay(CanvasSampleMs)
+                } while (shouldPlay)
+            }
         } finally {
             sampler.recycle()
         }
@@ -442,14 +452,29 @@ internal class CanvasVideoSession(
     fun setBestQuality(best: Boolean) = handler.post {
         if (best == bestQuality) return@post
         bestQuality = best
-        player?.applyQuality(best)
+        player?.let { p ->
+            p.applyQuality(best)
+            p.restartAtNewSize()
+        }
     }
 
     private fun stepDownQuality(): Boolean {
         val next = AdaptiveCanvasCap.stepDownFrom(currentCapSide) ?: return false
         currentCapSide = next
-        player?.applyQuality(bestQuality)
+        player?.let { p ->
+            p.applyQuality(bestQuality)
+            p.restartAtNewSize()
+        }
         return true
+    }
+
+    // a new picture size starts the clip again where it was instead of switching mid-loop, which drew it in a corner of the cover on some phones
+    private fun ExoPlayer.restartAtNewSize() {
+        if (playbackState == Player.STATE_IDLE || currentMediaItem == null) return
+        val at = currentPosition
+        stop()
+        seekTo(at)
+        prepare()
     }
 
     // recovers when a device's mediacodec rejects a high-resolution or 10-bit variant by stepping down one tier and retrying
@@ -462,7 +487,8 @@ internal class CanvasVideoSession(
         if (!decoderError) return false
         val p = player ?: return false
         if (!stepDownQuality()) return false
-        p.prepare()
+        // the error left it idle, so the step down didn't start it again
+        if (p.playbackState == Player.STATE_IDLE) p.prepare()
         return true
     }
 
@@ -481,7 +507,8 @@ internal class CanvasVideoSession(
             setMaxVideoSize(side, side)
             setMaxVideoBitrate(maxBitrate)
             setViewportSizeToPhysicalDisplaySize(true)
-            setForceHighestSupportedBitrate(false)
+            // one picture size for the whole clip: switching sizes mid-loop drew the picture in a corner of the cover on some phones
+            setForceHighestSupportedBitrate(true)
         }.build()
     }
 
@@ -489,12 +516,11 @@ internal class CanvasVideoSession(
 
     fun removeListener(listener: Player.Listener) = handler.post { player?.removeListener(listener) }
 
-    fun load(mediaItem: MediaItem, playing: Boolean) = handler.post {
+    fun load(mediaItem: MediaItem) = handler.post {
         player?.apply {
             stop()
             setMediaItem(mediaItem)
             prepare()
-            playWhenReady = playing
         }
     }
 

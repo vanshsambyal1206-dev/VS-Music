@@ -73,6 +73,19 @@ $skipNames += @(
     'together_signed_out'
 )
 
+# added upstream in 10.3.2: user search talks to Mochy Socials (mochy.fun), and the playlist
+# share links are mochy.fun/playlist/<id>. Same rule as above - the names are real infrastructure.
+$skipNames += @(
+    'search_category_users',
+    'search_users_empty',
+    'search_users_min_chars',
+    'search_users_sign_in',
+    'copy_mochy_playlist_link',
+    'mochy_playlist_link_copied',
+    'playlist_share_link_failed',
+    'playlist_sharing_link'
+)
+
 # strings whose wording is not a plain rename
 $special = @{
     'mochy_music_version' = 'VS Music version %1$s'

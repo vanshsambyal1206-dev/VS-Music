@@ -448,6 +448,7 @@ fun HomeTrackRow(
                 isActive = isActive,
                 isPlaying = isPlaying,
                 shape = coverShape,
+                imageSizePx = 192,
                 modifier = Modifier.fillMaxSize(),
             )
         }
