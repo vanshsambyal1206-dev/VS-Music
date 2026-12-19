@@ -11,6 +11,12 @@ release one: com.mochyy.mochymusic.profileable.  Installing anywhere else
 updates a different app and leaves VS untouched, so the package id is checked
 against the built APK's manifest before anything is pushed to the phone.
 
+The installable build is the one CI publishes: the workflow stamps
+versionCode = 83 x 100000 + run number, which is always far above a local
+build's bare 83.  A local build is for verification only, so when the phone
+already runs a newer CI build the script skips the install and points you at
+Settings > Update instead of failing on a downgrade.
+
     powershell -ExecutionPolicy Bypass -File tools/vs-sync.ps1            # full run
     powershell -ExecutionPolicy Bypass -File tools/vs-sync.ps1 -Check     # what is new?
     powershell -ExecutionPolicy Bypass -File tools/vs-sync.ps1 -NoInstall # build only
@@ -231,7 +237,9 @@ if (-not $NoBuild) {
 
     $version = GradleValue 'versionName'
     $semver  = ($version -split '\s+')[0] -replace '[^0-9A-Za-z\.\-]', ''
-    $archive = Join-Path (Split-Path -Parent $Repo) ("VS-Music-{0}-arm64-profileable.apk" -f $semver)
+    $archiveDir = Join-Path (Split-Path -Parent $Repo) 'APKs'
+    if (-not (Test-Path $archiveDir)) { New-Item -ItemType Directory -Path $archiveDir -Force | Out-Null }
+    $archive = Join-Path $archiveDir ("VS-Music-{0}-arm64-profileable.apk" -f $semver)
     Copy-Item $apk $archive -Force
     Ok "archived: $archive"
 }
@@ -251,13 +259,25 @@ if (-not $NoInstall -and -not $NoBuild) {
             if ($present.Count -eq 0) {
                 Fail "$ExpectedId is not installed on the phone. Refusing to install a brand-new app by accident."
             }
-            Step "Installing over $ExpectedId"
-            & $adb install -r $apk
-            if ($LASTEXITCODE -ne 0) { Fail 'adb install failed. Unlock the phone and check the USB prompt.' }
-            $installed = (& $adb shell dumpsys package $ExpectedId | Select-String 'versionName|versionCode') -join ' '
-            Ok "installed: $installed"
-            & $adb shell monkey -p $ExpectedId -c android.intent.category.LAUNCHER 1 | Out-Null
-            Ok 'launched'
+
+            # CI stamps versionCode = 83 x 100000 + run number, so a local build sits far below
+            # what the phone already runs. Android refuses that as a downgrade - not an error,
+            # just the wrong install path: the installable APK is the one CI publishes.
+            $apkCode = if ($badging -match "versionCode='(\d+)'") { [int]$matches[1] } else { $null }
+            $dumpsys = (& $adb shell dumpsys package $ExpectedId) -join "`n"
+            $installedCode = if ($dumpsys -match 'versionCode=(\d+)') { [int]$matches[1] } else { $null }
+            if ($apkCode -and $installedCode -and $apkCode -le $installedCode) {
+                Warn "phone already runs build#$installedCode; this local build is #$apkCode (CI stamps the installable one)."
+                Warn 'Skipping the install. After pushing, update in VS Music > Settings > Update.'
+            } else {
+                Step "Installing over $ExpectedId"
+                & $adb install -r $apk
+                if ($LASTEXITCODE -ne 0) { Fail 'adb install failed. Unlock the phone and check the USB prompt.' }
+                $installed = (& $adb shell dumpsys package $ExpectedId | Select-String 'versionName|versionCode') -join ' '
+                Ok "installed: $installed"
+                & $adb shell monkey -p $ExpectedId -c android.intent.category.LAUNCHER 1 | Out-Null
+                Ok 'launched'
+            }
         }
     }
 }
