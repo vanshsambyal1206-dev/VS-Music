@@ -96,6 +96,9 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
@@ -130,8 +133,6 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.coroutineScope
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.media3.common.MediaItem
-import androidx.media3.common.Player
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -383,6 +384,7 @@ class MainActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        selection.reset()
         playerConnection?.isUiVisible?.value = false
         if (!isTelevision() && com.mochyy.mochymusic.link.phone.PhoneLinkHost.hasPairedDevices(this)) {
             phoneLink.get().appHidden()
@@ -453,11 +455,17 @@ class MainActivity : ComponentActivity() {
     }
 
     // home can show the same playlist in two rows, so the card under the finger claims the page's grow animation before the tap lands
+    private val selection by lazy {
+        com.mochyy.mochymusic.ui.component.SongSelection(window.decorView, ::dispatchToContent)
+    }
+
+    private fun dispatchToContent(event: MotionEvent) = super.dispatchTouchEvent(event)
+
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             com.mochyy.mochymusic.ui.component.claimContainerTransformAt(androidx.compose.ui.geometry.Offset(ev.x, ev.y))
         }
-        return super.dispatchTouchEvent(ev)
+        return selection.dispatch(ev)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -820,49 +828,25 @@ class MainActivity : ComponentActivity() {
                     },
                 )
 
-                LaunchedEffect(playerConnection) {
-                    val player = playerConnection?.player ?: return@LaunchedEffect
-                    if (player.currentMediaItem == null) {
-                        if (!playerBottomSheetState.isDismissed) {
-                            playerBottomSheetState.dismiss()
-                        }
-                    } else {
-                        if (playerBottomSheetState.isDismissed) {
-                            playerBottomSheetState.collapseSoft()
-                        }
-                    }
-                }
-
-                // the steered device's song brings the mini player up even with nothing of this phone's own loaded, and it goes again once steering stops
+                val currentPlayerBottomSheetState by androidx.compose.runtime.rememberUpdatedState(playerBottomSheetState)
+                // keep the mini player in sync with whichever song is loaded (this phone's or a steered device's), including when a persisted queue finishes restoring while a dismiss is still animating
                 LaunchedEffect(playerConnection) {
                     val connection = playerConnection ?: return@LaunchedEffect
-                    connection.steeredSongId.collect { song ->
-                        when {
-                            song != null -> if (playerBottomSheetState.isDismissed) playerBottomSheetState.collapseSoft()
-                            connection.player.currentMediaItem == null -> if (!playerBottomSheetState.isDismissed) playerBottomSheetState.dismiss()
-                        }
-                    }
-                }
-
-                DisposableEffect(playerConnection, playerBottomSheetState) {
-                    val player = playerConnection?.player ?: return@DisposableEffect onDispose { }
-                    val listener = object : Player.Listener {
-                        override fun onMediaItemTransition(
-                            mediaItem: MediaItem?,
-                            reason: Int,
-                        ) {
-                            if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_PLAYLIST_CHANGED &&
-                                mediaItem != null &&
-                                playerBottomSheetState.isDismissed
-                            ) {
-                                playerBottomSheetState.collapseSoft()
+                    kotlinx.coroutines.flow.combine(
+                        connection.mediaMetadata,
+                        connection.steeredSongId,
+                    ) { meta, steered -> meta != null || steered != null }
+                        .distinctUntilChanged()
+                        .collect { hasSong ->
+                            val sheet = currentPlayerBottomSheetState
+                            if (hasSong) {
+                                if (sheet.isDismissed || sheet.isDismissedOrDismissing) {
+                                    sheet.collapseSoft()
+                                }
+                            } else if (!sheet.isDismissed && !sheet.isDismissedOrDismissing) {
+                                sheet.dismiss()
                             }
                         }
-                    }
-                    player.addListener(listener)
-                    onDispose {
-                        player.removeListener(listener)
-                    }
                 }
 
                 val coroutineScope = rememberCoroutineScope()
@@ -969,6 +953,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     androidx.compose.ui.platform.LocalHapticFeedback provides mochyHaptics,
                     com.mochyy.mochymusic.ui.component.LocalMochyHaptics provides mochyHaptics,
+                    com.mochyy.mochymusic.ui.component.LocalSongSelection provides selection,
                     LocalDatabase provides database,
                     LocalContentColor provides (com.mochyy.mochymusic.modules.skin.ActiveSkin.theme?.color { ink }
                         ?: if (pureBlack) Color.White else contentColorFor(MaterialTheme.colorScheme.surface)),
@@ -991,6 +976,7 @@ class MainActivity : ComponentActivity() {
                     com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet provides profileSheet,
                     com.mochyy.mochymusic.ui.screens.profiles.LocalProfileQuickPopup provides profileQuickPopup,
                 ) {
+                    Box(Modifier.fillMaxSize()) {
                     ArtworkColorProvider(themeColorState) {
                     val menuStateLocal = com.mochyy.mochymusic.ui.component.LocalMenuState.current
                     val bottomSheetPageStateLocal = com.mochyy.mochymusic.ui.component.LocalBottomSheetPageState.current
@@ -1204,11 +1190,24 @@ class MainActivity : ComponentActivity() {
                                         }
 
                                         if (!hideAppChrome.value) {
+                                        // the player comes in front once the bar has faded out at 0.6, so a tap on its lyrics line never lands on the hidden tabs; read in placement so the flip doesn't recompose this screen
+                                        val playerAboveChrome = remember(playerBottomSheetState) {
+                                            derivedStateOf { playerBottomSheetState.progress >= 0.6f }
+                                        }
                                         // the bar slides away as the player opens, and freezes translation past 0.6 once alpha reaches 0 so invisible chrome stops moving and firing layout callbacks
                                         val barMotion = Modifier
                                             .align(Alignment.BottomCenter)
                                             .launchRise(order = 3)
                                             .height(bottomInset + navPadding)
+                                            // the fading tabs ignore taps once the player starts opening, checked as each touch comes in
+                                            .pointerInput(playerBottomSheetState) {
+                                                awaitPointerEventScope {
+                                                    while (true) {
+                                                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                                                        if (playerBottomSheetState.progress > 0.01f) event.changes.forEach { it.consume() }
+                                                    }
+                                                }
+                                            }
                                             .graphicsLayer {
                                                 val progress = playerBottomSheetState.progress.coerceIn(0f, 1f)
                                                 val a = (1f - progress / 0.6f).coerceIn(0f, 1f)
@@ -1239,6 +1238,17 @@ class MainActivity : ComponentActivity() {
                                         // folding into a module bar, the bar's capsule takes this pill's exact place on the fold's first frame and reshapes from there, so this one steps aside instead of fading
                                         val foldsMini = wideBar == null && chromeScrollCollapse.mergesMini
                                         CompositionLocalProvider(com.mochyy.mochymusic.ui.component.LocalMiniPillFrame provides miniPill) {
+                                        // the whole player comes in front, its chevron menu and sheets with it; on the sheet alone it covered them and the chevron's menu opened unseen behind it
+                                        Box(
+                                            Modifier
+                                                .fillMaxSize()
+                                                .layout { measurable, constraints ->
+                                                    val placeable = measurable.measure(constraints)
+                                                    layout(placeable.width, placeable.height) {
+                                                        placeable.place(0, 0, zIndex = if (playerAboveChrome.value) 1f else 0f)
+                                                    }
+                                                },
+                                        ) {
                                             BottomSheetPlayer(
                                                 state = playerBottomSheetState,
                                                 navController = navController,
@@ -1255,6 +1265,7 @@ class MainActivity : ComponentActivity() {
                                                         } else Modifier
                                                     ),
                                             )
+                                        }
                                         }
 
                                         if (wideBar != null && withPlayerNow != null) {
@@ -1530,6 +1541,8 @@ class MainActivity : ComponentActivity() {
                     // action feedback ("Added to Queue", "Undo"...) drops in over the sheets too
                     com.mochyy.mochymusic.ui.component.TopToastHost()
 
+                    com.mochyy.mochymusic.ui.player.info.CacheFloatieHost()
+
                     // a module's site check (monochrome's) comes up here only when it wants a tap
                     com.mochyy.mochymusic.ui.component.WebCheckCardHost()
 
@@ -1591,6 +1604,8 @@ class MainActivity : ComponentActivity() {
                     }
 
                     }
+                    com.mochyy.mochymusic.ui.component.SongSelectionOverlay(selection)
+                    }
                 }
             }
         }
@@ -1636,6 +1651,7 @@ class MainActivity : ComponentActivity() {
         val windowFocused = LocalWindowInfo.current.isWindowFocused
         // the open player hides the navigation bar once the sheet sits at the top and brings it back as soon as it heads down, not whenever it stops exactly at the top which brought the bar back over the open player
         LaunchedEffect(state, windowFocused, hideNavBar) {
+            if (!windowFocused) return@LaunchedEffect
             snapshotFlow {
                 (if (state.isExpanded) 1 else 0) or (if (!state.isExpandedOrExpanding) 2 else 0)
             }.distinctUntilChanged().collect { flags ->
@@ -1653,6 +1669,7 @@ class MainActivity : ComponentActivity() {
         }
         // the status bar leaves during the last stretch of the open, so its slide runs with the player's instead of after it lands
         LaunchedEffect(state, hideStatusBar, windowFocused) {
+            if (!windowFocused) return@LaunchedEffect
             snapshotFlow {
                 state.isExpanded || (state.isExpandedOrExpanding && state.progress > StatusBarLeavesAt)
             }.distinctUntilChanged().collect { statusBarAway ->
