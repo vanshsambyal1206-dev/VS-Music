@@ -51,17 +51,17 @@ index 00000000..a606228c
 +- The launcher and store icon is the VS mark. The `Anime Mochy` icon family is kept on purpose and
 +  still ships the original artwork, as an art credit — do not rename or remove it.
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index 37070a8f..9e653b66 100644
+index 9706f65a..9e653b66 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
-@@ -1,91 +1,32 @@
+@@ -1,139 +1,32 @@
 -name: Release
 +name: VS build
 +
 +# Rolling VS Music build: every push to main publishes an installable arm64 APK.
 +# Fork of Mochy Music by realidkroo (github.com/realidkroo/mochy-music).
  
--# a tag like mochy-10.0.0 builds the signed release and leaves it as a draft; started by hand without a tag it builds apks to download, no release
+-# a tag like mochy-10.0.0 builds the signed release and leaves it as a draft; started by hand without a tag it builds apks to download, no release; pass from_run to turn an existing build run into a draft release without rebuilding
  on:
    push:
 -    tags: [ 'mochy-*' ]
@@ -77,9 +77,14 @@ index 37070a8f..9e653b66 100644
 -        type: choice
 -        options: [ release-arm64, release-both, release-universal, debug-arm64 ]
 -        default: release-arm64
+-      from_run:
+-        description: 'Existing workflow run ID to turn into a draft release without rebuilding'
+-        required: false
+-        default: ''
  
  permissions:
    contents: write
+-  actions: read
  
 -jobs:
 -  plan:
@@ -92,11 +97,16 @@ index 37070a8f..9e653b66 100644
 -      version: ${{ steps.plan.outputs.version }}
 -      variant: ${{ steps.plan.outputs.variant }}
 -      abis: ${{ steps.plan.outputs.abis }}
+-      from_run: ${{ steps.plan.outputs.from_run }}
+-      target: ${{ steps.plan.outputs.target }}
 -    env:
 -      TAG: ${{ github.event.inputs.tag || (github.ref_type == 'tag' && github.ref_name) || '' }}
 -      BUILD: ${{ github.event.inputs.build || 'release-arm64' }}
+-      FROM_RUN: ${{ github.event.inputs.from_run || '' }}
+-      GH_TOKEN: ${{ github.token }}
 -    steps:
 -      - uses: actions/checkout@v5
+-        if: env.FROM_RUN == ''
 -        with:
 -          ref: ${{ env.TAG }}
 -          sparse-checkout: app/build.gradle.kts
@@ -104,9 +114,49 @@ index 37070a8f..9e653b66 100644
 -
 -      - id: plan
 -        run: |
+-          if [ -n "$FROM_RUN" ]; then
+-            if ! [[ "$FROM_RUN" =~ ^[0-9]+$ ]]; then
+-              echo "::error::from_run must be a numeric workflow run ID (got: $FROM_RUN)"
+-              exit 1
+-            fi
+-            run_json=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$FROM_RUN")
+-            target=$(printf '%s' "$run_json" | jq -r '.head_sha // ""')
+-            conclusion=$(printf '%s' "$run_json" | jq -r '.conclusion // ""')
+-            if [ -z "$target" ]; then
+-              echo "::error::could not find head_sha for run $FROM_RUN"
+-              exit 1
+-            fi
+-            if [ "$conclusion" != "success" ]; then
+-              echo "::error::run $FROM_RUN did not succeed (conclusion: ${conclusion:-in_progress})"
+-              exit 1
+-            fi
+-            version=$(gh api -H "Accept: application/vnd.github.raw+json" \
+-              "repos/$GITHUB_REPOSITORY/contents/app/build.gradle.kts?ref=$target" \
+-              | grep 'versionName =' | head -n 1 \
+-              | sed 's/.*versionName = "\(.*\)".*/\1/; s/ build#.*//')
+-            if [ -z "$version" ]; then
+-              echo "::error::could not determine versionName at $target"
+-              exit 1
+-            fi
+-            tag="${TAG:-mochy-$version}"
+-            if [ "$tag" != "mochy-$version" ]; then
+-              echo "::error::tag $tag doesn't match versionName $version at $target"
+-              exit 1
+-            fi
+-            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+-            echo "version=$version" >> "$GITHUB_OUTPUT"
+-            echo "from_run=$FROM_RUN" >> "$GITHUB_OUTPUT"
+-            echo "target=$target" >> "$GITHUB_OUTPUT"
+-            echo 'variant=release' >> "$GITHUB_OUTPUT"
+-            # build job is skipped when from_run is set, keep a non-empty matrix vector so schema validation passes
+-            echo 'abis=["arm64"]' >> "$GITHUB_OUTPUT"
+-            exit 0
+-          fi
 -          version=$(grep 'versionName =' app/build.gradle.kts | head -n 1 | sed 's/.*versionName = "\(.*\)".*/\1/; s/ build#.*//')
 -          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
 -          echo "version=$version" >> "$GITHUB_OUTPUT"
+-          echo "from_run=" >> "$GITHUB_OUTPUT"
+-          echo "target=" >> "$GITHUB_OUTPUT"
 -          if [ -n "$TAG" ]; then
 -            if [ "$TAG" != "mochy-$version" ]; then
 -              echo "::error::tag $TAG doesn't match versionName $version in app/build.gradle.kts"
@@ -131,6 +181,7 @@ index 37070a8f..9e653b66 100644
    build:
 -    name: Build ${{ matrix.abi }}
 -    needs: plan
+-    if: needs.plan.outputs.from_run == ''
 +    name: Build VS Music arm64
      runs-on: ubuntu-latest
 -    # each apk builds on its own runner at the same time, so arm64 and universal together take as long as one
@@ -144,11 +195,8 @@ index 37070a8f..9e653b66 100644
 -      VERSION: ${{ needs.plan.outputs.version }}
 -      VARIANT: ${{ needs.plan.outputs.variant }}
 -      ABI: ${{ matrix.abi }}
--      # the module packs are the same for every apk, so only the first apk's runner builds them
 -      PACKS: ${{ matrix.abi == fromJson(needs.plan.outputs.abis)[0] }}
--      # sha-256 of mochy's release certificate; the 8.5.x updater only hands over to an apk signed with exactly this
 -      RELEASE_CERT_SHA256: 76660fe9afde54a5850c1ea32753d3d49e9f5667dc7af09feaa1fd823de7da6a
--      # the debug key from the dev mac, so these debug builds install over the ones built there
 -      DEBUG_CERT_SHA256: a0ed962891984c29e8b7cbc06349795841d52ab20c93ae2d5adf118384bb1ba2
 +      # the debug key on the operator's machine; losing it means the phone app can no longer be updated in place
 +      EXPECTED_CERT_SHA256: a486f8535a6fafee0bde7c64972e77231711be0f3573aa4daeea529a80ce7de3
@@ -161,7 +209,7 @@ index 37070a8f..9e653b66 100644
  
        - name: Set up JDK 21
          uses: actions/setup-java@v5
-@@ -93,148 +34,84 @@ jobs:
+@@ -141,175 +34,84 @@ jobs:
            java-version: '21'
            distribution: 'temurin'
  
@@ -221,19 +269,7 @@ index 37070a8f..9e653b66 100644
 -            [ -z "${!name}" ] && echo "::warning::the $name secret is missing, that feature won't work in this build"
 -          done
 -          true
-+          base_code=$(grep -m1 'versionCode =' app/build.gradle.kts | grep -o '[0-9]\+' | head -n1)
-+          base_name=$(grep -m1 'versionName =' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
-+          semver="${base_name%% *}"
-+          code=$((base_code * 100000 + GITHUB_RUN_NUMBER))
-+          # the updater reads the number after build# and compares it, so exactly one may exist
-+          name="$semver build#$code"
-+          sed -i "s/versionCode = .*/versionCode = $code/" app/build.gradle.kts
-+          sed -i "s/versionName = .*/versionName = \"$name\"/" app/build.gradle.kts
-+          echo "VS_CODE=$code" >> "$GITHUB_ENV"
-+          echo "VS_NAME=$name" >> "$GITHUB_ENV"
-+          echo "VS_SEMVER=$semver" >> "$GITHUB_ENV"
-+          echo "stamped $name (code $code)"
- 
+-
 -      - name: Build the APK
 -        env:
 -          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
@@ -247,6 +283,19 @@ index 37070a8f..9e653b66 100644
 -          DISCORD_CLIENT_ID: ${{ secrets.DISCORD_CLIENT_ID }}
 -          DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
 -          ONEDRIVE_CLIENT_ID: ${{ secrets.ONEDRIVE_CLIENT_ID }}
++          base_code=$(grep -m1 'versionCode =' app/build.gradle.kts | grep -o '[0-9]\+' | head -n1)
++          base_name=$(grep -m1 'versionName =' app/build.gradle.kts | sed 's/.*"\(.*\)".*/\1/')
++          semver="${base_name%% *}"
++          code=$((base_code * 100000 + GITHUB_RUN_NUMBER))
++          # the updater reads the number after build# and compares it, so exactly one may exist
++          name="$semver build#$code"
++          sed -i "s/versionCode = .*/versionCode = $code/" app/build.gradle.kts
++          sed -i "s/versionName = .*/versionName = \"$name\"/" app/build.gradle.kts
++          echo "VS_CODE=$code" >> "$GITHUB_ENV"
++          echo "VS_NAME=$name" >> "$GITHUB_ENV"
++          echo "VS_SEMVER=$semver" >> "$GITHUB_ENV"
++          echo "stamped $name (code $code)"
++
 +      - name: Build
          run: |
            chmod +x gradlew
@@ -316,7 +365,10 @@ index 37070a8f..9e653b66 100644
 -          name: mochy-${{ env.VERSION }}-${{ env.VARIANT }}-${{ env.ABI }}
 -          path: out/*
 -          retention-days: 14
--
++          name: VS-Music-${{ env.VS_SEMVER }}-vs${{ github.run_number }}
++          path: ${{ env.APK_PATH }}
++          retention-days: 30
+ 
 -      - name: Remove the keys from the runner
 -        if: always()
 -        run: rm -f app/keystore/release.keystore ~/.android/debug.keystore
@@ -324,23 +376,45 @@ index 37070a8f..9e653b66 100644
 -  release:
 -    name: Make the draft release
 -    needs: [ plan, build ]
--    if: needs.plan.outputs.tag != ''
+-    if: >-
+-      always() &&
+-      needs.plan.result == 'success' &&
+-      needs.plan.outputs.tag != '' &&
+-      (needs.plan.outputs.from_run != '' || needs.build.result == 'success')
 -    runs-on: ubuntu-latest
 -    env:
 -      TAG: ${{ needs.plan.outputs.tag }}
 -      VERSION: ${{ needs.plan.outputs.version }}
+-      FROM_RUN: ${{ needs.plan.outputs.from_run }}
+-      TARGET: ${{ needs.plan.outputs.target }}
 -      GH_TOKEN: ${{ github.token }}
 -    steps:
--      - uses: actions/download-artifact@v4
+-      - name: Fetch artifacts from this run
+-        if: env.FROM_RUN == ''
+-        uses: actions/download-artifact@v4
 -        with:
 -          pattern: mochy-*
 -          path: out
 -          merge-multiple: true
-+          name: VS-Music-${{ env.VS_SEMVER }}-vs${{ github.run_number }}
-+          path: ${{ env.APK_PATH }}
-+          retention-days: 30
- 
+-
+-      - name: Fetch artifacts from existing run
+-        if: env.FROM_RUN != ''
+-        uses: actions/download-artifact@v4
+-        with:
+-          run-id: ${{ env.FROM_RUN }}
+-          github-token: ${{ github.token }}
+-          pattern: mochy-*
+-          path: out
+-          merge-multiple: true
+-
 -      - run: |
+-          shopt -s nullglob
+-          files=(out/*)
+-          if [ "${#files[@]}" -eq 0 ]; then
+-            echo "::error::no release artifacts found in out/"
+-            exit 1
+-          fi
+-          ls -lh out/
 -          if gh release view "$TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
 -            gh release upload "$TAG" out/* --clobber -R "$GITHUB_REPOSITORY"
 +      - name: Publish the rolling release
@@ -363,7 +437,9 @@ index 37070a8f..9e653b66 100644
 +            done
 +            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
            else
--            gh release create "$TAG" out/* --draft --title "Mochy $VERSION" --notes "Mochy $VERSION" -R "$GITHUB_REPOSITORY"
+-            extra_args=()
+-            [ -n "$TARGET" ] && extra_args+=(--target "$TARGET")
+-            gh release create "$TAG" out/* --draft "${extra_args[@]}" --title "Mochy $VERSION" --notes "Mochy $VERSION" -R "$GITHUB_REPOSITORY"
 +            gh release create latest out/VS-Music-arm64.apk --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
            fi
 +
@@ -373,6 +449,175 @@ index 37070a8f..9e653b66 100644
 diff --git a/Frame 201.png b/Frame 201.png
 deleted file mode 100644
 index e69de29b..00000000
+diff --git a/MERGE-UPSTREAM.md b/MERGE-UPSTREAM.md
+new file mode 100644
+index 00000000..b23a597c
+--- /dev/null
++++ b/MERGE-UPSTREAM.md
+@@ -0,0 +1,163 @@
++# Merging an upstream update (VS Music)
++
++Every upstream release is a tag named `mochy-<version>`. This is the whole procedure for taking one,
++keeping VS branding, and getting it onto the phone.
++
++Two ways: **one command** (does everything, commits automatically) or **step by step** (you read the
++diff before anything is committed).
++
++---
++
++## One command
++
++```powershell
++cd C:\Users\vansh\OneDrive\Desktop\VS\VS-Music
++
++# 1. what is new? (read-only, fetches tags)
++powershell -ExecutionPolicy Bypass -File tools\vs-sync.ps1 -Check
++
++# 2. merge + brand + verify + push
++powershell -ExecutionPolicy Bypass -File tools\vs-sync.ps1 -NoInstall -Push
++```
++
++Then on the phone: **VS Music → Settings → Update**.
++
++`-NoInstall` matters: a local build carries bare `versionCode 83`, while the phone runs a CI build
++(`83 × 100000 + run`, ≈ 8.3 million). Android refuses the local one as a downgrade — the installable
++APK is always the one CI publishes. The script now detects that case and skips the install instead
++of failing.
++
++What the script does, in order:
++
++1. Refuses to run if a merge is already in progress or the tree is dirty.
++2. `git fetch upstream --tags`, picks the newest `mochy-*` tag.
++3. `git merge --no-commit --no-ff <tag>`.
++4. For each conflicted file: takes upstream's whole file, then re-applies `tools/vs-delta.patch`
++   to it with `git apply --3way` — so VS's changes come back without re-resolving them by hand.
++5. Runs `tools/vs-brand.ps1` (string branding, idempotent).
++6. Guards: `applicationId` + `.profileable` suffix unchanged, no conflict markers.
++7. Commits the merge, regenerates `tools/vs-delta.patch` against the new tag, commits that.
++8. Builds `arm64FossProfileable`, checks the APK's package id and signing cert, archives it to
++   `..\APKs\`.
++9. With `-Push`: `git push origin main` → CI stamps the version and publishes the release.
++
++It **commits automatically**. If you want to inspect before committing, use the manual path.
++
++---
++
++## Manual runbook
++
++### 0. Preflight
++
++```powershell
++cd C:\Users\vansh\OneDrive\Desktop\VS\VS-Music
++git status                                  # must be clean — commit or stash first
++git switch -c merge/mochy-10.4.0            # optional safety branch, delete later
++```
++
++### 1. Fetch and choose the tag
++
++```powershell
++git fetch upstream --tags --prune
++git tag -l 'mochy-*' --sort=-v:refname | Select-Object -First 3
++$TAG = 'mochy-10.4.0'                       # newest one from the list
++git log --oneline "HEAD..$TAG"              # what is actually coming in
++```
++
++### 2. Merge without committing
++
++```powershell
++git merge --no-commit --no-ff $TAG
++git diff --name-only --diff-filter=U        # conflicted files
++```
++
++No output → no conflicts, skip to step 4.
++
++### 3. Resolve each conflict: upstream file + VS delta
++
++```powershell
++git checkout $TAG -- <file>
++git apply --3way tools/vs-delta.patch --include=<file>
++git add <file>
++```
++
++- A clean apply is already staged (`--3way` implies `--index`).
++- If it prints *"patch does not apply"*, it left `<<<<<<<` markers in that file: open it, keep the
++  VS intent (both sides are shown), then `git add <file>`.
++- Never edit `vs-delta.patch` by hand — it is regenerated in step 5.
++
++Repeat per file. Check nothing is left unresolved:
++
++```powershell
++git diff --diff-filter=U                    # must be empty
++```
++
++### 4. Branding pass + the files that always need a human
++
++```powershell
++powershell -ExecutionPolicy Bypass -File tools\vs-brand.ps1            # -Check to preview only
++git grep -n -E '^(<<<<<<<|>>>>>>>)' -- '*.kt' '*.kts' '*.xml'          # must print nothing
++git grep -n 'com\.mochy\.' -- '*.kt' '*.kts' '*.xml'                   # single-y leak — must print nothing
++```
++
++Then eyeball these, because upstream keeps touching them:
++
++| File | Must stay |
++|---|---|
++| `app/src/main/res/values/settings_language.xml` | if upstream changed `playback_run_in_background`, keep the fork wording: "Some phones stop the music when you swipe VS Music away…" |
++| `app/src/main/res/xml/shortcuts.xml` | `targetPackage` = `com.mochyy.mochymusic` (upstream uses one `y`) |
++| `.github/workflows/release.yml` | the fork's rolling single-APK `VS build`, not upstream's tag-triggered matrix build |
++| `app/build.gradle.kts` | `applicationId = "com.mochyy.mochymusic"`, `.profileable` suffix intact; `versionCode`/`versionName` bumped by upstream |
++| `app/src/main/res/values/social_strings.xml` | Mochy's real server/Discord names stay as-is (the brand script protects them on purpose) |
++
++Compile check before committing:
++
++```powershell
++.\gradlew.bat :app:compileArm64FossDebugKotlin
++```
++
++### 5. Commit and refresh the delta patch
++
++```powershell
++git commit --no-edit
++
++git diff --binary --output=tools/vs-delta.patch $TAG HEAD -- . ':(exclude)app/src/main/res/values/**' ':(exclude)tools/**'
++git add tools/vs-delta.patch
++git commit -m "tools: refresh VS delta against $TAG"
++```
++
++Why the exclusions: `values/**` strings are owned by `vs-brand.ps1`, and `tools/**` is excluded so
++the patch never contains itself. Everything else — app id, branding in Kotlin, updater, CI, manifest,
++shortcuts — is carried by the patch.
++
++### 6. Publish
++
++```powershell
++git push origin main
++```
++
++CI **VS build** runs ~7–9 min, stamps `versionCode = 83 × 100000 + run_number`, verifies package and
++certificate, and replaces release `latest` with a single `VS-Music-arm64.apk`. Phone: Settings → Update.
++
++---
++
++## Rules that keep it painless
++
++- **Only `main` builds.** Never merge from or push `fix/portrait-cold-start`.
++- **The patch is the memory of every VS change.** If a conflict keeps coming back, it means the fix
++  was never captured in the patch — resolve it once, refresh the patch (step 5), and it won't recur.
++- **Don't "fix" the protected names.** `mochy.fun`, `Mochy's Bar`, the socials/Listen 2gather strings
++  describe Mochy's real infrastructure. Renaming them to "VS Music's server" would be a false claim.
++- **Rollback is free before push:** `git merge --abort` while merging, `git reset --hard HEAD~1` after
++  the merge commit. Nothing leaves the machine until `git push`.
++
++## If it breaks
++
++| Symptom | Fix |
++|---|---|
++| `git apply` leaves conflict markers | resolve by hand, `git add <file>`, continue |
++| `A merge is already in progress` | finish it (`git add -A; git commit`) or `git merge --abort` |
++| Script says "VS delta did not apply cleanly" | the merge is still in progress with markers — fix, `git add -A; git commit`, then re-run with `-NoBuild` |
++| CI red on `VS build` | run `:app:compileArm64FossDebugKotlin` locally first; fix and push again |
++| `adb install` refuses (downgrade) | expected for local builds — install the CI release instead |
++| Phone shows no update | release `latest` must have a higher `build#`; Settings → Update re-checks |
 diff --git a/NOTICE.md b/NOTICE.md
 new file mode 100644
 index 00000000..de564c04
@@ -418,7 +663,7 @@ index 00000000..de564c04
 +Spotify, Apple, Last.fm, Shazam, Discord or any other service it can connect to. All names, logos
 +and brands belong to their respective owners.
 diff --git a/README.md b/README.md
-index 541687da..386fe85d 100644
+index 72f3c441..386fe85d 100644
 --- a/README.md
 +++ b/README.md
 @@ -2,28 +2,26 @@
@@ -431,7 +676,7 @@ index 541687da..386fe85d 100644
 +  <sub>Built on top of <a href="https://github.com/realidkroo/mochy-music">Mochy Music</a> by realidkroo — the original project this app was forked from.</sub>
    <br/>
 -<p align="center">
--<a href="https://trendshift.io/repositories/305501?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-305501" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/305501" alt="realidkroo%2FMochy-Music | Trendshift" width="250" height="55"/>
+-<a href="https://trendshift.io/repositories/305501?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-305501" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/305501/weekly?language=Kotlin&amp;theme=dark" alt="realidkroo%2FMochy-Music | Trendshift" width="250" height="55"/></a> <a href="https://trendshift.io/repositories/305501?utm_source=repository-badge&amp;utm_medium=badge&amp;utm_campaign=badge-repository-305501" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/repositories/305501?theme=dark" alt="realidkroo%2FMochy-Music | Trendshift" width="250" height="55"/></a>
 -</a>
 -
 -<br/>
@@ -614,7 +859,7 @@ index 541687da..386fe85d 100644
  </a>
  
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index 25b62619..b02ddf7c 100644
+index d10891c2..773fdf41 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -1,3 +1,6 @@
@@ -635,7 +880,7 @@ index 25b62619..b02ddf7c 100644
 +        applicationId = "com.mochyy.mochymusic"
          minSdk = 24
          targetSdk = 37
-         versionCode = 83
+         versionCode = 85
 diff --git a/app/src/debug/res/values/app_name.xml b/app/src/debug/res/values/app_name.xml
 index 319e7b6b..3c29f425 100644
 --- a/app/src/debug/res/values/app_name.xml
@@ -1137,7 +1382,7 @@ index ab727b20..368e03e0 100644
              android:targetActivity=".MainActivity">
              <intent-filter>
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
-index 11b99c3a..3ec76798 100644
+index 1bb3e260..dbceffbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 @@ -1,4 +1,6 @@
@@ -1148,10 +1393,10 @@ index 11b99c3a..3ec76798 100644
  package com.mochyy.mochymusic
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-index 89354264..892a8bc0 100644
+index d75a6aef..dfdb01a8 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-@@ -493,7 +493,11 @@ class MainActivity : ComponentActivity() {
+@@ -506,7 +506,11 @@ class MainActivity : ComponentActivity() {
  
          window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
          WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -1164,7 +1409,7 @@ index 89354264..892a8bc0 100644
          if (!isTelevision()) {
              com.mochyy.mochymusic.ui.utils.WindowTurning.setUnlocked(this, dataStore[com.mochyy.mochymusic.constants.LandscapeUnlockedKey] == true)
          }
-@@ -998,7 +1002,9 @@ class MainActivity : ComponentActivity() {
+@@ -1004,7 +1008,9 @@ class MainActivity : ComponentActivity() {
                      com.mochyy.mochymusic.ui.screens.update.UpdateNotificationOpener(
                          requests = openUpdateRequests,
                          onOpenDevSpace = { personIndex ->
@@ -1175,7 +1420,7 @@ index 89354264..892a8bc0 100644
                          },
                      )
                      com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
-@@ -1743,7 +1749,7 @@ class MainActivity : ComponentActivity() {
+@@ -1752,7 +1758,7 @@ class MainActivity : ComponentActivity() {
                  }
              }
              com.mochyy.mochymusic.ui.component.TopToaster.show(
@@ -1473,10 +1718,10 @@ index 089b5418..2af5e169 100644
              mapOf(
                  LinkWire.AttrId to LinkIdentity.id(context),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
-index fdfa0c55..3a5d9806 100644
+index 0e6d724a..0f6e4d04 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/link/phone/PhoneLinkHost.kt
-@@ -185,7 +185,7 @@ class PhoneLinkHost @Inject constructor(
+@@ -191,7 +191,7 @@ class PhoneLinkHost @Inject constructor(
          advert = LinkAdvert(
              context,
              LinkWire.PhoneServiceType,
@@ -1508,10 +1753,10 @@ index 78254d7a..8c9f75f2 100644
  
      // a release asset can be anything, so stop reading once it's past what a module zip could ever be
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
-index 132119a7..d2b59090 100644
+index d4226870..63f6d734 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/ModuleRegistry.kt
-@@ -1135,7 +1135,7 @@ class ModuleRegistry @Inject constructor(
+@@ -1131,7 +1131,7 @@ class ModuleRegistry @Inject constructor(
              val pkg = service.packageName
              val entry = service.metaData?.getString(EntryMetaKey) ?: return@mapNotNull null
              if (pm.checkSignatures(context.packageName, pkg) != PackageManager.SIGNATURE_MATCH) {
@@ -1520,7 +1765,7 @@ index 132119a7..d2b59090 100644
                  return@mapNotNull null
              }
              runCatching {
-@@ -1144,7 +1144,7 @@ class ModuleRegistry @Inject constructor(
+@@ -1140,7 +1140,7 @@ class ModuleRegistry @Inject constructor(
                  val loader = PathClassLoader(app.sourceDir, app.nativeLibraryDir, ApiOnlyParent(javaClass.classLoader!!))
                  val module = loader.loadClass(entry).getDeclaredConstructor().newInstance() as MochyModule
                  if (module.info.apiVersion != MODULE_API_VERSION) {
@@ -1550,13 +1795,13 @@ index 8e2a82da..4cf178fa 100644
          const val LoginUrl = "https://mochy-module-feed.mochyy.workers.dev"
          // public r2 host for store icons and pictures so image loads skip the worker
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/code/CodeModules.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/code/CodeModules.kt
-index 49a402fb..3f406a00 100644
+index ba9f1050..946f8841 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/code/CodeModules.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/code/CodeModules.kt
 @@ -93,7 +93,7 @@ internal object CodeModules {
          val info = context.packageManager.getPackageArchiveInfo(apk.path, SignatureFlags or PackageManager.GET_META_DATA)
          val verified = signedLikeMochy(context, info)
-         if (!verified && !allowUnverified) {
+         if (!verified) {
 -            Timber.tag(Tag).w("Skipping the module in $folder: not signed like Mochy")
 +            Timber.tag(Tag).w("Skipping the module in $folder: not signed like VS Music")
              return null
@@ -1589,21 +1834,10 @@ index 5d68e2bb..f96e6fa9 100644
  
      private val BlockedLocalRules = listOf(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
-index 25b17ed8..32dfbb17 100644
+index e6dafb7f..f8680499 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
-@@ -232,8 +232,8 @@ internal class WebModule(
-             asTiered
-         }
-         if (stream == null) {
--            report(DiagnosticStep("Stream", false, "$siteName gave no stream Mochy can play"))
--            return ResolveResult.Unavailable("$siteName gave no stream Mochy can play")
-+            report(DiagnosticStep("Stream", false, "$siteName gave no stream VS Music can play"))
-+            return ResolveResult.Unavailable("$siteName gave no stream VS Music can play")
-         }
-         report(DiagnosticStep("Stream", true, stream.qualityLabel))
-         return ResolveResult.Found(
-@@ -444,7 +444,7 @@ internal class WebModule(
+@@ -517,7 +517,7 @@ internal class WebModule(
          const val MissMemoryMs = 30L * 60 * 1000
          const val UnreachableRetryMs = 10L * 60 * 1000
          const val PhoneRetryMs = 15_000L
@@ -1650,10 +1884,10 @@ index a32c6e1f..bdadfa5f 100644
                  if (durationMs != null && durationMs <= MAX_DURATION_MS) {
                      put("duration_ms", durationMs)
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/launch/LaunchIntro.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/launch/LaunchIntro.kt
-index 28f78171..6589eaca 100644
+index 60f3142e..9dac19bf 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/launch/LaunchIntro.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/launch/LaunchIntro.kt
-@@ -433,56 +433,101 @@ private fun Density.placementAt(state: LaunchIntroState, size: IntSize): MarkPla
+@@ -426,56 +426,101 @@ private fun Density.placementAt(state: LaunchIntroState, size: IntSize): MarkPla
  
  /** the two marks, in the splash drawable's units, ready to draw at any scale */
  private class LaunchMarkArt {
@@ -1818,10 +2052,10 @@ index bfdd7799..e9b2a329 100644
  }
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt
-index 9675c681..d69a5b9c 100644
+index ae3a057c..ef039bbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt
-@@ -141,7 +141,7 @@ private suspend fun saveToGallery(context: Context, file: ShareFile): Boolean =
+@@ -142,7 +142,7 @@ private suspend fun saveToGallery(context: Context, file: ShareFile): Boolean =
          val values = ContentValues().apply {
              put(MediaStore.MediaColumns.DISPLAY_NAME, file.file.name)
              put(MediaStore.MediaColumns.MIME_TYPE, file.mimeType)
@@ -1844,10 +2078,10 @@ index 6acd8867..431770c7 100644
          QueueItemData(uid = 2, mediaId = "preview-2", title = "Rain on Glass", artist = "Soft Static", artworkUri = null, duration = 242_000L),
          QueueItemData(uid = 3, mediaId = "preview-3", title = "Late Train", artist = "Koto", artworkUri = null, duration = 185_000L),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-index 143e76ac..ee2ce316 100644
+index 9fb0c2a8..0eb2ccae 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-@@ -549,7 +549,7 @@ private fun HomeShell() {
+@@ -559,7 +559,7 @@ private fun HomeShell() {
          ) {
              Icon(
                  painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1856,7 +2090,7 @@ index 143e76ac..ee2ce316 100644
                  tint = Color.White,
                  modifier = Modifier
                      .launchMarkTarget()
-@@ -1937,7 +1937,7 @@ fun HomeScreen(
+@@ -1948,7 +1948,7 @@ fun HomeScreen(
                      Box(contentAlignment = Alignment.CenterStart) {
                          Icon(
                              painter = painterResource(R.drawable.ic_mochy_mark),
@@ -1866,10 +2100,10 @@ index 143e76ac..ee2ce316 100644
                              modifier = Modifier
                                  .launchMarkTarget()
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-index 38d4ce37..05c50949 100644
+index fda1f8b1..ec7163dc 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-@@ -756,15 +756,18 @@ fun NavGraphBuilder.navigationBuilder(
+@@ -783,15 +783,18 @@ fun NavGraphBuilder.navigationBuilder(
          com.mochyy.mochymusic.ui.screens.settings.CrossmixSettingsScreen(navController = navController)
      }
  
@@ -1913,7 +2147,7 @@ index bf14655e..6b8a6662 100644
      )
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
-index 954fe77f..5d6b3242 100644
+index 27f5a796..27993841 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/donate/DonatePrompt.kt
 @@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.edit
@@ -2202,10 +2436,10 @@ index c44986b0..c88ecab8 100644
                      modifier =
                          Modifier
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-index 071b4c62..8e006df7 100644
+index a4144e93..f22fb8b8 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-@@ -506,7 +506,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
+@@ -516,7 +516,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                  Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                      Icon(
                          painter = painterResource(R.drawable.ic_mochy_mark),
@@ -2215,7 +2449,7 @@ index 071b4c62..8e006df7 100644
                          modifier = Modifier.size(SettingsMarkSize),
                      )
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-index 8a56463b..f6982d04 100644
+index 6acf29bc..7ef8ef41 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 @@ -173,7 +173,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
@@ -2227,8 +2461,8 @@ index 8a56463b..f6982d04 100644
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
-@@ -335,7 +335,7 @@ fun ProfileScreen(navController: NavController) {
-     val time = rememberRecapTime(running = !storyCovering, held = { headerCovered || profile.holdsPage || profileSheet.isOpen || obscured.value })
+@@ -340,7 +340,7 @@ fun ProfileScreen(navController: NavController) {
+     }
      val measurer = rememberTextMeasurer()
      val giant = remember {
 -        GiantTextState("MOCHY", filledRows = 0..0).apply { color = { lerp(HeaderSurfaceText, StoryTextDark, expand) } }
@@ -2236,7 +2470,7 @@ index 8a56463b..f6982d04 100644
      }
  
      // whether there's a recap waiting, so the pull hint can say so now and then
-@@ -888,7 +888,7 @@ fun ProfileScreen(navController: NavController) {
+@@ -893,7 +893,7 @@ fun ProfileScreen(navController: NavController) {
                          val openDevSpace: (Int) -> Unit = remember(zoomOutState, navController) {
                              { personIndex ->
                                  zoomOutState.dismissAll()
@@ -2245,7 +2479,7 @@ index 8a56463b..f6982d04 100644
                              }
                          }
                          val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
-@@ -954,14 +954,16 @@ fun ProfileScreen(navController: NavController) {
+@@ -959,14 +959,16 @@ fun ProfileScreen(navController: NavController) {
                                  modifier = Modifier.weight(1f),
                              )
                          }
@@ -2270,7 +2504,7 @@ index 8a56463b..f6982d04 100644
                          Spacer(Modifier.height(12.dp))
                          SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
                          Spacer(Modifier.height(180.dp))
-@@ -1022,7 +1024,7 @@ fun ProfileScreen(navController: NavController) {
+@@ -1027,7 +1029,7 @@ fun ProfileScreen(navController: NavController) {
                  ) {
                      Icon(
                          painter = painterResource(R.drawable.ic_mochy_mark),
@@ -2596,7 +2830,7 @@ index 504eb772..456869ee 100644
      // a newer release than the one being tracked starts its own three reminders
      val sameRelease = prefs.getString(KeyRelease, null) == releaseKey
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
-index 0349582c..b54b1c5b 100644
+index 213a66fa..784ee53b 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
 @@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
@@ -2607,7 +2841,7 @@ index 0349582c..b54b1c5b 100644
  import com.mochyy.mochymusic.core.updater.GithubRelease
  import com.mochyy.mochymusic.core.updater.UpdateChannel
  import com.mochyy.mochymusic.core.updater.UpdateState
-@@ -209,7 +210,7 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -215,7 +216,7 @@ private fun ColumnScope.UpdateSheetContent(
      Box(Modifier.fillMaxWidth()) {
          // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
          VersionRing(
@@ -2616,7 +2850,7 @@ index 0349582c..b54b1c5b 100644
              modifier = Modifier
                  .align(Alignment.TopEnd)
                  .layout { measurable, constraints ->
-@@ -238,7 +239,7 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -244,7 +245,7 @@ private fun ColumnScope.UpdateSheetContent(
              }
  
              Spacer(Modifier.height(14.dp))
@@ -2625,7 +2859,7 @@ index 0349582c..b54b1c5b 100644
              Row(verticalAlignment = Alignment.CenterVertically) {
                  Text(
                      installed,
-@@ -252,24 +253,29 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -258,24 +259,29 @@ private fun ColumnScope.UpdateSheetContent(
              }
  
              Spacer(Modifier.height(16.dp))
@@ -2668,7 +2902,7 @@ index 0349582c..b54b1c5b 100644
                  AnimatedVisibility(
                      visible = previous != null,
                      enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = 420f)) + fadeIn(),
-@@ -283,39 +289,44 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -289,39 +295,44 @@ private fun ColumnScope.UpdateSheetContent(
                          )
                      }
                  }
