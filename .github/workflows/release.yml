@@ -107,7 +107,7 @@ jobs:
                 gh release delete-asset latest "$name" --yes
               fi
             done
-            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
+            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest --prerelease=false
           else
             gh release create latest out/VS-Music-arm64.apk --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
           fi
