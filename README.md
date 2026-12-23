@@ -2,7 +2,7 @@
 
 <div align="center">
 
-  <sub>What is VS Music? it's a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
+  <sub>( mochy.app is not ours, refrain from downloading there ) What is VS Music? it's a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
   <br/>
   <sub>Built on top of <a href="https://github.com/realidkroo/mochy-music">Mochy Music</a> by realidkroo — the original project this app was forked from.</sub>
   <br/>
