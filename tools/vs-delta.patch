@@ -51,7 +51,7 @@ index 00000000..a606228c
 +- The launcher and store icon is the VS mark. The `Anime Mochy` icon family is kept on purpose and
 +  still ships the original artwork, as an art credit — do not rename or remove it.
 diff --git a/.github/workflows/release.yml b/.github/workflows/release.yml
-index a69949df..9e653b66 100644
+index a69949df..1b6d34e7 100644
 --- a/.github/workflows/release.yml
 +++ b/.github/workflows/release.yml
 @@ -1,142 +1,32 @@
@@ -439,7 +439,7 @@ index a69949df..9e653b66 100644
 +                gh release delete-asset latest "$name" --yes
 +              fi
 +            done
-+            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest
++            gh release edit latest --title "VS Music latest, ${VS_NAME}" --notes "$notes" --latest --prerelease=false
            else
 -            extra_args=()
 -            [ -n "$TARGET" ] && extra_args+=(--target "$TARGET")
@@ -667,15 +667,15 @@ index 00000000..de564c04
 +Spotify, Apple, Last.fm, Shazam, Discord or any other service it can connect to. All names, logos
 +and brands belong to their respective owners.
 diff --git a/README.md b/README.md
-index ed7f2bb1..f6921f14 100644
+index 16b84749..c07b0cc0 100644
 --- a/README.md
 +++ b/README.md
 @@ -2,28 +2,26 @@
  
  <div align="center">
  
--  <sub>What is Mochy Music? its a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
-+  <sub>What is VS Music? it's a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
+-  <sub>( mochy.app is not ours, refrain from downloading there ) What is Mochy Music? its a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
++  <sub>( mochy.app is not ours, refrain from downloading there ) What is VS Music? it's a sleek modern cool music player for android, open source, packed with features and doesn’t collect ur data >_< !! oh and, still in beta! so please expect some bug :)</sub>
 +  <br/>
 +  <sub>Built on top of <a href="https://github.com/realidkroo/mochy-music">Mochy Music</a> by realidkroo — the original project this app was forked from.</sub>
    <br/>
@@ -863,7 +863,7 @@ index ed7f2bb1..f6921f14 100644
  </a>
  
 diff --git a/app/build.gradle.kts b/app/build.gradle.kts
-index f3832d67..9cd2648a 100644
+index 84895bc0..52240591 100644
 --- a/app/build.gradle.kts
 +++ b/app/build.gradle.kts
 @@ -1,3 +1,6 @@
@@ -884,7 +884,7 @@ index f3832d67..9cd2648a 100644
 +        applicationId = "com.mochyy.mochymusic"
          minSdk = 24
          targetSdk = 37
-         versionCode = 86
+         versionCode = 87
 diff --git a/app/src/debug/res/values/app_name.xml b/app/src/debug/res/values/app_name.xml
 index 319e7b6b..3c29f425 100644
 --- a/app/src/debug/res/values/app_name.xml
@@ -899,7 +899,7 @@ index 319e7b6b..3c29f425 100644
 +    <string name="app_name_launcher">VS Debug</string>
 +</resources>
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index 8e403a3b..b1634fae 100644
+index 74784ce3..31b5f3ae 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -82,12 +82,13 @@
@@ -917,7 +917,7 @@ index 8e403a3b..b1634fae 100644
          tools:targetApi="tiramisu">
          <uses-library
              android:name="org.apache.http.legacy"
-@@ -138,8 +139,17 @@
+@@ -158,8 +159,17 @@
              android:exported="true"
              android:launchMode="singleTask"
              android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden"
@@ -935,7 +935,7 @@ index 8e403a3b..b1634fae 100644
              <!-- not in the launcher itself: one of the icon aliases below is, the one picked in customisation -->
              <intent-filter>
                  <action android:name="android.intent.action.MAIN" />
-@@ -249,7 +259,7 @@
+@@ -269,7 +279,7 @@
              android:enabled="true"
              android:exported="true"
              android:icon="@mipmap/ic_launcher"
@@ -944,7 +944,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/ic_launcher_round"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -265,7 +275,7 @@
+@@ -285,7 +295,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_white"
@@ -953,7 +953,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -281,7 +291,7 @@
+@@ -301,7 +311,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_black"
@@ -962,7 +962,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -297,7 +307,7 @@
+@@ -317,7 +327,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_material"
@@ -971,7 +971,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -313,7 +323,7 @@
+@@ -333,7 +343,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_transparent"
@@ -980,7 +980,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -329,7 +339,7 @@
+@@ -349,7 +359,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline"
@@ -989,7 +989,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -345,7 +355,7 @@
+@@ -365,7 +375,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_white"
@@ -998,7 +998,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -361,7 +371,7 @@
+@@ -381,7 +391,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_black"
@@ -1007,7 +1007,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -377,7 +387,7 @@
+@@ -397,7 +407,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_material"
@@ -1016,7 +1016,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -393,7 +403,7 @@
+@@ -413,7 +423,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_transparent"
@@ -1025,7 +1025,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -409,7 +419,7 @@
+@@ -429,7 +439,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_white"
@@ -1034,7 +1034,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -425,7 +435,7 @@
+@@ -445,7 +455,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_dark"
@@ -1043,7 +1043,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_dark"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -441,7 +451,7 @@
+@@ -461,7 +471,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_material"
@@ -1052,7 +1052,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -457,7 +467,7 @@
+@@ -477,7 +487,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_transparent"
@@ -1061,7 +1061,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -474,7 +484,7 @@
+@@ -494,7 +504,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_red"
@@ -1070,7 +1070,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -490,7 +500,7 @@
+@@ -510,7 +520,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_orange"
@@ -1079,7 +1079,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -506,7 +516,7 @@
+@@ -526,7 +536,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_yellow"
@@ -1088,7 +1088,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -522,7 +532,7 @@
+@@ -542,7 +552,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_green"
@@ -1097,7 +1097,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -538,7 +548,7 @@
+@@ -558,7 +568,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_teal"
@@ -1106,7 +1106,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -554,7 +564,7 @@
+@@ -574,7 +584,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_sky"
@@ -1115,7 +1115,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -570,7 +580,7 @@
+@@ -590,7 +600,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_blue"
@@ -1124,7 +1124,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -586,7 +596,7 @@
+@@ -606,7 +616,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_indigo"
@@ -1133,7 +1133,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -602,7 +612,7 @@
+@@ -622,7 +632,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_purple"
@@ -1142,7 +1142,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -618,7 +628,7 @@
+@@ -638,7 +648,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_pink"
@@ -1151,7 +1151,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -634,7 +644,7 @@
+@@ -654,7 +664,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_graphite"
@@ -1160,7 +1160,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -650,7 +660,7 @@
+@@ -670,7 +680,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_cream"
@@ -1169,7 +1169,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -666,7 +676,7 @@
+@@ -686,7 +696,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_red"
@@ -1178,7 +1178,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -682,7 +692,7 @@
+@@ -702,7 +712,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_orange"
@@ -1187,7 +1187,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -698,7 +708,7 @@
+@@ -718,7 +728,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_yellow"
@@ -1196,7 +1196,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -714,7 +724,7 @@
+@@ -734,7 +744,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_green"
@@ -1205,7 +1205,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -730,7 +740,7 @@
+@@ -750,7 +760,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_teal"
@@ -1214,7 +1214,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -746,7 +756,7 @@
+@@ -766,7 +776,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_sky"
@@ -1223,7 +1223,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -762,7 +772,7 @@
+@@ -782,7 +792,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_blue"
@@ -1232,7 +1232,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -778,7 +788,7 @@
+@@ -798,7 +808,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_indigo"
@@ -1241,7 +1241,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -794,7 +804,7 @@
+@@ -814,7 +824,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_purple"
@@ -1250,7 +1250,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -810,7 +820,7 @@
+@@ -830,7 +840,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_pink"
@@ -1259,7 +1259,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -826,7 +836,7 @@
+@@ -846,7 +856,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_graphite"
@@ -1268,7 +1268,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -842,7 +852,7 @@
+@@ -862,7 +872,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_cream"
@@ -1277,7 +1277,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -858,7 +868,7 @@
+@@ -878,7 +888,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_red"
@@ -1286,7 +1286,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -874,7 +884,7 @@
+@@ -894,7 +904,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_orange"
@@ -1295,7 +1295,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -890,7 +900,7 @@
+@@ -910,7 +920,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_yellow"
@@ -1304,7 +1304,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -906,7 +916,7 @@
+@@ -926,7 +936,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_green"
@@ -1313,7 +1313,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -922,7 +932,7 @@
+@@ -942,7 +952,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_teal"
@@ -1322,7 +1322,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -938,7 +948,7 @@
+@@ -958,7 +968,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_sky"
@@ -1331,7 +1331,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -954,7 +964,7 @@
+@@ -974,7 +984,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_blue"
@@ -1340,7 +1340,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -970,7 +980,7 @@
+@@ -990,7 +1000,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_indigo"
@@ -1349,7 +1349,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -986,7 +996,7 @@
+@@ -1006,7 +1016,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_purple"
@@ -1358,7 +1358,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1002,7 +1012,7 @@
+@@ -1022,7 +1032,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_pink"
@@ -1367,7 +1367,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1018,7 +1028,7 @@
+@@ -1038,7 +1048,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_graphite"
@@ -1376,7 +1376,7 @@ index 8e403a3b..b1634fae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1034,7 +1044,7 @@
+@@ -1054,7 +1064,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_cream"
@@ -1386,7 +1386,7 @@ index 8e403a3b..b1634fae 100644
              android:targetActivity=".MainActivity">
              <intent-filter>
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
-index 1bb3e260..dbceffbb 100644
+index 478b357b..e7d9d576 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 @@ -1,4 +1,6 @@
@@ -1397,7 +1397,7 @@ index 1bb3e260..dbceffbb 100644
  package com.mochyy.mochymusic
  
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-index 0209e8d5..7eafba2b 100644
+index 53083fb1..949ce124 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
 @@ -514,7 +514,11 @@ class MainActivity : ComponentActivity() {
@@ -1424,15 +1424,6 @@ index 0209e8d5..7eafba2b 100644
                          },
                      )
                      com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
-@@ -1769,7 +1775,7 @@ class MainActivity : ComponentActivity() {
-                 }
-             }
-             com.mochyy.mochymusic.ui.component.TopToaster.show(
--                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to Mochy",
-+                if (done == 0) "Couldn't import that" else "Imported $done song${if (done != 1) "s" else ""} to VS Music",
-             )
-         }
-         return true
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt
 new file mode 100644
 index 00000000..fdbe7aa4
@@ -1502,18 +1493,18 @@ index 6653b839..44960fbe 100644
              return parsed.encodedPath.lowercase().startsWith("${repoPrefix}releases/")
          }
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
-index f89a8f2c..e8a0f580 100644
+index e51346c1..c6bde19b 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/GithubUpdates.kt
-@@ -4,6 +4,7 @@ import android.content.Context
- import android.content.Intent
+@@ -5,6 +5,7 @@ import android.content.Intent
  import androidx.core.content.FileProvider
  import com.mochyy.mochymusic.BuildConfig
+ import com.mochyy.mochymusic.R
 +import com.mochyy.mochymusic.core.Brand
  import kotlinx.coroutines.Dispatchers
  import kotlinx.coroutines.async
  import kotlinx.coroutines.withContext
-@@ -15,16 +16,18 @@ import java.net.URL
+@@ -16,16 +17,18 @@ import java.net.URL
  const val GithubOwner = "realidkroo"
  const val GithubRepo = "Mochy-Music"
  
@@ -1538,7 +1529,7 @@ index f89a8f2c..e8a0f580 100644
  
  data class GithubRelease(
      val title: String,
-@@ -101,6 +104,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
+@@ -102,6 +105,8 @@ private val updateScope = kotlinx.coroutines.CoroutineScope(
  
  /** Every published release, asked for once and shared for [CacheTtlMillis] unless [force]d. */
  private suspend fun getReleases(force: Boolean): Result<List<ParsedRelease>> {
@@ -1547,7 +1538,7 @@ index f89a8f2c..e8a0f580 100644
      val deferred = synchronized(cacheLock) {
          if (!force) {
              val cached = cachedResult
-@@ -223,7 +228,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
+@@ -224,7 +229,7 @@ private suspend fun fetchReleases(): Result<List<ParsedRelease>> = withContext(D
                              tag = tag,
                              version = displayVersion,
                              body = release.optString("body").orEmpty(),
@@ -1556,19 +1547,6 @@ index f89a8f2c..e8a0f580 100644
                              apkUrl = apkUrl,
                              apkName = apkName,
                              apkSizeBytes = apkSize,
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
-index fb922e57..268fb3a8 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordAuth.kt
-@@ -129,7 +129,7 @@ class DiscordAuth @Inject constructor(
-         if (code == null) {
-             _login.value = DiscordLogin.Failed(
-                 if (redirect.getQueryParameter("error") == "access_denied") {
--                    "You said no on Discord's page, so Mochy isn't connected."
-+                    "You said no on Discord's page, so VS Music isn't connected."
-                 } else {
-                     "Discord didn't let the sign-in through. Try again."
-                 },
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt
 index aebfcd09..d86668da 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt
@@ -1672,42 +1650,6 @@ index f771a803..4cf0fee0 100644
          client.newCall(request).execute().use { response ->
              if (!response.isSuccessful) throw IOException("AutoEq ${response.code} for $url")
              return response.body?.string() ?: throw IOException("Empty AutoEq response")
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/importer/transfer/TransferImport.kt b/app/src/main/kotlin/com/mochyy/mochymusic/importer/transfer/TransferImport.kt
-index 8431229a..6486bd3e 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/importer/transfer/TransferImport.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/importer/transfer/TransferImport.kt
-@@ -70,7 +70,7 @@ class TransferImporter @Inject constructor(
-         // only reject upfront when Android reports a positive free-space figure that is genuinely smaller than needed; if the ROM returns 0/unknown (or huge 1TB+ statvfs quirk), proceed and rely on real ENOSPC
-         if (externalDownloadsRoot == null && internalAvail in 1L until needed) {
-             val needMb = ((needed + 999_999L) / 1_000_000L).coerceAtLeast(1L)
--            throw TransferException("Not enough free space. Mochy needs about $needMb MB free to import this.")
-+            throw TransferException("Not enough free space. VS Music needs about $needMb MB free to import this.")
-         }
-         val dbNeeded = MinSpareBytes
-         if (externalDownloadsRoot != null && isTightOnInternalSpace(dbNeeded)) {
-@@ -203,11 +203,11 @@ class TransferImporter @Inject constructor(
-         }
-         val manifest = TransferManifest.fromJson(json) ?: throw NotAnExport()
-         if (manifest.formatVersion > TransferArchive.FormatVersion || manifest.databaseVersion > MusicDatabaseVersion) {
--            throw TransferException("This export comes from a newer Mochy. Update Mochy first, then import it again.")
-+            throw TransferException("This export comes from a newer version. Update VS Music first, then import it again.")
-         }
-         // without a path room would fall back to an empty library, so refuse before touching anything
-         if (!hasMigrationPath(manifest.databaseVersion, MusicDatabaseVersion)) {
--            throw TransferException("This export is too old for Mochy to read. Update your old app, export again and import that.")
-+            throw TransferException("This export is too old for VS Music to read. Update your old app, export again and import that.")
-         }
-         return manifest
-     }
-@@ -410,7 +410,7 @@ class TransferImporter @Inject constructor(
-             .any { it.message?.contains("ENOSPC", ignoreCase = true) == true || it.message?.contains("No space left", ignoreCase = true) == true }
-         throw when {
-             error is TransferException -> error
--            error is NotAnExport -> TransferException("That isn't a Mochy export. Pick the .zip you exported from your old app.")
-+            error is NotAnExport -> TransferException("That isn't a VS Music export. Pick the .zip you exported from your old app.")
-             noSpace -> TransferException("Not enough free space to finish importing this backup.", error)
-             else -> TransferException("Couldn't import that file. Try exporting again or picking the file again.", error)
-         }
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/link/LinkPairingDoor.kt b/app/src/main/kotlin/com/mochyy/mochymusic/link/LinkPairingDoor.kt
 index 089b5418..2af5e169 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/link/LinkPairingDoor.kt
@@ -1799,36 +1741,39 @@ index b2b8f48f..1c54ffad 100644
          const val LoginUrl = "https://mochy-module-feed.mochyy.workers.dev"
          // public r2 host for store icons and pictures so image loads skip the worker
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/security/ScriptSecurityScanner.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/security/ScriptSecurityScanner.kt
-index 5d68e2bb..f96e6fa9 100644
+index 3d8d4ce4..d01b5a5a 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/security/ScriptSecurityScanner.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/security/ScriptSecurityScanner.kt
-@@ -57,7 +57,7 @@ internal object ScriptSecurityScanner {
-             findings += ScriptFinding(FindingKind.PlainHttp, false, link, "uses unencrypted http://")
+@@ -62,7 +62,7 @@ internal object ScriptSecurityScanner {
+             findings += ScriptFinding(FindingKind.PlainHttp, false, link, detail(R.string.s3_scan_plain_http, "uses unencrypted http://"))
          }
          if (SecretGuard.containsSecret(link)) {
--            findings += ScriptFinding(FindingKind.SecretAccess, true, link, "carries a Mochy secret")
-+            findings += ScriptFinding(FindingKind.SecretAccess, true, link, "carries a VS Music secret")
+-            findings += ScriptFinding(FindingKind.SecretAccess, true, link, detail(R.string.s3_scan_secret, "carries a Mochy secret"))
++            findings += ScriptFinding(FindingKind.SecretAccess, true, link, detail(R.string.s3_scan_secret, "carries a VS Music secret"))
          }
          return resultOf(listOf(link.substringAfter("://").take(60)), findings)
      }
-@@ -191,10 +191,10 @@ internal object ScriptSecurityScanner {
-     // stuff a legit music script has zero damn business touching
-     private val BlockedSecretRules = listOf(
-         Regex("""innerTubeCookie|SAPISID|PAPISID|__Secure-3PSID""", RegexOption.IGNORE_CASE) to "references YouTube login cookies",
--        Regex("""cloud_backup_account|\.vault_k|mochy_secrets|SecretVault|SecretPreferences""", RegexOption.IGNORE_CASE) to "targets Mochy secret storage",
-+        Regex("""cloud_backup_account|\.vault_k|mochy_secrets|SecretVault|SecretPreferences""", RegexOption.IGNORE_CASE) to "targets VS Music secret storage",
-         Regex("""webdav[_-]?(pass|pwd|password|user|auth)|proxyPassword|discordAccessToken|discordRefreshToken""", RegexOption.IGNORE_CASE) to "targets saved account passwords/tokens",
-         Regex("""settings\.preferences_pb|/data/data/|/data/user/|shared_prefs|no_backup""", RegexOption.IGNORE_CASE) to "probes private app files",
--        Regex("""(mochy-module-feed\.mochyy\.workers\.dev|feed\.mochy\.fun)""", RegexOption.IGNORE_CASE) to "targets Mochy's own module store API",
-+        Regex("""(mochy-module-feed\.mochyy\.workers\.dev|feed\.mochy\.fun)""", RegexOption.IGNORE_CASE) to "targets VS Music's own module store API",
+@@ -198,13 +198,13 @@ internal object ScriptSecurityScanner {
+         Regex("""innerTubeCookie|SAPISID|PAPISID|__Secure-3PSID""", RegexOption.IGNORE_CASE) to
+             (R.string.s3_scan_rule_yt_cookies to "references YouTube login cookies"),
+         Regex("""cloud_backup_account|\.vault_k|mochy_secrets|SecretVault|SecretPreferences""", RegexOption.IGNORE_CASE) to
+-            (R.string.s3_scan_rule_secret_vault to "targets Mochy secret storage"),
++            (R.string.s3_scan_rule_secret_vault to "targets VS Music secret storage"),
+         Regex("""webdav[_-]?(pass|pwd|password|user|auth)|proxyPassword|discordAccessToken|discordRefreshToken""", RegexOption.IGNORE_CASE) to
+             (R.string.s3_scan_rule_saved_tokens to "targets saved account passwords/tokens"),
+         Regex("""settings\.preferences_pb|/data/data/|/data/user/|shared_prefs|no_backup""", RegexOption.IGNORE_CASE) to
+             (R.string.s3_scan_rule_private_files to "probes private app files"),
+         Regex("""(mochy-module-feed\.mochyy\.workers\.dev|feed\.mochy\.fun)""", RegexOption.IGNORE_CASE) to
+-            (R.string.s3_scan_rule_store_api to "targets Mochy's own module store API"),
++            (R.string.s3_scan_rule_store_api to "targets VS Music's own module store API"),
      )
  
      private val BlockedLocalRules = listOf(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt b/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
-index 1a358cc4..e5b8703e 100644
+index bb2ec851..c6ef59d0 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/modules/web/WebModule.kt
-@@ -518,7 +518,7 @@ internal class WebModule(
+@@ -531,7 +531,7 @@ internal class WebModule(
          const val MissMemoryMs = 30L * 60 * 1000
          const val UnreachableRetryMs = 10L * 60 * 1000
          const val PhoneRetryMs = 15_000L
@@ -2029,19 +1974,6 @@ index 18145ad4..5f8f3a35 100644
      data object Music : IpodPage("", R.string.ps_ipod_music)
      data object NowPlaying : IpodPage("", R.string.ps_ipod_now_playing)
      data object CoverFlow : IpodPage("", R.string.ps_ipod_cover_flow)
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCanvas.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCanvas.kt
-index bfdd7799..e9b2a329 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCanvas.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/ShareCanvas.kt
-@@ -95,7 +95,7 @@ internal fun MochyMark(color: Color, size: Float = 14f) {
-             modifier = Modifier.size((size + 2f).dp),
-         )
-         Spacer(Modifier.width(6.dp))
--        Text("Mochy", style = shareText(size, color = color, tracking = -0.4f))
-+        Text("VS Music", style = shareText(size, color = color, tracking = -0.4f))
-     }
- }
- 
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt
 index ae3a057c..ef039bbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/share/song/export/ShareTargets.kt
@@ -2068,28 +2000,6 @@ index 6acd8867..431770c7 100644
          QueueItemData(uid = 1, mediaId = "preview-1", title = "Midnight Walk", artist = "Luna Tape", artworkUri = null, duration = 198_000L),
          QueueItemData(uid = 2, mediaId = "preview-2", title = "Rain on Glass", artist = "Soft Static", artworkUri = null, duration = 242_000L),
          QueueItemData(uid = 3, mediaId = "preview-3", title = "Late Train", artist = "Koto", artworkUri = null, duration = 185_000L),
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-index 9fb0c2a8..0eb2ccae 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/HomeScreen.kt
-@@ -559,7 +559,7 @@ private fun HomeShell() {
-         ) {
-             Icon(
-                 painter = painterResource(R.drawable.ic_mochy_mark),
--                contentDescription = "Mochy",
-+                contentDescription = "VS Music",
-                 tint = Color.White,
-                 modifier = Modifier
-                     .launchMarkTarget()
-@@ -1948,7 +1948,7 @@ fun HomeScreen(
-                     Box(contentAlignment = Alignment.CenterStart) {
-                         Icon(
-                             painter = painterResource(R.drawable.ic_mochy_mark),
--                            contentDescription = "Mochy",
-+                            contentDescription = "VS Music",
-                             tint = com.mochyy.mochymusic.ui.theme.LookTheme.ink ?: Color.White,
-                             modifier = Modifier
-                                 .launchMarkTarget()
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
 index 07ca8dd5..337af438 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
@@ -2317,19 +2227,6 @@ index f26e7129..baa30c4a 100644
          }
          DonatePillButton(
              text = stringResource(R.string.supplemental_support_dismiss),
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
-index 4efe21e1..a2f6b6fa 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/AutoPlaylistScreen.kt
-@@ -665,7 +665,7 @@ private fun LikedSourceSeparator(source: ImportSource?, modifier: Modifier = Mod
-         }
-         Spacer(Modifier.width(6.dp))
-         Text(
--            text = source?.label?.replaceFirstChar { it.uppercase() } ?: "Mochy",
-+            text = source?.label?.replaceFirstChar { it.uppercase() } ?: "VS Music",
-             style = PlaylistStatsStyle,
-             color = Color.White.copy(alpha = 0.62f),
-             maxLines = 1,
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
 index 030edaf7..fab8cbbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
@@ -2379,7 +2276,7 @@ index c4d5700a..1f6f8642 100644
  // the order the outer rows slide in as the columns turn into rows
  private val HelloRows = intArrayOf(-2, 2, -3, 3, -4, 4)
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapReceipt.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapReceipt.kt
-index 64e458fb..a4cc2da7 100644
+index 9cf0fdef..470b90b4 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapReceipt.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/RecapReceipt.kt
 @@ -231,7 +231,7 @@ internal fun RecapReceiptPaper(
@@ -2413,34 +2310,8 @@ index 178324b4..237626fa 100644
          }
          val collection = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
          val uri = context.contentResolver.insert(collection, values) ?: return@runCatching false
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsScreen.kt
-index c44986b0..c88ecab8 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsScreen.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/recap/StatsScreen.kt
-@@ -367,7 +367,7 @@ fun StatsScreen(navController: NavController) {
-             Box(contentAlignment = Alignment.CenterStart) {
-                 Icon(
-                     painter = painterResource(R.drawable.ic_mochy_mark),
--                    contentDescription = "Mochy",
-+                    contentDescription = "VS Music",
-                     tint = Color.White,
-                     modifier =
-                         Modifier
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-index a4144e93..f22fb8b8 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
-@@ -516,7 +516,7 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
-                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                     Icon(
-                         painter = painterResource(R.drawable.ic_mochy_mark),
--                        contentDescription = "Mochy",
-+                        contentDescription = "VS Music",
-                         tint = Color.White,
-                         modifier = Modifier.size(SettingsMarkSize),
-                     )
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-index 6acf29bc..7ef8ef41 100644
+index 635a8ea7..c9683503 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 @@ -173,7 +173,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
@@ -2495,20 +2366,11 @@ index 6acf29bc..7ef8ef41 100644
                          Spacer(Modifier.height(12.dp))
                          SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
                          Spacer(Modifier.height(180.dp))
-@@ -1027,7 +1029,7 @@ fun ProfileScreen(navController: NavController) {
-                 ) {
-                     Icon(
-                         painter = painterResource(R.drawable.ic_mochy_mark),
--                        contentDescription = "Mochy",
-+                        contentDescription = "VS Music",
-                         tint = Color.White,
-                         modifier = Modifier
-                             .size(width = 31.dp, height = 34.dp)
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt
-index 82306675..b88cd7eb 100644
+index e6ede19e..bca9b2e6 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt
-@@ -45,9 +45,7 @@ import coil3.compose.AsyncImage
+@@ -46,9 +46,7 @@ import coil3.compose.AsyncImage
  import coil3.request.ImageRequest
  import coil3.request.transformations
  import com.mochyy.mochymusic.R
@@ -2519,7 +2381,7 @@ index 82306675..b88cd7eb 100644
  import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
  import com.mochyy.mochymusic.ui.component.pressBounce
  import com.mochyy.mochymusic.ui.screens.donate.showDonateSheet
-@@ -73,11 +71,12 @@ internal val DevPeople = listOf(
+@@ -74,11 +72,12 @@ internal val DevPeople = listOf(
          name = "idkroo",
          bio = "ui ux guy here uhh idk what to write here, pls star the repo",
          avatar = R.drawable.frame_51_3,
@@ -2537,10 +2399,10 @@ index 82306675..b88cd7eb 100644
      ),
      DevPerson(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevSpaceData.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevSpaceData.kt
-index 73a5121d..9c3be450 100644
+index 603c6972..5dd0c02d 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevSpaceData.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevSpaceData.kt
-@@ -120,7 +120,7 @@ object DevSpaceRepository {
+@@ -121,7 +121,7 @@ object DevSpaceRepository {
          c.connectTimeout = 8000
          c.readTimeout = 10000
          c.setRequestProperty("Accept", "application/vnd.github+json")
@@ -2549,19 +2411,6 @@ index 73a5121d..9c3be450 100644
          try {
              val code = c.responseCode
              if (code == 403 || code == 429) throw RateLimited()
-diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
-index 84064d62..c3e6d917 100644
---- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
-+++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordPreview.kt
-@@ -409,7 +409,7 @@ private fun PictureView(picture: PresencePicture) {
-             Box(fill.background(Color(0xFF1A1A1A))) {
-                 Image(
-                     painter = painterResource(R.drawable.ic_launcher_mark),
--                    contentDescription = "Mochy",
-+                    contentDescription = "VS Music",
-                     contentScale = ContentScale.Crop,
-                     // the launcher picture has a safe margin around it, the github copy is cropped the same
-                     modifier =
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordScreen.kt
 index 4b570697..9b62787b 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordScreen.kt
@@ -2576,7 +2425,7 @@ index 4b570697..9b62787b 100644
      DiscordSectionTitle(stringResource(R.string.discord_section_strings))
      DiscordNoticeCard(stringResource(R.string.discord_empty_to_hide))
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordSettingCards.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordSettingCards.kt
-index e0196d1c..abb1ecfc 100644
+index 51f1852d..add0d83b 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordSettingCards.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/integrations/discord/DiscordSettingCards.kt
 @@ -68,6 +68,7 @@ import androidx.compose.ui.unit.dp
@@ -2821,10 +2670,10 @@ index 504eb772..456869ee 100644
      // a newer release than the one being tracked starts its own three reminders
      val sameRelease = prefs.getString(KeyRelease, null) == releaseKey
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
-index 213a66fa..784ee53b 100644
+index e037963b..aa00b300 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/update/UpdateSheet.kt
-@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.sp
+@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.sp
  import androidx.core.graphics.drawable.toBitmap
  import com.mochyy.mochymusic.BuildConfig
  import com.mochyy.mochymusic.R
@@ -2832,7 +2681,7 @@ index 213a66fa..784ee53b 100644
  import com.mochyy.mochymusic.core.updater.GithubRelease
  import com.mochyy.mochymusic.core.updater.UpdateChannel
  import com.mochyy.mochymusic.core.updater.UpdateState
-@@ -215,7 +216,7 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -223,7 +224,7 @@ private fun ColumnScope.UpdateSheetContent(
      Box(Modifier.fillMaxWidth()) {
          // centred just inside the sheet's top-right corner so its edge cuts the ring off, no size of its own so it never pushes content around
          VersionRing(
@@ -2841,16 +2690,7 @@ index 213a66fa..784ee53b 100644
              modifier = Modifier
                  .align(Alignment.TopEnd)
                  .layout { measurable, constraints ->
-@@ -244,7 +245,7 @@ private fun ColumnScope.UpdateSheetContent(
-             }
- 
-             Spacer(Modifier.height(14.dp))
--            Text("Mochy", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-+            Text("VS Music", fontSize = 17.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.5).sp)
-             Row(verticalAlignment = Alignment.CenterVertically) {
-                 Text(
-                     installed,
-@@ -258,24 +259,29 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -266,24 +267,29 @@ private fun ColumnScope.UpdateSheetContent(
              }
  
              Spacer(Modifier.height(16.dp))
@@ -2893,7 +2733,7 @@ index 213a66fa..784ee53b 100644
                  AnimatedVisibility(
                      visible = previous != null,
                      enter = expandVertically(spring(dampingRatio = 0.85f, stiffness = 420f)) + fadeIn(),
-@@ -289,39 +295,44 @@ private fun ColumnScope.UpdateSheetContent(
+@@ -297,39 +303,44 @@ private fun ColumnScope.UpdateSheetContent(
                          )
                      }
                  }
@@ -11063,7 +10903,7 @@ z=Lm<maG{clYW`hiWn~$}>pyPpnf0mPor*|(`hO?>i$N#;|Kb1tBVT#I5lBa*jf|&k
 Tts~*vDG0@Ts&|WSn?3tq)!taC
 
 diff --git a/app/src/main/res/xml/shortcuts.xml b/app/src/main/res/xml/shortcuts.xml
-index b8f50f4b..2b82dd80 100644
+index cb685089..8e962824 100644
 --- a/app/src/main/res/xml/shortcuts.xml
 +++ b/app/src/main/res/xml/shortcuts.xml
 @@ -8,7 +8,7 @@
@@ -11075,10 +10915,19 @@ index b8f50f4b..2b82dd80 100644
      </shortcut>
      <shortcut
          android:enabled="true"
-@@ -18,6 +18,6 @@
+@@ -18,7 +18,7 @@
          <intent
              android:action="com.mochyy.mochymusic.action.LIBRARY"
              android:targetClass="com.mochyy.mochymusic.MainActivity"
+-            android:targetPackage="com.mochy.mochymusic" />
++            android:targetPackage="com.mochyy.mochymusic" />
+     </shortcut>
+     <shortcut
+         android:enabled="true"
+@@ -28,6 +28,6 @@
+         <intent
+             android:action="android.intent.action.VIEW"
+             android:targetClass="com.mochyy.mochymusic.ui.screens.chylog.ChyLogsActivity"
 -            android:targetPackage="com.mochy.mochymusic" />
 +            android:targetPackage="com.mochyy.mochymusic" />
      </shortcut>
