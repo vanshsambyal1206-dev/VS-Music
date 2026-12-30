@@ -54,7 +54,7 @@ import kotlin.random.Random
 
 /** thrown when a caller asks for online catalog data while no catalog .mochypck is installed */
 class NoBackendInstalledException(
-    message: String = "No source pack (.mochypck) installed. Mochy is running in local offline mode.",
+    message: String = "No source pack (.mochypck) installed. VS Music is running in local offline mode.",
 ) : IOException(message)
 
 /** thrown when the pack was asked and came back empty handed, so playback can tell that apart from a broken connection */

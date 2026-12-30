@@ -38,8 +38,8 @@
     <string name="final_csv_no_songs_found">No songs found. Invalid file, or perhaps no song matches were found.</string>
     <string name="final_shared_audio_import_failed">Couldn\'t import that</string>
     <plurals name="final_shared_audio_imported">
-        <item quantity="one">Imported %1$d song to Mochy</item>
-        <item quantity="other">Imported %1$d songs to Mochy</item>
+        <item quantity="one">Imported %1$d song to VS Music</item>
+        <item quantity="other">Imported %1$d songs to VS Music</item>
     </plurals>
 
     <!-- Bundled module zip checks -->
@@ -78,7 +78,7 @@
     <string name="final_surface_engine_error">engine error</string>
 
     <!-- Player and home style labels -->
-    <string name="final_home_style_mochyy">Mochyy</string>
+    <string name="final_home_style_mochyy">VS Music</string>
     <string name="final_home_style_listen_now">Listen now</string>
     <string name="final_playlist_style_flow">Flow</string>
     <string name="final_playlist_style_minimal">Minimal</string>

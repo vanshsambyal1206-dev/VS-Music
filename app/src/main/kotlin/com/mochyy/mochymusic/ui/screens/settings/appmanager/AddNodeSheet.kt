@@ -42,16 +42,15 @@ internal fun PopupSheetState.showAddNodeSheet(
     viewModel: AppManagerViewModel,
     only: Slot?,
     onPick: (Slot) -> Unit,
-    onGetModules: () -> Unit,
 ) {
     var sheet: PopupSheetHandle? = null
     sheet = showWithHandle {
-        AddNodeContent(viewModel, only, onPick = { slot -> onPick(slot); sheet?.dismiss() }, onGetModules = { sheet?.dismiss(); onGetModules() })
+        AddNodeContent(viewModel, only, onPick = { slot -> onPick(slot); sheet?.dismiss() })
     }
 }
 
 @Composable
-private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick: (Slot) -> Unit, onGetModules: () -> Unit) {
+private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick: (Slot) -> Unit) {
     val slots by viewModel.slots.collectAsState()
     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
     val shown = (if (only != null) listOf(only) else Slot.entries).mapNotNull { slots[it] }
@@ -72,11 +71,6 @@ private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick: 
         recommended.forEach { view -> SlotPickRow(view, onPick) }
         if (rest.isNotEmpty()) GroupLabel(stringResource(R.string.graph_add_other))
         rest.forEach { view -> SlotPickRow(view, onPick) }
-        SheetOptionRow(
-            title = stringResource(R.string.graph_get_modules),
-            onClick = onGetModules,
-            leading = { Box(Modifier.size(12.dp).clip(CircleShape).background(GraphColors.Soft)) },
-        )
     }
 }
 

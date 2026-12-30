@@ -289,9 +289,6 @@ class MainActivity : ComponentActivity() {
     lateinit var syncUtils: SyncUtils
 
     @Inject
-    lateinit var sharedPlaylists: dagger.Lazy<com.mochyy.mochymusic.social.SharedPlaylists>
-
-    @Inject
     lateinit var essentialPacks: dagger.Lazy<com.mochyy.mochymusic.modules.EssentialPacks>
 
     @Inject
@@ -1960,31 +1957,6 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
-    // a mochy.fun playlist link: with an invite it joins you as a collaborator, without one it keeps a copy that follows the original
-    private fun openSharedPlaylist(remoteId: String, invite: String?, navController: NavHostController) {
-        com.mochyy.mochymusic.ui.component.TopToaster.show(getString(R.string.playlist_opening), iconRes = R.drawable.queue_music)
-        lifecycle.coroutineScope.launch(Dispatchers.IO) {
-            val result = sharedPlaylists.get().open(remoteId, invite)
-            withContext(Dispatchers.Main) {
-                when (result) {
-                    is com.mochyy.mochymusic.social.SharedResult.Ready -> navController.navigate("local_playlist/${result.playlistId}")
-                    is com.mochyy.mochymusic.social.SharedResult.Refused -> com.mochyy.mochymusic.ui.component.TopToaster.error(
-                        getString(
-                            when (result.code) {
-                                com.mochyy.mochymusic.social.OfficialApp.UnofficialCode -> R.string.socials_unofficial
-                                "playlist_full" -> R.string.playlist_join_full
-                                "invite_expired", "no_such_invite" -> R.string.playlist_join_expired
-                                "signed_out" -> R.string.playlist_join_signed_out
-                                else -> R.string.playlist_open_failed
-                            },
-                        ),
-                    )
-                    com.mochyy.mochymusic.social.SharedResult.Offline -> com.mochyy.mochymusic.ui.component.TopToaster.error(getString(R.string.socials_offline))
-                }
-            }
-        }
-    }
-
     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
         // the device link's notification opens its sheet
         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
@@ -2000,16 +1972,6 @@ class MainActivity : ComponentActivity() {
 
         fun safeRouteId(raw: String?): String? =
             raw?.trim()?.takeIf { it.isNotEmpty() && it.length <= 256 && !it.contains('/') && !it.contains("..") && !it.contains('?') && !it.contains('#') && !it.any(Char::isWhitespace) }
-
-        // mochy.fun links are mochy's own pages, checked before the youtube paths below that share names like "playlist"
-        if (uri.host.equals("mochy.fun", ignoreCase = true) || uri.host.equals("www.mochy.fun", ignoreCase = true)) {
-            val id = safeRouteId(uri.pathSegments.getOrNull(1))
-            when (uri.pathSegments.firstOrNull()) {
-                "user" -> id?.let { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(it)) }
-                "playlist" -> id?.let { openSharedPlaylist(it, safeRouteId(uri.getQueryParameter("invite")), navController) }
-            }
-            return
-        }
 
         when (val path = uri.pathSegments.firstOrNull()) {
             "playlist" -> safeRouteId(uri.getQueryParameter("list"))?.let { playlistId ->

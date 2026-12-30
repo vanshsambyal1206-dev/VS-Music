@@ -5,9 +5,7 @@ Rewrites user-facing "Mochy"/"mochy" to "VS Music" in the default English string
 while leaving alone anything that is a real name, path or token:
 
   * the upstream project and its author  (Mochy Music, mochy-music, mochydh)
-  * the Discord community                (Mochy's Bar)
-  * Mochy's real servers                 (mochy.fun, "Mochy's server", the socials and
-                                          listen 2gather strings that name them)
+  * any URL                              (https://..., so a host is never rewritten into a phrase)
   * on-disk folder names                 (Mochy Backups, Music/Mochy, mochy-preserve, "a Mochy folder")
   * module file formats                  (.mochypck, mochyymodule, mochy://)
   * credit strings                       (wrapped_special_thanks, visit_mochy)
@@ -54,38 +52,6 @@ $skipNames = @(
     'developer_name'
 )
 
-# socials / listen 2gather talk about Mochy's own server and Discord, which really exist and
-# really do block unofficial builds. Renaming them to "VS Music's server" would claim a server
-# this fork does not run, so they keep the upstream name, like "Mochy's Bar" does.
-$skipNames += @(
-    'socials_connecting',
-    'socials_offline',
-    'socials_server_failed',
-    'socials_fork_title',
-    'socials_unofficial',
-    'social_follow',
-    'social_delete_body',
-    'playlist_stop_failed',
-    'together_footer',
-    'together_not_member',
-    'together_official_only_short',
-    'together_unofficial_app',
-    'together_signed_out'
-)
-
-# added upstream in 10.3.2: user search talks to Mochy Socials (mochy.fun), and the playlist
-# share links are mochy.fun/playlist/<id>. Same rule as above - the names are real infrastructure.
-$skipNames += @(
-    'search_category_users',
-    'search_users_empty',
-    'search_users_min_chars',
-    'search_users_sign_in',
-    'copy_mochy_playlist_link',
-    'mochy_playlist_link_copied',
-    'playlist_share_link_failed',
-    'playlist_sharing_link'
-)
-
 # strings whose wording is not a plain rename
 $special = @{
     'mochy_music_version' = 'VS Music version %1$s'
@@ -105,6 +71,15 @@ function Convert-Text([string]$text, [string]$name) {
 
     # park protected substrings behind placeholders no word boundary can touch
     $stash = @{}
+    # keep whole URLs untouched so a host can never be turned into a display phrase
+    $urlPattern = [regex]'https?://[^\s<"''\\]+'
+    $urlMatches = $urlPattern.Matches($text)
+    for ($j = $urlMatches.Count - 1; $j -ge 0; $j--) {
+        $m = $urlMatches[$j]
+        $key = "$([char]0xE010)u$j$([char]0xE011)"
+        $stash[$key] = $m.Value
+        $text = $text.Remove($m.Index, $m.Length).Insert($m.Index, $key)
+    }
     $i = 0
     foreach ($p in $protect) {
         $needle = [regex]::Escape($p)

@@ -124,16 +124,12 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
 private sealed interface SearchCategory {
     val labelRes: Int
     data class Catalog(override val labelRes: Int, val filter: com.mochyy.mochymusic.module.catalog.SearchFilter?) : SearchCategory
-    data object MochyUsers : SearchCategory {
-        override val labelRes: Int = R.string.search_category_users
-    }
 }
 
 private val SearchCategories: List<SearchCategory> = listOf(
     SearchCategory.Catalog(R.string.search_category_all, null),
     SearchCategory.Catalog(R.string.search_category_music, FILTER_SONG),
     SearchCategory.Catalog(R.string.search_category_artist, FILTER_ARTIST),
-    SearchCategory.MochyUsers,
     SearchCategory.Catalog(R.string.search_category_video, FILTER_VIDEO),
     SearchCategory.Catalog(R.string.search_category_album, FILTER_ALBUM),
     SearchCategory.Catalog(R.string.search_category_playlist, FILTER_COMMUNITY_PLAYLIST),
@@ -144,7 +140,6 @@ private val ServiceSearchCategories: List<SearchCategory> = listOf(
     SearchCategory.Catalog(R.string.search_category_all, null),
     SearchCategory.Catalog(R.string.search_category_music, FILTER_SONG),
     SearchCategory.Catalog(R.string.search_category_artist, FILTER_ARTIST),
-    SearchCategory.MochyUsers,
     SearchCategory.Catalog(R.string.search_category_album, FILTER_ALBUM),
     SearchCategory.Catalog(R.string.search_category_playlist, FILTER_COMMUNITY_PLAYLIST),
 )
@@ -168,7 +163,6 @@ fun OnlineSearchResult(
     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
 
     val searchFilter by viewModel.filter.collectAsState()
-    var showingUsers by rememberSaveable(viewModel.query) { mutableStateOf(viewModel.query.trim().startsWith("@")) }
     val web = viewModel.webProvider
     val activeServiceName = web?.second ?: viewModel.activeServiceName
     val catalogAvailable by CatalogBackend.isAvailable.collectAsState()
@@ -190,8 +184,6 @@ fun OnlineSearchResult(
     val suggestionViewModel: com.mochyy.mochymusic.viewmodels.OnlineSearchSuggestionViewModel = hiltViewModel()
     val suggestionState = if (searchActive && web == null) suggestionViewModel.viewState.collectAsState().value
         else com.mochyy.mochymusic.viewmodels.SearchSuggestionViewState()
-    val peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel()
-    val peopleState by peopleViewModel.state.collectAsState()
     val activeListState = rememberLazyListState()
 
     val listState = rememberLazyListState()
@@ -211,24 +203,17 @@ fun OnlineSearchResult(
         { maxOf(collapse.value, searchActiveProgress.value) }
     }
 
-    LaunchedEffect(searchActive, query.text, viewModel.query, web, showingUsers) {
-        peopleViewModel.limit.value = if (searchActive) 5 else 20
-        peopleViewModel.includeSelf.value = !searchActive
-        peopleViewModel.query.value = if (web != null || (!showingUsers && !searchActive)) "" else if (searchActive) query.text else viewModel.query
+    LaunchedEffect(searchActive, query.text, viewModel.query, web) {
         if (searchActive) {
             suggestionViewModel.query.value = query.text
         }
     }
 
-    val selectedIndex = remember(showingUsers, searchFilter, activeCategories) {
-        if (showingUsers) {
-            activeCategories.indexOfFirst { it is SearchCategory.MochyUsers }.coerceAtLeast(0)
-        } else {
-            activeCategories.indexOfFirst { it is SearchCategory.Catalog && it.filter?.value == searchFilter?.value }.coerceAtLeast(0)
-        }
+    val selectedIndex = remember(searchFilter, activeCategories) {
+        activeCategories.indexOfFirst { it is SearchCategory.Catalog && it.filter?.value == searchFilter?.value }.coerceAtLeast(0)
     }
 
-    LaunchedEffect(searchFilter, showingUsers, viewModel.selectedSource) { listState.scrollToItem(0) }
+    LaunchedEffect(searchFilter, viewModel.selectedSource) { listState.scrollToItem(0) }
 
     LaunchedEffect(listState, itemsPage) {
         snapshotFlow {
@@ -332,7 +317,7 @@ fun OnlineSearchResult(
             // wide screens show the results two to a row, so the rows aren't mostly empty space
             val columns = if (screenWidthDp >= 600.dp) 2 else 1
             // fresh pill-to-row morph state per category so tapping a category pill smoothly morphs its rows in
-            val revealSeen = remember(showingUsers, searchFilter?.value, viewModel.selectedSource) {
+            val revealSeen = remember(searchFilter?.value, viewModel.selectedSource) {
                 com.mochyy.mochymusic.ui.component.RevealSeenState()
             }
             val rowsHeight = (if (viewModel.sources.size > 1) 42.dp else 0.dp) + (if (web == null) 42.dp else 0.dp)
@@ -349,57 +334,7 @@ fun OnlineSearchResult(
                     bottom = bottomInset + 24.dp,
                 ),
             ) {
-                if (showingUsers) {
-                    when {
-                        peopleState.loading -> item(key = "users_loading") {
-                            SearchPillLoader()
-                        }
-                        peopleState.unofficial -> item(key = "users_unofficial") {
-                            SearchStatusMessage(message = stringResource(R.string.socials_unofficial))
-                        }
-                        peopleState.signedOut -> item(key = "users_signed_out") {
-                            SearchStatusMessage(
-                                message = stringResource(R.string.search_users_sign_in),
-                                actionLabel = stringResource(R.string.search_users_sign_in_action),
-                                onAction = { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials) },
-                            )
-                        }
-                        peopleState.tooShort -> item(key = "users_short") {
-                            SearchStatusMessage(message = stringResource(R.string.search_users_min_chars))
-                        }
-                        peopleState.offline -> item(key = "users_offline") {
-                            SearchStatusMessage(
-                                message = stringResource(R.string.socials_offline),
-                                actionLabel = stringResource(R.string.retry),
-                                onAction = peopleViewModel::retry,
-                            )
-                        }
-                        peopleState.people.isEmpty() -> item(key = "users_empty") {
-                            SearchStatusMessage(message = stringResource(R.string.search_users_empty))
-                        }
-                        else -> {
-                            items(
-                                items = peopleState.people,
-                                key = { "mochy_user_result_${it.id}" },
-                                contentType = { "mochyUser" },
-                            ) { person ->
-                                Column(Modifier.pillMorphIn("user_${person.id}", revealSeen, cascade = true)) {
-                                    com.mochyy.mochymusic.ui.screens.social.PersonRow(
-                                        person = person,
-                                        isMe = peopleState.myId != null && person.id == peopleState.myId,
-                                        onOpen = {
-                                            navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
-                                        },
-                                        onFollow = { peopleViewModel.toggleFollow(person) },
-                                        textColor = SearchColors.Primary,
-                                        softColor = SearchColors.Secondary,
-                                    )
-                                    SearchRule(horizontalPadding = SearchHorizontalPadding)
-                                }
-                            }
-                        }
-                    }
-                } else if (activeServiceName != null) {
+                if (activeServiceName != null) {
                     val result = serviceResult
                     if (viewModel.serviceSearching && result == null) {
                         item(key = "service_loading") {
@@ -639,80 +574,6 @@ fun OnlineSearchResult(
                         }
 
                         var renderedSection = false
-                        if (peopleState.people.isNotEmpty()) {
-                            val ruleAbove = top != null
-                            renderedSection = true
-                            item(key = "summary_users_header") {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(horizontal = SearchHorizontalPadding)
-                                        .pillMorphIn("summary_users_header", revealSeen, cascade = true),
-                                ) {
-                                    if (ruleAbove) {
-                                        Box(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .height(1.dp)
-                                                .background(SearchColors.Divider)
-                                        )
-                                        Spacer(modifier = Modifier.height(18.dp))
-                                    }
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Text(
-                                            text = stringResource(R.string.search_category_users),
-                                            style = MaterialTheme.typography.titleLarge.copy(
-                                                fontSize = 22.sp,
-                                                fontWeight = FontWeight.Bold,
-                                            ),
-                                            color = SearchColors.Primary,
-                                            maxLines = 1,
-                                            overflow = TextOverflow.Ellipsis,
-                                            modifier = Modifier.weight(1f),
-                                        )
-                                        if (peopleState.people.size > 3) {
-                                            Spacer(modifier = Modifier.width(12.dp))
-                                            Text(
-                                                text = stringResource(R.string.search_users_see_all),
-                                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
-                                                color = SearchColors.Primary,
-                                                modifier = Modifier
-                                                    .clip(RoundedCornerShape(50))
-                                                    .background(SearchColors.Tile)
-                                                    .clickable { showingUsers = true }
-                                                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                                            )
-                                        }
-                                    }
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                }
-                            }
-                            items(
-                                items = peopleState.people.take(3),
-                                key = { "summary_user_${it.id}" },
-                                contentType = { "mochyUser" },
-                            ) { person ->
-                                Column(Modifier.pillMorphIn("summary_user_${person.id}", revealSeen, cascade = true)) {
-                                    com.mochyy.mochymusic.ui.screens.social.PersonRow(
-                                        person = person,
-                                        isMe = peopleState.myId != null && person.id == peopleState.myId,
-                                        onOpen = {
-                                            navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
-                                        },
-                                        onFollow = { peopleViewModel.toggleFollow(person) },
-                                        textColor = SearchColors.Primary,
-                                        softColor = SearchColors.Secondary,
-                                    )
-                                    SearchRule(horizontalPadding = SearchHorizontalPadding)
-                                }
-                            }
-                            item(key = "summary_users_gap") {
-                                Spacer(modifier = Modifier.height(14.dp))
-                            }
-                        }
 
                         page.summaries.forEachIndexed { index, section ->
                             val rows = section.items.filter { it.id != top?.id }
@@ -798,11 +659,7 @@ fun OnlineSearchResult(
 
         val selectCategory: (Int) -> Unit = { index ->
             when (val picked = activeCategories.getOrNull(index)) {
-                is SearchCategory.MochyUsers -> showingUsers = true
-                is SearchCategory.Catalog -> {
-                    showingUsers = false
-                    viewModel.filter.value = picked.filter
-                }
+                is SearchCategory.Catalog -> viewModel.filter.value = picked.filter
                 null -> Unit
             }
         }
@@ -858,9 +715,6 @@ fun OnlineSearchResult(
                             },
                             navController = navController,
                             topPadding = searchActiveTopPadding(),
-                            people = peopleState.people,
-                            myId = peopleState.myId,
-                            onToggleFollow = peopleViewModel::toggleFollow,
                         )
                     }
                 }

@@ -2,7 +2,6 @@
 
 package com.mochyy.mochymusic.ui.screens.settings.modules
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -43,8 +42,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,9 +56,7 @@ import com.mochyy.mochymusic.modules.ModuleCategories
 import com.mochyy.mochymusic.modules.ModuleCategory
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.component.hubCard
-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.screens.settings.appmanager.appManagerRoute
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
@@ -72,9 +67,6 @@ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
 const val ModulesRoute = "modules"
 const val ModuleRoutePattern = "module/{id}"
 fun moduleRoute(id: String) = "module/${android.net.Uri.encode(id)}"
-
-/** how to make a module, the guide on mochy's wiki */
-const val ModuleDocsUrl = "https://realidkroo.github.io/Mochy-Music/wiki/#modules-types"
 
 private val HubTileColor = Color(0xFF1A1A1D)
 
@@ -91,7 +83,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
     val packs by viewModel.installedPacks.collectAsState()
     val offered by viewModel.specials.offered.collectAsState()
     val overlay = LocalZoomOutOverlayState.current
-    val context = LocalContext.current
     // lyrics, song info and tools have no tile of their own yet, so they count with sources
     val counts = remember(entries, packs, offered) {
         val byCategory = entries.groupingBy { ModuleCategories.of(it).onHub() }.eachCount()
@@ -124,17 +115,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                 letterSpacing = (-0.03).em, color = Color.White,
                 modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
             )
-            WideHubCard(
-                title = stringResource(R.string.settings_module_store),
-                leading = {
-                    Image(
-                        rememberResourcePainter(R.drawable.mochy_box), null,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.size(66.dp),
-                    )
-                },
-                onClick = { navController.navigate(ModuleBrowserRoute) },
-            )
             HubShelves.chunked(columns).forEach { row ->
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     row.forEach { category ->
@@ -162,7 +142,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                         .clickable {
                             overlay.showFindModulesSheet(
                                 viewModel = viewModel,
-                                onOpenStore = { navController.navigate(ModuleBrowserRoute) },
                                 onOpenSecurity = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute) },
                             ) { id -> navController.navigate(moduleRoute(id)) }
                         }
@@ -174,11 +153,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
                     Text(stringResource(R.string.module_manager_add), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
                 }
             }
-            Text(
-                stringResource(R.string.module_manager_make_one),
-                fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF8A8A8E),
-                modifier = Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
-            )
         }
     }
 }

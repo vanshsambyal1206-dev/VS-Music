@@ -3,16 +3,16 @@
     <!-- socials page -->
     <string name="socials_title">Socials</string>
     <string name="socials_privacy">Privacy policies</string>
-    <string name="socials_login_discord">Login and connect with discord</string>
-    <string name="socials_connecting">Connecting to Mochy…</string>
+    <string name="socials_login_discord">Sign in</string>
+    <string name="socials_connecting">Connecting…</string>
     <string name="socials_or_listen">or listen together</string>
     <string name="socials_third_party">by 3rd party server</string>
     <string name="socials_local">local</string>
-    <string name="socials_offline">Couldn\'t reach Mochy\'s server. Check your connection and try again.</string>
-    <string name="socials_discord_failed">Discord didn\'t let the sign-in through. Try again.</string>
-    <string name="socials_server_failed">Mochy\'s server had a problem. Try again in a bit.</string>
-    <string name="socials_fork_title">Official Mochy only</string>
-    <string name="socials_unofficial">This build isn\'t official Mochy, so Mochy\'s server blocked the connection.</string>
+    <string name="socials_offline">Couldn\'t reach the server. Check your connection and try again.</string>
+    <string name="socials_discord_failed">The sign-in didn\'t go through. Try again.</string>
+    <string name="socials_server_failed">The server had a problem. Try again in a bit.</string>
+    <string name="socials_fork_title">Not available in this build</string>
+    <string name="socials_unofficial">Social features aren\'t available in this build.</string>
     <string name="socials_open_from_menu">Socials</string>
 
     <!-- profile -->
@@ -37,13 +37,13 @@
     <string name="social_shared_albums">shared albums</string>
     <string name="social_shared_artists">shared Artist</string>
     <string name="social_edit_profile">Edit profile</string>
-    <string name="social_follow">follow %1$s on mochy</string>
+    <string name="social_follow">follow %1$s</string>
     <string name="social_following">following %1$s</string>
     <string name="social_private">This profile is private</string>
     <string name="social_logout">Logout</string>
     <string name="social_delete_profile">Delete profile</string>
     <string name="social_delete_title">Delete your profile?</string>
-    <string name="social_delete_body">Your profile, your shared playlists and who you follow are removed from Mochy\'s server. The music on this phone stays.</string>
+    <string name="social_delete_body">Your profile, your shared playlists and who you follow are removed from the server. The music on this phone stays.</string>
     <string name="social_delete_confirm">Delete</string>
     <string name="social_delete_failed">Couldn\'t delete your profile. Try again in a bit.</string>
     <string name="social_follow_failed">Couldn\'t follow right now. Try again.</string>
@@ -60,15 +60,15 @@
     <string name="social_banner_save">Save</string>
     <string name="social_banner_remove">Remove banner</string>
     <string name="social_profile_name">Profile Name</string>
-    <string name="social_local_pic_note">This only changes your picture in the app. To change your public picture, change it on Discord. </string>
+    <string name="social_local_pic_note">This only changes your picture in the app. To change your public picture, change it on the server. </string>
     <string name="social_local_pic_note_bold">A local picture only shows in the app, so socials show your profile with no picture.</string>
-    <string name="social_local_pic_note_faint"> Remove the local picture to show your Discord one publicly.</string>
+    <string name="social_local_pic_note_faint"> Remove the local picture to show your public one.</string>
     <string name="social_local_pic_remove">Remove local picture</string>
     <string name="social_hide_time">Hide listening time</string>
     <string name="social_private_profile">Private profile</string>
     <string name="social_saved">Profile saved</string>
     <string name="social_save_failed">Couldn\'t save that. Check your connection and try again.</string>
-    <string name="social_banner_expiring">Discord links stop working after a day. Use an image host like Imgur instead.</string>
+    <string name="social_banner_expiring">Sign-in links stop working after a day. Use an image host like Imgur instead.</string>
     <string name="social_banner_too_big">That picture is over 5 MB. Try a smaller one.</string>
     <string name="social_banner_not_picture">That link isn\'t a picture. Use one that ends in .png, .jpg or .gif.</string>
     <string name="social_banner_bad_link">Use an https link to a picture on the web.</string>
@@ -105,7 +105,7 @@
     <string name="playlist_stop_sharing">Stop sharing</string>
     <string name="playlist_leave_shared">Leave shared playlist</string>
     <string name="playlist_stop_following">Stop following</string>
-    <string name="playlist_stop_failed">Couldn\'t reach Mochy\'s server. Try again in a bit.</string>
+    <string name="playlist_stop_failed">Couldn\'t reach the server. Try again in a bit.</string>
     <string name="playlist_opening">Opening the shared playlist…</string>
     <string name="playlist_join_full">That playlist already has five people in it.</string>
     <string name="playlist_join_expired">That invite has expired. Ask for a new link.</string>
@@ -116,7 +116,7 @@
     <string name="together_title">Listen 2gather</string>
     <string name="together_join">Join existing\nroom</string>
     <string name="together_make">Make new\none</string>
-    <string name="together_footer">Listen 2gather needs a server. You can host your own, and mochy.fun has a guide for it. Tap the pill at the top to use another server: green means Mochy can reach it, red means it can\'t. Mochy\'s own server needs a Discord sign-in.</string>
+    <string name="together_footer">Listen 2gather needs a server. You can host your own. Tap the pill at the top to use another server: green means it can reach it, red means it can\'t.</string>
     <string name="together_servers">Servers</string>
     <string name="together_add_server">Add a server</string>
     <string name="together_server_hint">l2g.example.com</string>
@@ -159,10 +159,10 @@
     <string name="together_reconnecting">Reconnecting…</string>
     <string name="together_suggest">Suggest to room</string>
     <string name="together_suggested">Suggested to the room</string>
-    <string name="together_not_member">Rooms on Mochy\'s server are for members of Mochy\'s Discord server.</string>
-    <string name="together_official_only_short">Official Mochy only</string>
-    <string name="together_unofficial_app">Mochy\'s official server only allows official Mochy builds.</string>
-    <string name="together_signed_out">Sign in on the Socials page to use Mochy\'s server.</string>
+    <string name="together_not_member">Rooms on this server are for members of its community.</string>
+    <string name="together_official_only_short">Not available in this build</string>
+    <string name="together_unofficial_app">This server doesn\'t allow this build.</string>
+    <string name="together_signed_out">Sign in on the Socials page to use this server.</string>
     <string name="together_no_room">There\'s no room with that code.</string>
     <string name="together_room_full">That room is full.</string>
     <string name="together_bad_password">That password isn\'t right.</string>

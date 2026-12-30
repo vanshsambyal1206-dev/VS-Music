@@ -396,7 +396,7 @@ class App : Application(), SingletonImageLoader.Factory {
         private var appContextRef: Context? = null
 
         /** Application context for code without one of its own; available once the app is created. */
-        fun appContext(): Context = checkNotNull(appContextRef) { "Mochy app context is not ready" }
+        fun appContext(): Context = checkNotNull(appContextRef) { "VS Music app context is not ready" }
 
         /** Localized string for code without a context. */
         fun string(@StringRes id: Int, vararg args: Any): String = appContext().getString(id, *args)

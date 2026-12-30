@@ -153,7 +153,6 @@ fun YouTubePlaylistMenu(
     val downloadUtil = LocalDownloadUtil.current
     val playerConnection = LocalPlayerConnection.current ?: return
     val dbPlaylist by remember(database, playlist.id) { database.playlistByBrowseId(playlist.id) }.collectAsState(initial = null)
-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
     val isPinned by remember(database, playlist.id) { database.speedDialDao.isPinned(playlist.id) }.collectAsState(initial = false)
     val profileShare = com.mochyy.mochymusic.ui.screens.social.rememberProfileShare(
         kind = "playlist",
@@ -576,25 +575,6 @@ fun YouTubePlaylistMenu(
                         )
                     }
                     profileShare?.let { add(com.mochyy.mochymusic.ui.screens.social.profileShareItem(it, onDismiss)) }
-                    val existingRemoteId = dbPlaylist?.playlist?.remoteId
-                    if (existingRemoteId != null || canCreateMochyLink) {
-                        add(
-                            copyMochyPlaylistLinkItem(
-                                context = context,
-                                title = playlist.title,
-                                existingRemoteId = existingRemoteId,
-                                onCreateLink = { done ->
-                                    sharedPlaylists.shareOnlineLinkSoon(
-                                        title = playlist.title,
-                                        browseId = playlist.id,
-                                        songs = songs,
-                                        done = done,
-                                    )
-                                },
-                                onDismiss = onDismiss,
-                            )
-                        )
-                    }
                     add(
                         copyYouTubePlaylistLinkItem(
                             context = context,

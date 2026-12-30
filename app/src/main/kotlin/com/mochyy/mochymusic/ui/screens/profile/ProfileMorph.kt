@@ -51,7 +51,6 @@ import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.di.SocialsEntryPoint
 import com.mochyy.mochymusic.social.SocialAccount
 import com.mochyy.mochymusic.ui.component.HomeContentInset
-import com.mochyy.mochymusic.ui.component.LocalMenuState
 import com.mochyy.mochymusic.ui.motion.spring
 import com.mochyy.mochymusic.ui.screens.recap.Emphasized
 import com.mochyy.mochymusic.ui.screens.recap.lerpF
@@ -59,7 +58,6 @@ import com.mochyy.mochymusic.ui.screens.recap.recapDots
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
 import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
 import com.mochyy.mochymusic.ui.screens.social.SocialsContent
-import com.mochyy.mochymusic.ui.screens.together.showListenTogetherSheet
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import dagger.hilt.android.EntryPointAccessors
@@ -302,7 +300,6 @@ internal fun ProfileMorphHost(
     navController: NavController,
 ) {
     val context = LocalContext.current
-    val menuState = LocalMenuState.current
     val socials = remember { EntryPointAccessors.fromApplication(context.applicationContext, SocialsEntryPoint::class.java).socials() }
     val account by socials.account.collectAsState()
     val (simulateFork) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.SimulateForkKey, false)
@@ -328,7 +325,6 @@ internal fun ProfileMorphHost(
         ProfileBackdrop(state, dots = signedIn != null)
         SocialsContent(
             navController = navController,
-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
             onClose = { state.close() },
             morphState = state,
         )

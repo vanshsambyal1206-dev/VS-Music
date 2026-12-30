@@ -2,14 +2,12 @@
 
 package com.mochyy.mochymusic.ui.screens.settings
 
-import com.mochyy.mochymusic.modules.browser.ModuleFeed
 import com.mochyy.mochymusic.modules.skin.SettingsFront
 import com.mochyy.mochymusic.ui.component.LookSettingsArrow
 import com.mochyy.mochymusic.ui.component.LookSettingsCard
 import com.mochyy.mochymusic.ui.component.LookSettingsRow
 import com.mochyy.mochymusic.ui.component.SettingsItem
 import com.mochyy.mochymusic.ui.motion.tween
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.component.navigateToTab
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -397,14 +395,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
                         item(key = "list_header") {
                             Column(modifier = contentItemModifier.fillMaxWidth()) {
                                 RecommendedCard(recommendations = recommendations, open = open)
-
-                                if (ModuleFeed.FeedUrl.isNotBlank()) {
-                                    Spacer(modifier = Modifier.height(14.dp))
-                                    ModuleStoreCard(
-                                        onClick = { open(ModuleBrowserRoute) },
-                                        modifier = Modifier.padding(horizontal = 20.dp),
-                                    )
-                                }
 
                                 Spacer(modifier = Modifier.height(18.dp))
 

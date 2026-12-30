@@ -61,11 +61,9 @@ import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
 import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
 import com.mochyy.mochymusic.ui.motion.tween
 import com.mochyy.mochymusic.ui.screens.settings.integrations.integrationManageRoute
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.moduleCategoryRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute
-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
 import com.mochyy.mochymusic.ui.screens.settings.modules.showFindModulesSheet
 import com.mochyy.mochymusic.ui.theme.CircleShape
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
@@ -164,7 +162,6 @@ fun AppManagerScreen(
                     addModules = {
                         overlay.showFindModulesSheet(
                             viewModel = modulesViewModel,
-                            onOpenStore = { navController.navigate(ModuleBrowserRoute) },
                             onOpenSecurity = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute) },
                         ) { id -> openModule(id) }
                     },
@@ -185,7 +182,6 @@ fun AppManagerScreen(
                         overlay.showAddNodeSheet(
                             viewModel, only,
                             onPick = { slot -> viewModel.addNode(slot, spot, wide) },
-                            onGetModules = { navController.navigate(ModuleBrowserRoute) },
                         )
                     },
                     setSplit = viewModel::setSplit,
@@ -224,7 +220,6 @@ fun AppManagerScreen(
                     overlay.showAddNodeSheet(
                         viewModel, null,
                         onPick = { slot -> viewModel.addNode(slot, Spot(center.x / density, center.y / density), wide) },
-                        onGetModules = { navController.navigate(ModuleBrowserRoute) },
                     )
                 },
             )

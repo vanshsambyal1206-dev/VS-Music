@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -44,7 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
@@ -54,7 +52,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -69,11 +66,9 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
 import com.mochyy.mochymusic.ui.component.PopupSheetState
 import com.mochyy.mochymusic.ui.component.SheetPillButton
 import com.mochyy.mochymusic.ui.component.TopToaster
-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
 import com.mochyy.mochymusic.ui.motion.tween
 import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
 import com.mochyy.mochymusic.ui.screens.search.SearchColors
-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
 import com.mochyy.mochymusic.ui.theme.InterFontFamily
 import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
 import com.mochyy.mochymusic.viewmodels.ModulesViewModel
@@ -81,7 +76,6 @@ import kotlinx.coroutines.launch
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 internal val ProblemColor = Color(0xFFFF8A80)
-private const val ModulesTroubleUrl = "https://mochy.fun/wiki/#modules-trouble"
 
 // android file pickers have no mime type for custom .mochypck files, so accept all files and check magic bytes on open
 internal val ZipTypes = arrayOf("*/*")
@@ -89,7 +83,6 @@ internal val ZipTypes = arrayOf("*/*")
 /** opens the sheet; [onAdded] gets the new module's id once it's in, to open its page */
 fun PopupSheetState.showFindModulesSheet(
     viewModel: ModulesViewModel,
-    onOpenStore: (() -> Unit)? = null,
     onOpenSecurity: () -> Unit,
     onAdded: (String) -> Unit,
 ) {
@@ -100,12 +93,6 @@ fun PopupSheetState.showFindModulesSheet(
             onOpenSecurity = {
                 sheet?.dismiss()
                 onOpenSecurity()
-            },
-            onOpenStore = onOpenStore?.let { open ->
-                {
-                    sheet?.dismiss()
-                    open()
-                }
             },
             onAdded = { id ->
                 sheet?.dismiss()
@@ -239,7 +226,6 @@ private sealed interface AddStep {
 @Composable
 private fun FindModulesContent(
     viewModel: ModulesViewModel,
-    onOpenStore: (() -> Unit)?,
     onOpenSecurity: () -> Unit,
     onAdded: (String) -> Unit,
     onDismiss: () -> Unit,
@@ -450,7 +436,6 @@ private fun FindModulesContent(
                     problem = null
                     step = AddStep.ByLink
                 },
-                onOpenStore = onOpenStore,
                 onGoBack = onDismiss,
             )
 
@@ -490,7 +475,6 @@ private fun AddModuleHomeStep(
     problem: String?,
     onPickZip: () -> Unit,
     onAddByLink: () -> Unit,
-    onOpenStore: (() -> Unit)?,
     onGoBack: () -> Unit,
 ) {
     ModuleSheetBody(onGoBack) {
@@ -541,43 +525,6 @@ private fun AddModuleHomeStep(
             }
         }
         problem?.let { ProblemText(it) }
-
-        if (onOpenStore != null) {
-            Spacer(Modifier.height(14.dp))
-            Text(
-                text = stringResource(R.string.modules_add_or),
-                color = Color.White.copy(alpha = 0.65f),
-                fontFamily = InterFontFamily,
-                fontSize = 13.sp,
-                modifier = Modifier.padding(start = 2.dp),
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(18.dp))
-                    .background(Color(0xFF2B2B2F))
-                    .clickable(enabled = !checking, onClick = onOpenStore)
-                    .padding(horizontal = 14.dp, vertical = 12.dp),
-            ) {
-                Image(
-                    painter = rememberResourcePainter(R.drawable.mochy_box),
-                    contentDescription = null,
-                    contentScale = ContentScale.Fit,
-                    modifier = Modifier.size(50.dp),
-                )
-                Spacer(Modifier.width(14.dp))
-                Text(
-                    text = stringResource(R.string.settings_module_store),
-                    color = Color.White,
-                    fontFamily = InterFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 18.sp,
-                    letterSpacing = (-0.02).em,
-                )
-            }
-        }
 
     }
 }
@@ -727,11 +674,7 @@ private fun AddModuleByLinkStep(
                 fontFamily = InterFontFamily,
                 fontSize = 13.sp,
                 lineHeight = 18.sp,
-                textDecoration = TextDecoration.Underline,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(6.dp))
-                    .clickable { context.openDevUrl(ModulesTroubleUrl) }
-                    .padding(vertical = 2.dp),
+                modifier = Modifier.padding(vertical = 2.dp),
             )
         }
 

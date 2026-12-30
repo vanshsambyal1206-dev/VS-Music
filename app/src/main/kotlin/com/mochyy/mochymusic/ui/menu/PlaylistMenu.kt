@@ -111,11 +111,9 @@ fun PlaylistMenu(
     val resync = rememberPlaylistResync(playlist.id, playlist.playlist.browseId, navController, onDismiss)
     val currentPlaylist = dbPlaylist ?: playlist
     val imported by remember(database, currentPlaylist.id) { database.importedPlaylist(currentPlaylist.id) }.collectAsState(initial = null)
-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
-    val mochyUrl = currentPlaylist.playlist.remoteId?.let { com.mochyy.mochymusic.social.SharedPlaylists.webUrl(it) }
     val ytUrl = remember(currentPlaylist.playlist.browseId, imported) { youtubePlaylistUrl(currentPlaylist.playlist.browseId, imported) }
     val externalUrl = remember(imported) { externalPlaylistUrl(imported) }
-    val effectiveShareLink = mochyUrl ?: ytUrl ?: externalUrl ?: currentPlaylist.playlist.shareLink
+    val effectiveShareLink = ytUrl ?: externalUrl ?: currentPlaylist.playlist.shareLink
     val profileShare = if (autoPlaylist != true && downloadPlaylist != true) {
         com.mochyy.mochymusic.ui.screens.social.rememberLocalPlaylistProfileShare(
             playlistId = currentPlaylist.id,
@@ -522,17 +520,6 @@ fun PlaylistMenu(
                                 onClick = {
                                     showDeletePlaylistDialog = true
                                 }
-                            )
-                        )
-                    }
-                    if (autoPlaylist != true && downloadPlaylist != true && (currentPlaylist.playlist.remoteId != null || canCreateMochyLink)) {
-                        add(
-                            copyMochyPlaylistLinkItem(
-                                context = context,
-                                title = currentPlaylist.playlist.name,
-                                existingRemoteId = currentPlaylist.playlist.remoteId,
-                                onCreateLink = { done -> sharedPlaylists.shareLinkSoon(currentPlaylist.id, done) },
-                                onDismiss = onDismiss,
                             )
                         )
                     }

@@ -1087,7 +1087,7 @@ index 319e7b6b..3c29f425 100644
 +    <string name="app_name_launcher">VS Debug</string>
 +</resources>
 diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
-index 74784ce3..31b5f3ae 100644
+index 74784ce3..8a4aaabc 100644
 --- a/app/src/main/AndroidManifest.xml
 +++ b/app/src/main/AndroidManifest.xml
 @@ -82,12 +82,13 @@
@@ -1123,7 +1123,26 @@ index 74784ce3..31b5f3ae 100644
              <!-- not in the launcher itself: one of the icon aliases below is, the one picked in customisation -->
              <intent-filter>
                  <action android:name="android.intent.action.MAIN" />
-@@ -269,7 +279,7 @@
+@@ -217,18 +227,6 @@
+                 <data android:pathPrefix="/" />
+             </intent-filter>
+ 
+-            <!-- mochy.fun profile and playlist links open in the app; the site's .well-known/assetlinks.json says it's ours -->
+-            <intent-filter android:autoVerify="true">
+-                <action android:name="android.intent.action.VIEW" />
+-
+-                <category android:name="android.intent.category.DEFAULT" />
+-                <category android:name="android.intent.category.BROWSABLE" />
+-
+-                <data android:scheme="https" />
+-                <data android:host="mochy.fun" />
+-                <data android:pathPrefix="/user/" />
+-                <data android:pathPrefix="/playlist/" />
+-            </intent-filter>
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW" />
+                 <action android:name="android.media.action.MEDIA_PLAY_FROM_SEARCH" />
+@@ -269,7 +267,7 @@
              android:enabled="true"
              android:exported="true"
              android:icon="@mipmap/ic_launcher"
@@ -1132,7 +1151,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/ic_launcher_round"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -285,7 +295,7 @@
+@@ -285,7 +283,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_white"
@@ -1141,7 +1160,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -301,7 +311,7 @@
+@@ -301,7 +299,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_black"
@@ -1150,7 +1169,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -317,7 +327,7 @@
+@@ -317,7 +315,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_material"
@@ -1159,7 +1178,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -333,7 +343,7 @@
+@@ -333,7 +331,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_transparent"
@@ -1168,7 +1187,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -349,7 +359,7 @@
+@@ -349,7 +347,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline"
@@ -1177,7 +1196,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -365,7 +375,7 @@
+@@ -365,7 +363,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_white"
@@ -1186,7 +1205,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -381,7 +391,7 @@
+@@ -381,7 +379,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_black"
@@ -1195,7 +1214,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_black"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -397,7 +407,7 @@
+@@ -397,7 +395,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_material"
@@ -1204,7 +1223,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -413,7 +423,7 @@
+@@ -413,7 +411,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_transparent"
@@ -1213,7 +1232,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -429,7 +439,7 @@
+@@ -429,7 +427,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_white"
@@ -1222,7 +1241,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_white"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -445,7 +455,7 @@
+@@ -445,7 +443,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_dark"
@@ -1231,7 +1250,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_dark"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -461,7 +471,7 @@
+@@ -461,7 +459,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_material"
@@ -1240,7 +1259,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_material"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -477,7 +487,7 @@
+@@ -477,7 +475,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_transparent"
@@ -1249,7 +1268,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_transparent"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -494,7 +504,7 @@
+@@ -494,7 +492,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_red"
@@ -1258,7 +1277,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -510,7 +520,7 @@
+@@ -510,7 +508,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_orange"
@@ -1267,7 +1286,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -526,7 +536,7 @@
+@@ -526,7 +524,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_yellow"
@@ -1276,7 +1295,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -542,7 +552,7 @@
+@@ -542,7 +540,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_green"
@@ -1285,7 +1304,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -558,7 +568,7 @@
+@@ -558,7 +556,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_teal"
@@ -1294,7 +1313,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -574,7 +584,7 @@
+@@ -574,7 +572,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_sky"
@@ -1303,7 +1322,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -590,7 +600,7 @@
+@@ -590,7 +588,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_blue"
@@ -1312,7 +1331,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -606,7 +616,7 @@
+@@ -606,7 +604,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_indigo"
@@ -1321,7 +1340,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -622,7 +632,7 @@
+@@ -622,7 +620,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_purple"
@@ -1330,7 +1349,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -638,7 +648,7 @@
+@@ -638,7 +636,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_pink"
@@ -1339,7 +1358,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -654,7 +664,7 @@
+@@ -654,7 +652,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_graphite"
@@ -1348,7 +1367,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -670,7 +680,7 @@
+@@ -670,7 +668,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_mark_custom_cream"
@@ -1357,7 +1376,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_mark_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -686,7 +696,7 @@
+@@ -686,7 +684,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_red"
@@ -1366,7 +1385,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -702,7 +712,7 @@
+@@ -702,7 +700,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_orange"
@@ -1375,7 +1394,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -718,7 +728,7 @@
+@@ -718,7 +716,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_yellow"
@@ -1384,7 +1403,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -734,7 +744,7 @@
+@@ -734,7 +732,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_green"
@@ -1393,7 +1412,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -750,7 +760,7 @@
+@@ -750,7 +748,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_teal"
@@ -1402,7 +1421,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -766,7 +776,7 @@
+@@ -766,7 +764,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_sky"
@@ -1411,7 +1430,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -782,7 +792,7 @@
+@@ -782,7 +780,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_blue"
@@ -1420,7 +1439,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -798,7 +808,7 @@
+@@ -798,7 +796,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_indigo"
@@ -1429,7 +1448,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -814,7 +824,7 @@
+@@ -814,7 +812,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_purple"
@@ -1438,7 +1457,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -830,7 +840,7 @@
+@@ -830,7 +828,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_pink"
@@ -1447,7 +1466,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -846,7 +856,7 @@
+@@ -846,7 +844,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_graphite"
@@ -1456,7 +1475,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -862,7 +872,7 @@
+@@ -862,7 +860,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_outline_custom_cream"
@@ -1465,7 +1484,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_outline_custom_cream"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -878,7 +888,7 @@
+@@ -878,7 +876,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_red"
@@ -1474,7 +1493,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_red"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -894,7 +904,7 @@
+@@ -894,7 +892,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_orange"
@@ -1483,7 +1502,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_orange"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -910,7 +920,7 @@
+@@ -910,7 +908,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_yellow"
@@ -1492,7 +1511,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_yellow"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -926,7 +936,7 @@
+@@ -926,7 +924,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_green"
@@ -1501,7 +1520,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_green"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -942,7 +952,7 @@
+@@ -942,7 +940,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_teal"
@@ -1510,7 +1529,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_teal"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -958,7 +968,7 @@
+@@ -958,7 +956,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_sky"
@@ -1519,7 +1538,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_sky"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -974,7 +984,7 @@
+@@ -974,7 +972,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_blue"
@@ -1528,7 +1547,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_blue"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -990,7 +1000,7 @@
+@@ -990,7 +988,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_indigo"
@@ -1537,7 +1556,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_indigo"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1006,7 +1016,7 @@
+@@ -1006,7 +1004,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_purple"
@@ -1546,7 +1565,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_purple"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1022,7 +1032,7 @@
+@@ -1022,7 +1020,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_pink"
@@ -1555,7 +1574,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_pink"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1038,7 +1048,7 @@
+@@ -1038,7 +1036,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_graphite"
@@ -1564,7 +1583,7 @@ index 74784ce3..31b5f3ae 100644
              android:roundIcon="@mipmap/app_icon_anime_custom_graphite"
              android:targetActivity=".MainActivity">
              <intent-filter>
-@@ -1054,7 +1064,7 @@
+@@ -1054,7 +1052,7 @@
              android:enabled="false"
              android:exported="true"
              android:icon="@mipmap/app_icon_anime_custom_cream"
@@ -1574,7 +1593,7 @@ index 74784ce3..31b5f3ae 100644
              android:targetActivity=".MainActivity">
              <intent-filter>
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
-index 38d5a541..3376fe00 100644
+index 38d5a541..58af200f 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/App.kt
 @@ -1,4 +1,6 @@
@@ -1584,11 +1603,30 @@ index 38d5a541..3376fe00 100644
  
  package com.mochyy.mochymusic
  
+@@ -394,7 +396,7 @@ class App : Application(), SingletonImageLoader.Factory {
+         private var appContextRef: Context? = null
+ 
+         /** Application context for code without one of its own; available once the app is created. */
+-        fun appContext(): Context = checkNotNull(appContextRef) { "Mochy app context is not ready" }
++        fun appContext(): Context = checkNotNull(appContextRef) { "VS Music app context is not ready" }
+ 
+         /** Localized string for code without a context. */
+         fun string(@StringRes id: Int, vararg args: Any): String = appContext().getString(id, *args)
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-index 688911cc..b4426c19 100644
+index 688911cc..6dfbf664 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/MainActivity.kt
-@@ -521,7 +521,11 @@ class MainActivity : ComponentActivity() {
+@@ -288,9 +288,6 @@ class MainActivity : ComponentActivity() {
+     @Inject
+     lateinit var syncUtils: SyncUtils
+ 
+-    @Inject
+-    lateinit var sharedPlaylists: dagger.Lazy<com.mochyy.mochymusic.social.SharedPlaylists>
+-
+     @Inject
+     lateinit var essentialPacks: dagger.Lazy<com.mochyy.mochymusic.modules.EssentialPacks>
+ 
+@@ -521,7 +518,11 @@ class MainActivity : ComponentActivity() {
  
          window.decorView.layoutDirection = View.LAYOUT_DIRECTION_LTR
          WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -1601,7 +1639,7 @@ index 688911cc..b4426c19 100644
          if (!isTelevision()) {
              com.mochyy.mochymusic.ui.utils.WindowTurning.setUnlocked(this, dataStore[com.mochyy.mochymusic.constants.LandscapeUnlockedKey] == true)
          }
-@@ -1042,7 +1046,9 @@ class MainActivity : ComponentActivity() {
+@@ -1042,7 +1043,9 @@ class MainActivity : ComponentActivity() {
                      com.mochyy.mochymusic.ui.screens.update.UpdateNotificationOpener(
                          requests = openUpdateRequests,
                          onOpenDevSpace = { personIndex ->
@@ -1612,6 +1650,98 @@ index 688911cc..b4426c19 100644
                          },
                      )
                      com.mochyy.mochymusic.ui.screens.donate.DonatePromptScheduler(
+@@ -1954,31 +1957,6 @@ class MainActivity : ComponentActivity() {
+         return true
+     }
+ 
+-    // a mochy.fun playlist link: with an invite it joins you as a collaborator, without one it keeps a copy that follows the original
+-    private fun openSharedPlaylist(remoteId: String, invite: String?, navController: NavHostController) {
+-        com.mochyy.mochymusic.ui.component.TopToaster.show(getString(R.string.playlist_opening), iconRes = R.drawable.queue_music)
+-        lifecycle.coroutineScope.launch(Dispatchers.IO) {
+-            val result = sharedPlaylists.get().open(remoteId, invite)
+-            withContext(Dispatchers.Main) {
+-                when (result) {
+-                    is com.mochyy.mochymusic.social.SharedResult.Ready -> navController.navigate("local_playlist/${result.playlistId}")
+-                    is com.mochyy.mochymusic.social.SharedResult.Refused -> com.mochyy.mochymusic.ui.component.TopToaster.error(
+-                        getString(
+-                            when (result.code) {
+-                                com.mochyy.mochymusic.social.OfficialApp.UnofficialCode -> R.string.socials_unofficial
+-                                "playlist_full" -> R.string.playlist_join_full
+-                                "invite_expired", "no_such_invite" -> R.string.playlist_join_expired
+-                                "signed_out" -> R.string.playlist_join_signed_out
+-                                else -> R.string.playlist_open_failed
+-                            },
+-                        ),
+-                    )
+-                    com.mochyy.mochymusic.social.SharedResult.Offline -> com.mochyy.mochymusic.ui.component.TopToaster.error(getString(R.string.socials_offline))
+-                }
+-            }
+-        }
+-    }
+-
+     private fun handleDeepLinkIntent(intent: Intent, navController: NavHostController) {
+         // the device link's notification opens its sheet
+         if (intent.action == com.mochyy.mochymusic.link.phone.PhoneLinkService.ActionOpenTvLink) {
+@@ -1995,16 +1973,6 @@ class MainActivity : ComponentActivity() {
+         fun safeRouteId(raw: String?): String? =
+             raw?.trim()?.takeIf { it.isNotEmpty() && it.length <= 256 && !it.contains('/') && !it.contains("..") && !it.contains('?') && !it.contains('#') && !it.any(Char::isWhitespace) }
+ 
+-        // mochy.fun links are mochy's own pages, checked before the youtube paths below that share names like "playlist"
+-        if (uri.host.equals("mochy.fun", ignoreCase = true) || uri.host.equals("www.mochy.fun", ignoreCase = true)) {
+-            val id = safeRouteId(uri.pathSegments.getOrNull(1))
+-            when (uri.pathSegments.firstOrNull()) {
+-                "user" -> id?.let { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(it)) }
+-                "playlist" -> id?.let { openSharedPlaylist(it, safeRouteId(uri.getQueryParameter("invite")), navController) }
+-            }
+-            return
+-        }
+-
+         when (val path = uri.pathSegments.firstOrNull()) {
+             "playlist" -> safeRouteId(uri.getQueryParameter("list"))?.let { playlistId ->
+                 if (playlistId.startsWith("OLAK5uy_")) {
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterService.kt b/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterService.kt
+index 40051a64..454ac7d8 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterService.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterService.kt
+@@ -155,8 +155,8 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
+                         }
+                     }
+                     .addHeader("Content-Type", "application/json")
+-                    .addHeader("HTTP-Referer", "https://github.com/realidkroo/Mochy-Music")
+-                    .addHeader("X-Title", "mochy")
++                    .addHeader("HTTP-Referer", "https://github.com/vanshsambyal1206-dev/VS-Music")
++                    .addHeader("X-Title", "VS Music")
+                     .post(jsonBody.toString().toRequestBody(JSON))
+                     .build()
+ 
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterStreamingService.kt b/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterStreamingService.kt
+index c7c593d9..4e58286e 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterStreamingService.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/api/OpenRouterStreamingService.kt
+@@ -147,8 +147,8 @@ Output MUST be a JSON array with EXACTLY $lineCount strings."""
+                     }
+                 }
+                 .addHeader("Content-Type", "application/json")
+-                .addHeader("HTTP-Referer", "https://github.com/realidkroo/Mochy-Music")
+-                .addHeader("X-Title", "mochy")
++                .addHeader("HTTP-Referer", "https://github.com/vanshsambyal1206-dev/VS-Music")
++                .addHeader("X-Title", "VS Music")
+                 .post(jsonBody.toString().toRequestBody(JSON))
+                 .build()
+ 
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/backend/CatalogBackend.kt b/app/src/main/kotlin/com/mochyy/mochymusic/backend/CatalogBackend.kt
+index 7ca48682..5fbe8149 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/backend/CatalogBackend.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/backend/CatalogBackend.kt
+@@ -54,7 +54,7 @@ import kotlin.random.Random
+ 
+ /** thrown when a caller asks for online catalog data while no catalog .mochypck is installed */
+ class NoBackendInstalledException(
+-    message: String = "No source pack (.mochypck) installed. Mochy is running in local offline mode.",
++    message: String = "No source pack (.mochypck) installed. VS Music is running in local offline mode.",
+ ) : IOException(message)
+ 
+ /** thrown when the pack was asked and came back empty handed, so playback can tell that apart from a broken connection */
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/Brand.kt
 new file mode 100644
 index 00000000..fdbe7aa4
@@ -1667,6 +1797,65 @@ index 00000000..fdbe7aa4
 +     */
 +    const val UpdatesFromUpstream = true
 +}
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/changelog/changelogscreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/changelog/changelogscreen.kt
+index 7dc2f52d..f0a4bce6 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/core/changelog/changelogscreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/changelog/changelogscreen.kt
+@@ -77,6 +77,8 @@ import coil3.compose.AsyncImage
+ import com.mochyy.mochymusic.BuildConfig
+ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
+ import com.mochyy.mochymusic.R
++import com.mochyy.mochymusic.core.updater.UpdateOwner
++import com.mochyy.mochymusic.core.updater.UpdateRepo
+ import com.mochyy.mochymusic.core.updater.extractUrls
+ import com.mochyy.mochymusic.ui.theme.CircleShape
+ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+@@ -139,9 +141,9 @@ fun ChangelogScreen(
+                         showingCached = true
+                     }
+                 } else {
+-                    val changelogUrl = URL("https://github.com/realidkroo/Mochy-Music/releases/download/$tag/changelog.json")
++                    val changelogUrl = URL("https://github.com/$UpdateOwner/$UpdateRepo/releases/download/$tag/changelog.json")
+                     val connection = changelogUrl.openConnection() as HttpURLConnection
+-                    connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
++                    connection.setRequestProperty("User-Agent", "VS-Music-Changelog-App")
+                     connection.setRequestProperty("Accept", "application/json")
+ 
+                     if (connection.responseCode == 200) {
+@@ -212,9 +214,9 @@ fun ChangelogScreen(
+         isFetchingOldReleases = true
+         coroutineScope.launch(Dispatchers.IO) {
+             try {
+-                val releasesUrl = URL("https://api.github.com/repos/realidkroo/Mochy-Music/releases")
++                val releasesUrl = URL("https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases")
+                 val connection = releasesUrl.openConnection() as HttpURLConnection
+-                connection.setRequestProperty("User-Agent", "Mochy-Changelog-App")
++                connection.setRequestProperty("User-Agent", "VS-Music-Changelog-App")
+                 connection.setRequestProperty("Accept", "application/vnd.github+json")
+ 
+                 if (connection.responseCode == 200) {
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commitscreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commitscreen.kt
+index 823f41ed..b03028cf 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commitscreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/commitscreen/commitscreen.kt
+@@ -62,6 +62,8 @@ import androidx.navigation.NavController
+ import coil3.compose.AsyncImage
+ import com.mochyy.mochymusic.LocalPlayerAwareWindowInsets
+ import com.mochyy.mochymusic.R
++import com.mochyy.mochymusic.core.updater.UpdateOwner
++import com.mochyy.mochymusic.core.updater.UpdateRepo
+ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.withContext
+@@ -105,7 +107,7 @@ fun CommitScreen(
+         hasError = false
+         coroutineScope.launch(Dispatchers.IO) {
+             try {
+-                val url = URL("https://api.github.com/repos/realidkroo/Mochy-Music/commits?branch=main&per_page=50")
++                val url = URL("https://api.github.com/repos/$UpdateOwner/$UpdateRepo/commits?branch=main&per_page=50")
+                 val json = url.openStream().bufferedReader().use { it.readText() }
+                 val array = JSONArray(json)
+                 val outputFormatter = DateTimeFormatter.ofPattern("MMM d, yyyy", Locale.getDefault())
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt
 index 6653b839..44960fbe 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/ApkVerifier.kt
@@ -1735,6 +1924,55 @@ index e51346c1..c6bde19b 100644
                              apkUrl = apkUrl,
                              apkName = apkName,
                              apkSizeBytes = apkSize,
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/mochyupdater.kt b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/mochyupdater.kt
+index f4e3780f..26c741db 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/mochyupdater.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/core/updater/mochyupdater.kt
+@@ -319,7 +319,7 @@ fun UpdateScreen(navController: NavHostController) {
+                                                 }
+                                             }
+                                         } else {
+-                                            val urlToDownload = currentStatus.apkUrl ?: "https://github.com/realidkroo/Mochy-Music/releases/download/${currentStatus.version}/mochy.apk"
++                                            val urlToDownload = currentStatus.apkUrl ?: "https://github.com/$UpdateOwner/$UpdateRepo/releases/download/${currentStatus.version}/VS-Music-arm64.apk"
+                                             val downloadRequest = OneTimeWorkRequestBuilder<UpdateDownloadWorker>()
+                                                 .setInputData(workDataOf("apk_url" to urlToDownload, "version" to currentStatus.version, "file_size" to currentStatus.size))
+                                                 .addTag("update_download")
+@@ -641,7 +641,7 @@ suspend fun checkForUpdate(
+ ) {
+     withContext(Dispatchers.IO) {
+         try {
+-            val url = URL("https://api.github.com/repos/realidkroo/Mochy-Music/releases")
++            val url = URL("https://api.github.com/repos/$UpdateOwner/$UpdateRepo/releases")
+             val json = url.openStream().bufferedReader().use { it.readText() }
+             val releases = JSONArray(json)
+ 
+@@ -653,7 +653,7 @@ suspend fun checkForUpdate(
+ 
+             if (betaEnabled) {
+                 try {
+-                    val nightlyUrl = URL("https://api.github.com/repos/realidkroo/Mochy-Music/actions/workflows/nightly.yml/runs?status=success&per_page=1")
++                    val nightlyUrl = URL("https://api.github.com/repos/$UpdateOwner/$UpdateRepo/actions/workflows/nightly.yml/runs?status=success&per_page=1")
+                     val nightlyJson = nightlyUrl.openStream().bufferedReader().use { it.readText() }
+                     val nightlyData = JSONObject(nightlyJson)
+                     val runs = nightlyData.optJSONArray("workflow_runs")
+@@ -705,7 +705,7 @@ suspend fun checkForUpdate(
+                 changelogList.add(ChangelogSection(context.getString(R.string.changelog), listOf(subjectLine)))
+ 
+                 val formattedReleaseDate = formatGitHubDate(runUpdatedAt)
+-                val apkDownloadUrl = "https://nightly.link/realidkroo/Mochy-Music/workflows/nightly.yml/main/mochy-gms-nightly.zip"
++                val apkDownloadUrl = "https://nightly.link/$UpdateOwner/$UpdateRepo/workflows/nightly.yml/main/mochy-gms-nightly.zip"
+ 
+                 withContext(Dispatchers.Main) {
+                     onSuccess(
+@@ -774,7 +774,7 @@ suspend fun checkForUpdate(
+                     var imageUrl: String? = null
+                     try {
+                         val changelogUrl =
+-                            URL("https://github.com/realidkroo/Mochy-Music/releases/download/$tagWithPrefix/changelog.json")
++                            URL("https://github.com/$UpdateOwner/$UpdateRepo/releases/download/$tagWithPrefix/changelog.json")
+                         val changelogJson = changelogUrl.openStream().bufferedReader().use { it.readText() }
+                         val changelogData = JSONObject(changelogJson)
+ 
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt b/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt
 index aebfcd09..d86668da 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/discord/DiscordGateway.kt
@@ -2149,6 +2387,261 @@ index 3edd4959..3c87c754 100644
              canvas.restore()
          }
      }
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistLinkActions.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistLinkActions.kt
+index f06baba4..968e8e44 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistLinkActions.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistLinkActions.kt
+@@ -6,24 +6,12 @@ import android.content.Context
+ import androidx.annotation.StringRes
+ import androidx.compose.material3.Icon
+ import androidx.compose.material3.Text
+-import androidx.compose.runtime.Composable
+-import androidx.compose.runtime.collectAsState
+-import androidx.compose.runtime.getValue
+-import androidx.compose.runtime.remember
+-import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.stringResource
+ import com.mochyy.mochymusic.R
+-import com.mochyy.mochymusic.constants.SimulateForkKey
+ import com.mochyy.mochymusic.db.entities.ImportedPlaylist
+-import com.mochyy.mochymusic.di.SocialsEntryPoint
+-import com.mochyy.mochymusic.social.OfficialApp
+-import com.mochyy.mochymusic.social.SharedPlaylists
+-import com.mochyy.mochymusic.social.SocialAccount
+ import com.mochyy.mochymusic.ui.component.Material3MenuItemData
+ import com.mochyy.mochymusic.ui.component.TopToaster
+-import com.mochyy.mochymusic.utils.rememberPreference
+-import dagger.hilt.android.EntryPointAccessors
+ 
+ /** Builds a clean YouTube Music playlist URL from a browseId or imported YouTube playlist record, if available. */
+ internal fun youtubePlaylistUrl(
+@@ -71,56 +59,6 @@ internal fun copyPlaylistLink(
+     TopToaster.show(text = context.getString(toastRes), iconRes = R.drawable.link)
+ }
+ 
+-internal fun showMochyPlaylistLinkError(context: Context, code: String?) {
+-    val msg = when (code) {
+-        OfficialApp.UnofficialCode -> R.string.socials_unofficial
+-        "signed_out" -> R.string.playlist_join_signed_out
+-        "offline" -> R.string.socials_offline
+-        else -> R.string.playlist_share_link_failed
+-    }
+-    TopToaster.error(context.getString(msg))
+-}
+-
+-@Composable
+-internal fun rememberPlaylistLinkDeps(): Pair<SharedPlaylists, Boolean> {
+-    val context = LocalContext.current
+-    val entry = remember(context) {
+-        EntryPointAccessors.fromApplication(context.applicationContext, SocialsEntryPoint::class.java)
+-    }
+-    val socials = entry.socials()
+-    val sharedPlaylists = entry.sharedPlaylists()
+-    val account by socials.account.collectAsState()
+-    val (simulateFork) = rememberPreference(SimulateForkKey, false)
+-    val canCreate = !simulateFork && OfficialApp.isAllowed(context) && account is SocialAccount.SignedIn
+-    return sharedPlaylists to canCreate
+-}
+-
+-internal fun copyMochyPlaylistLinkItem(
+-    context: Context,
+-    title: String,
+-    existingRemoteId: String?,
+-    onCreateLink: (done: (url: String?, errorCode: String?) -> Unit) -> Unit,
+-    onDismiss: () -> Unit,
+-): Material3MenuItemData = Material3MenuItemData(
+-    title = { Text(stringResource(R.string.copy_mochy_playlist_link)) },
+-    icon = { Icon(painter = painterResource(R.drawable.link), contentDescription = null) },
+-    onClick = {
+-        onDismiss()
+-        if (existingRemoteId != null) {
+-            copyPlaylistLink(context, title, SharedPlaylists.webUrl(existingRemoteId), R.string.mochy_playlist_link_copied)
+-        } else {
+-            TopToaster.show(text = context.getString(R.string.playlist_sharing_link), iconRes = R.drawable.link)
+-            onCreateLink { url, err ->
+-                if (url != null) {
+-                    copyPlaylistLink(context, title, url, R.string.mochy_playlist_link_copied)
+-                } else {
+-                    showMochyPlaylistLinkError(context, err)
+-                }
+-            }
+-        }
+-    },
+-)
+-
+ internal fun copyYouTubePlaylistLinkItem(
+     context: Context,
+     title: String,
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistMenu.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistMenu.kt
+index ab12c1f5..ef2a8c59 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistMenu.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistMenu.kt
+@@ -111,11 +111,9 @@ fun PlaylistMenu(
+     val resync = rememberPlaylistResync(playlist.id, playlist.playlist.browseId, navController, onDismiss)
+     val currentPlaylist = dbPlaylist ?: playlist
+     val imported by remember(database, currentPlaylist.id) { database.importedPlaylist(currentPlaylist.id) }.collectAsState(initial = null)
+-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
+-    val mochyUrl = currentPlaylist.playlist.remoteId?.let { com.mochyy.mochymusic.social.SharedPlaylists.webUrl(it) }
+     val ytUrl = remember(currentPlaylist.playlist.browseId, imported) { youtubePlaylistUrl(currentPlaylist.playlist.browseId, imported) }
+     val externalUrl = remember(imported) { externalPlaylistUrl(imported) }
+-    val effectiveShareLink = mochyUrl ?: ytUrl ?: externalUrl ?: currentPlaylist.playlist.shareLink
++    val effectiveShareLink = ytUrl ?: externalUrl ?: currentPlaylist.playlist.shareLink
+     val profileShare = if (autoPlaylist != true && downloadPlaylist != true) {
+         com.mochyy.mochymusic.ui.screens.social.rememberLocalPlaylistProfileShare(
+             playlistId = currentPlaylist.id,
+@@ -525,17 +523,6 @@ fun PlaylistMenu(
+                             )
+                         )
+                     }
+-                    if (autoPlaylist != true && downloadPlaylist != true && (currentPlaylist.playlist.remoteId != null || canCreateMochyLink)) {
+-                        add(
+-                            copyMochyPlaylistLinkItem(
+-                                context = context,
+-                                title = currentPlaylist.playlist.name,
+-                                existingRemoteId = currentPlaylist.playlist.remoteId,
+-                                onCreateLink = { done -> sharedPlaylists.shareLinkSoon(currentPlaylist.id, done) },
+-                                onDismiss = onDismiss,
+-                            )
+-                        )
+-                    }
+                     if (ytUrl != null) {
+                         add(
+                             copyYouTubePlaylistLinkItem(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistScreenMenus.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistScreenMenus.kt
+index f0f71935..461d7f93 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistScreenMenus.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/PlaylistScreenMenus.kt
+@@ -90,11 +90,9 @@ fun LocalPlaylistMenu(
+     val database = LocalDatabase.current
+     val isYouTubePlaylist = playlist.playlist.browseId != null
+     val imported by remember(database, playlist.id) { database.importedPlaylist(playlist.id) }.collectAsState(initial = null)
+-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
+-    val mochyUrl = playlist.playlist.remoteId?.let { com.mochyy.mochymusic.social.SharedPlaylists.webUrl(it) }
+     val ytUrl = remember(playlist.playlist.browseId, imported) { youtubePlaylistUrl(playlist.playlist.browseId, imported) }
+     val externalUrl = remember(imported) { externalPlaylistUrl(imported) }
+-    val shareUrl = mochyUrl ?: ytUrl ?: externalUrl
++    val shareUrl = ytUrl ?: externalUrl
+     val resync = rememberPlaylistResync(playlist.id, playlist.playlist.browseId, navController, onDismiss)
+     val profileShare = com.mochyy.mochymusic.ui.screens.social.rememberLocalPlaylistProfileShare(
+         playlistId = playlist.id,
+@@ -342,18 +340,6 @@ fun LocalPlaylistMenu(
+                     )
+                 }
+ 
+-                if (playlist.playlist.remoteId != null || canCreateMochyLink) {
+-                    add(
+-                        copyMochyPlaylistLinkItem(
+-                            context = context,
+-                            title = playlist.playlist.name,
+-                            existingRemoteId = playlist.playlist.remoteId,
+-                            onCreateLink = { done -> sharedPlaylists.shareLinkSoon(playlist.id, done) },
+-                            onDismiss = onDismiss,
+-                        )
+-                    )
+-                }
+-
+                 if (ytUrl != null) {
+                     add(
+                         copyYouTubePlaylistLinkItem(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenu.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenu.kt
+index bee8ab19..920134fe 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenu.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/SongMenu.kt
+@@ -113,13 +113,6 @@ fun SongMenu(
+     val playerConnection = LocalPlayerConnection.current ?: return
+     val songState = remember(database, originalSong.id) { database.song(originalSong.id) }.collectAsState(initial = originalSong)
+     val song = songState.value ?: originalSong
+-    val roomSuggest = com.mochyy.mochymusic.ui.screens.together.rememberRoomSuggest(
+-        id = song.id,
+-        title = song.song.title,
+-        artists = song.artists.map { it.name },
+-        durationSeconds = song.song.duration,
+-        thumbnail = song.song.thumbnailUrl,
+-    )
+     val downloadUtil = LocalDownloadUtil.current
+ 
+     val download by remember(downloadUtil, originalSong.id) {
+@@ -337,11 +330,6 @@ fun SongMenu(
+ 
+         item { MenuGroupGap(10.dp) }
+ 
+-        roomSuggest?.let { suggest ->
+-            item { Material3MenuGroup(items = listOf(com.mochyy.mochymusic.ui.screens.together.roomSuggestItem(suggest, onDismiss))) }
+-            item { MenuGroupGap(10.dp) }
+-        }
+-
+         item {
+             Material3MenuGroup(
+                 items = listOfNotNull(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubePlaylistMenu.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubePlaylistMenu.kt
+index 8dd64166..7b173cfb 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubePlaylistMenu.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubePlaylistMenu.kt
+@@ -153,7 +153,6 @@ fun YouTubePlaylistMenu(
+     val downloadUtil = LocalDownloadUtil.current
+     val playerConnection = LocalPlayerConnection.current ?: return
+     val dbPlaylist by remember(database, playlist.id) { database.playlistByBrowseId(playlist.id) }.collectAsState(initial = null)
+-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
+     val isPinned by remember(database, playlist.id) { database.speedDialDao.isPinned(playlist.id) }.collectAsState(initial = false)
+     val profileShare = com.mochyy.mochymusic.ui.screens.social.rememberProfileShare(
+         kind = "playlist",
+@@ -576,25 +575,6 @@ fun YouTubePlaylistMenu(
+                         )
+                     }
+                     profileShare?.let { add(com.mochyy.mochymusic.ui.screens.social.profileShareItem(it, onDismiss)) }
+-                    val existingRemoteId = dbPlaylist?.playlist?.remoteId
+-                    if (existingRemoteId != null || canCreateMochyLink) {
+-                        add(
+-                            copyMochyPlaylistLinkItem(
+-                                context = context,
+-                                title = playlist.title,
+-                                existingRemoteId = existingRemoteId,
+-                                onCreateLink = { done ->
+-                                    sharedPlaylists.shareOnlineLinkSoon(
+-                                        title = playlist.title,
+-                                        browseId = playlist.id,
+-                                        songs = songs,
+-                                        done = done,
+-                                    )
+-                                },
+-                                onDismiss = onDismiss,
+-                            )
+-                        )
+-                    }
+                     add(
+                         copyYouTubePlaylistLinkItem(
+                             context = context,
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSongMenu.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSongMenu.kt
+index b48bbb63..8bc15ae0 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSongMenu.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/menu/YouTubeSongMenu.kt
+@@ -92,13 +92,6 @@ fun YouTubeSongMenu(
+     onDismiss: () -> Unit,
+     onHistoryRemoved: () -> Unit = {}
+ ) {
+-    val roomSuggest = com.mochyy.mochymusic.ui.screens.together.rememberRoomSuggest(
+-        id = song.id,
+-        title = song.title,
+-        artists = song.artists.map { it.name },
+-        durationSeconds = song.duration,
+-        thumbnail = song.thumbnail,
+-    )
+     val context = LocalContext.current
+     val database = LocalDatabase.current
+     val playerConnection = LocalPlayerConnection.current ?: return
+@@ -271,11 +264,6 @@ fun YouTubeSongMenu(
+ 
+         item { MenuGroupGap(10.dp) }
+ 
+-        roomSuggest?.let { suggest ->
+-            item { Material3MenuGroup(items = listOf(com.mochyy.mochymusic.ui.screens.together.roomSuggestItem(suggest, onDismiss))) }
+-            item { MenuGroupGap(10.dp) }
+-        }
+-
+         item {
+             Material3MenuGroup(
+                 items = listOfNotNull(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodMenu.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodMenu.kt
 index 18145ad4..5f8f3a35 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/player/ipod/IpodMenu.kt
@@ -2189,10 +2682,99 @@ index 6acd8867..431770c7 100644
          QueueItemData(uid = 2, mediaId = "preview-2", title = "Rain on Glass", artist = "Soft Static", artworkUri = null, duration = 242_000L),
          QueueItemData(uid = 3, mediaId = "preview-3", title = "Late Train", artist = "Koto", artworkUri = null, duration = 185_000L),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-index 87f5de17..275aed4a 100644
+index 87f5de17..37105c97 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/NavigationBuilder.kt
-@@ -790,15 +790,18 @@ fun NavGraphBuilder.navigationBuilder(
+@@ -96,9 +96,7 @@ import com.mochyy.mochymusic.db.entities.SongArtistMap
+ import com.mochyy.mochymusic.db.entities.SongEntity
+ import com.mochyy.mochymusic.ui.component.ContainerOpenDamping
+ import com.mochyy.mochymusic.ui.component.ContainerOpenStiffness
+-import com.mochyy.mochymusic.ui.component.LocalMenuState
+ import com.mochyy.mochymusic.ui.component.LocalNavAnimatedContentScope
+-import com.mochyy.mochymusic.ui.screens.together.showListenTogetherSheet
+ import com.mochyy.mochymusic.ui.component.NavigationTitle
+ import com.mochyy.mochymusic.ui.component.containerTransformTarget
+ import com.mochyy.mochymusic.ui.screens.artist.ArtistAlbumsScreen
+@@ -127,7 +125,7 @@ import kotlinx.coroutines.withContext
+ import java.time.LocalDateTime
+ import java.util.UUID
+ 
+-private val CoverRoutes = listOf("album/", "local_playlist/", "online_playlist/", "auto_playlist/", "module_store/")
++private val CoverRoutes = listOf("album/", "local_playlist/", "online_playlist/", "auto_playlist/")
+ 
+ private fun String?.opensFromCover(): Boolean = this != null && CoverRoutes.any { startsWith(it) }
+ 
+@@ -178,7 +176,6 @@ private fun coverEntryTransformKey(entry: androidx.navigation.NavBackStackEntry)
+     val route = entry.destination.route ?: return null
+     val args = entry.arguments ?: return null
+     return when {
+-        route.startsWith("module_store/") -> args.getString("post")?.let { com.mochyy.mochymusic.ui.screens.settings.modules.moduleTransitionKey(it) }
+         route.startsWith("album/") -> args.getString("albumId")?.let { "album-$it" }
+         route.startsWith("local_playlist/") -> args.getString("playlistId")?.let { "playlist-$it" }
+         route.startsWith("online_playlist/") -> args.getString("playlistId")?.let { "playlist-$it" }
+@@ -713,61 +710,6 @@ fun NavGraphBuilder.navigationBuilder(
+         com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordScreen(navController = navController)
+     }
+ 
+-    composable(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials) {
+-        val menuState = LocalMenuState.current
+-        com.mochyy.mochymusic.ui.screens.social.SocialsScreen(
+-            navController = navController,
+-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
+-        )
+-    }
+-
+-    composable(
+-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Hub,
+-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
+-    ) { entry ->
+-        com.mochyy.mochymusic.ui.screens.together.ListenTogetherScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
+-    }
+-
+-    composable(
+-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Create,
+-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
+-    ) { entry ->
+-        com.mochyy.mochymusic.ui.screens.together.CreateRoomScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
+-    }
+-
+-    composable(
+-        com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Join,
+-        arguments = listOf(navArgument("local") { type = NavType.BoolType; defaultValue = false }),
+-    ) { entry ->
+-        com.mochyy.mochymusic.ui.screens.together.JoinRoomScreen(navController = navController, local = entry.arguments?.getBoolean("local") == true)
+-    }
+-
+-    composable(com.mochyy.mochymusic.ui.screens.together.TogetherRoutes.Room) {
+-        com.mochyy.mochymusic.ui.screens.together.RoomScreen(navController = navController)
+-    }
+-
+-    composable(
+-        com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Profile,
+-        arguments = listOf(navArgument("handle") { type = NavType.StringType }),
+-    ) {
+-        val menuState = LocalMenuState.current
+-        com.mochyy.mochymusic.ui.screens.social.SocialProfileScreen(
+-            navController = navController,
+-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
+-        )
+-    }
+-
+-    composable(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Edit) {
+-        com.mochyy.mochymusic.ui.screens.social.EditSocialProfileScreen(navController = navController)
+-    }
+-
+-    composable(
+-        com.mochyy.mochymusic.ui.screens.social.SocialRoutes.People,
+-        arguments = listOf(navArgument("handle") { type = NavType.StringType }, navArgument("list") { type = NavType.StringType }),
+-    ) {
+-        com.mochyy.mochymusic.ui.screens.social.SocialPeopleScreen(navController = navController)
+-    }
+-
+     composable(com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupRoute) {
+         com.mochyy.mochymusic.ui.screens.settings.integrations.backup.BackupScreen(navController = navController)
+     }
+@@ -790,15 +732,18 @@ fun NavGraphBuilder.navigationBuilder(
          com.mochyy.mochymusic.ui.screens.settings.CrossmixSettingsScreen(navController = navController)
      }
  
@@ -2220,6 +2802,68 @@ index 87f5de17..275aed4a 100644
      }
  
      composable(com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute) {
+@@ -925,61 +870,6 @@ fun NavGraphBuilder.navigationBuilder(
+             focus = com.mochyy.mochymusic.modules.graph.Slot.fromWire(entry.arguments?.getString("focus")),
+         )
+     }
+-    // expands from the Module store card in Settings grid, and also acts as a cover source when a module opens its store page
+-    settingsGridComposable(
+-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute,
+-        exitTransition = { libraryExitTo(initialState.id, targetState.destination.route) },
+-        popEnterTransition = { coverReturnFrom(targetState.id, initialState.destination.route) },
+-    ) {
+-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserScreen(navController = navController)
+-    }
+-    // one of the store's charts on its own page, on the store's own list so it never asks the feed again
+-    coverSourceComposable(
+-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleChartRoutePattern,
+-        arguments = listOf(
+-            navArgument("chart") { type = NavType.StringType },
+-            navArgument("kind") { type = NavType.StringType; nullable = true; defaultValue = null },
+-        ),
+-    ) { entry ->
+-        val browser = remember(entry) { navController.getBackStackEntry(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) }
+-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleChartScreen(
+-            navController = navController,
+-            chart = com.mochyy.mochymusic.modules.browser.StoreChart.fromWire(entry.arguments?.getString("chart"))
+-                ?: com.mochyy.mochymusic.modules.browser.StoreChart.Popular,
+-            viewModel = hiltViewModel(browser),
+-            kind = com.mochyy.mochymusic.modules.browser.FeedKind.entries.firstOrNull { it.name == entry.arguments?.getString("kind") },
+-        )
+-    }
+-    // a ranking's page: its leader, then each type's top three, each with its own ranked list
+-    coverSourceComposable(
+-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleRankingRoutePattern,
+-        arguments = listOf(navArgument("chart") { type = NavType.StringType }),
+-    ) { entry ->
+-        val browser = remember(entry) { navController.getBackStackEntry(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) }
+-        com.mochyy.mochymusic.ui.screens.settings.modules.ModuleRankingScreen(
+-            navController = navController,
+-            chart = com.mochyy.mochymusic.modules.browser.StoreChart.fromWire(entry.arguments?.getString("chart"))
+-                ?: com.mochyy.mochymusic.modules.browser.StoreChart.Trending,
+-            viewModel = hiltViewModel(browser),
+-        )
+-    }
+-    composable(
+-        route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleStoreRoutePattern,
+-        arguments = listOf(navArgument("post") { type = NavType.StringType }),
+-        enterTransition = CoverEnter,
+-        popExitTransition = CoverPopExit,
+-    ) { entry ->
+-        // the store page borrows the browser's list, so opening a module never waits on the feed again
+-        val browser = remember(entry) { navController.getBackStackEntry(com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute) }
+-        CompositionLocalProvider(LocalNavAnimatedContentScope provides this) {
+-            com.mochyy.mochymusic.ui.screens.settings.modules.ModuleStoreScreen(
+-                navController = navController,
+-                post = entry.arguments?.getString("post").orEmpty(),
+-                viewModel = hiltViewModel(browser),
+-            )
+-        }
+-    }
+-
+     composable(
+         route = com.mochyy.mochymusic.ui.screens.settings.modules.ModuleRoutePattern,
+         arguments = listOf(navArgument("id") { type = NavType.StringType }),
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt
 index bf14655e..6b8a6662 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/Screens.kt
@@ -2415,6 +3059,105 @@ index f26e7129..baa30c4a 100644
          }
          DonatePillButton(
              text = stringResource(R.string.supplemental_support_dismiss),
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/LocalPlaylistScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/LocalPlaylistScreen.kt
+index 1261d362..041fa19c 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/LocalPlaylistScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/playlist/LocalPlaylistScreen.kt
+@@ -48,7 +48,6 @@ import androidx.compose.material3.TextButton
+ import androidx.compose.material3.TopAppBarScrollBehavior
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.LaunchedEffect
+-import com.mochyy.mochymusic.ui.screens.social.showInviteCollaboratorSheet
+ import androidx.compose.runtime.collectAsState
+ import androidx.compose.runtime.produceState
+ import androidx.compose.ui.platform.LocalUriHandler
+@@ -468,11 +467,7 @@ fun LocalPlaylistScreen(
+             kotlinx.coroutines.delay(SharedRefreshMs)
+         }
+     }
+-    val onCreatorClick: ((CreatorUi) -> Unit)? = if (members.isNotEmpty()) {
+-        { creator: CreatorUi ->
+-            members.firstOrNull { it.name == creator.name }?.let { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(it.handle)) }
+-        }
+-    } else imported?.authorUrl?.let { url ->
++    val onCreatorClick: ((CreatorUi) -> Unit)? = imported?.authorUrl?.let { url ->
+         { _: CreatorUi ->
+             // a youtube channel opens in the app, anything else on its own site
+             val channel = YouTubeChannelRegex.find(url)?.groupValues?.get(1)
+@@ -556,16 +551,6 @@ fun LocalPlaylistScreen(
+                     mixItFallbackLabel = fallbackLabel,
+                     onMixIt = { enterMixItMode() },
+                     navController = navController,
+-                    // only playlists that live here can be shared: not youtube's, and not a copy that follows someone else's
+-                    onCollaborate = if (currentPlaylist.playlist.browseId == null && currentPlaylist.playlist.remoteRole != com.mochyy.mochymusic.social.SharedPlaylists.Follower) {
+-                        {
+-                            menuState.dismiss()
+-                            menuState.showInviteCollaboratorSheet(
+-                                makeInvite = { viewModel.invite() },
+-                                openSocials = { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials) },
+-                            )
+-                        }
+-                    } else null,
+                     stopSharingLabel = when (currentPlaylist.playlist.remoteRole) {
+                         com.mochyy.mochymusic.social.SharedPlaylists.Owner -> R.string.playlist_stop_sharing
+                         com.mochyy.mochymusic.social.SharedPlaylists.Editor -> R.string.playlist_leave_shared
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/ProfileMorph.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/ProfileMorph.kt
+index fd3a0c0c..f95c1100 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/ProfileMorph.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profile/ProfileMorph.kt
+@@ -51,7 +51,6 @@ import coil3.compose.AsyncImage
+ import com.mochyy.mochymusic.di.SocialsEntryPoint
+ import com.mochyy.mochymusic.social.SocialAccount
+ import com.mochyy.mochymusic.ui.component.HomeContentInset
+-import com.mochyy.mochymusic.ui.component.LocalMenuState
+ import com.mochyy.mochymusic.ui.motion.spring
+ import com.mochyy.mochymusic.ui.screens.recap.Emphasized
+ import com.mochyy.mochymusic.ui.screens.recap.lerpF
+@@ -59,7 +58,6 @@ import com.mochyy.mochymusic.ui.screens.recap.recapDots
+ import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAnchors
+ import com.mochyy.mochymusic.ui.screens.setup.onboarding.idCardName
+ import com.mochyy.mochymusic.ui.screens.social.SocialsContent
+-import com.mochyy.mochymusic.ui.screens.together.showListenTogetherSheet
+ import com.mochyy.mochymusic.ui.theme.CircleShape
+ import com.mochyy.mochymusic.ui.theme.InterFontFamily
+ import dagger.hilt.android.EntryPointAccessors
+@@ -302,7 +300,6 @@ internal fun ProfileMorphHost(
+     navController: NavController,
+ ) {
+     val context = LocalContext.current
+-    val menuState = LocalMenuState.current
+     val socials = remember { EntryPointAccessors.fromApplication(context.applicationContext, SocialsEntryPoint::class.java).socials() }
+     val account by socials.account.collectAsState()
+     val (simulateFork) = com.mochyy.mochymusic.utils.rememberPreference(com.mochyy.mochymusic.constants.SimulateForkKey, false)
+@@ -328,7 +325,6 @@ internal fun ProfileMorphHost(
+         ProfileBackdrop(state, dots = signedIn != null)
+         SocialsContent(
+             navController = navController,
+-            onListenTogether = { local -> menuState.showListenTogetherSheet(local, navController) },
+             onClose = { state.close() },
+             morphState = state,
+         )
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileQuickSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileQuickSheet.kt
+index 7faeef9e..fdb90374 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileQuickSheet.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileQuickSheet.kt
+@@ -418,16 +418,6 @@ fun ProfileQuickPopupHost(controller: ProfileQuickPopupController) {
+                     )
+                 }
+ 
+-                PopupActionRow(
+-                    iconRes = R.drawable.connect_people,
+-                    label = stringResource(R.string.socials_title),
+-                    enabled = switchingId == null && !controller.isClosing,
+-                    onClick = {
+-                        controller.dismiss()
+-                        navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials)
+-                    },
+-                )
+-
+                 // Local profile switcher group card matching the concept
+                 if (otherProfiles.isNotEmpty()) {
+                     Column(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
 index 030edaf7..fab8cbbb 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/profiles/ProfileSheetHost.kt
@@ -2498,11 +3241,559 @@ index 178324b4..237626fa 100644
          }
          val collection = if (isVideo) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
          val uri = context.contentResolver.insert(collection, values) ?: return@runCatching false
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchResult.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchResult.kt
+index 5ec3f4df..7149bf60 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchResult.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchResult.kt
+@@ -124,16 +124,12 @@ import com.mochyy.mochymusic.ui.component.RemoteFocus
+ private sealed interface SearchCategory {
+     val labelRes: Int
+     data class Catalog(override val labelRes: Int, val filter: com.mochyy.mochymusic.module.catalog.SearchFilter?) : SearchCategory
+-    data object MochyUsers : SearchCategory {
+-        override val labelRes: Int = R.string.search_category_users
+-    }
+ }
+ 
+ private val SearchCategories: List<SearchCategory> = listOf(
+     SearchCategory.Catalog(R.string.search_category_all, null),
+     SearchCategory.Catalog(R.string.search_category_music, FILTER_SONG),
+     SearchCategory.Catalog(R.string.search_category_artist, FILTER_ARTIST),
+-    SearchCategory.MochyUsers,
+     SearchCategory.Catalog(R.string.search_category_video, FILTER_VIDEO),
+     SearchCategory.Catalog(R.string.search_category_album, FILTER_ALBUM),
+     SearchCategory.Catalog(R.string.search_category_playlist, FILTER_COMMUNITY_PLAYLIST),
+@@ -144,7 +140,6 @@ private val ServiceSearchCategories: List<SearchCategory> = listOf(
+     SearchCategory.Catalog(R.string.search_category_all, null),
+     SearchCategory.Catalog(R.string.search_category_music, FILTER_SONG),
+     SearchCategory.Catalog(R.string.search_category_artist, FILTER_ARTIST),
+-    SearchCategory.MochyUsers,
+     SearchCategory.Catalog(R.string.search_category_album, FILTER_ALBUM),
+     SearchCategory.Catalog(R.string.search_category_playlist, FILTER_COMMUNITY_PLAYLIST),
+ )
+@@ -168,7 +163,6 @@ fun OnlineSearchResult(
+     val mediaMetadata by playerConnection.mediaMetadata.collectAsState()
+ 
+     val searchFilter by viewModel.filter.collectAsState()
+-    var showingUsers by rememberSaveable(viewModel.query) { mutableStateOf(viewModel.query.trim().startsWith("@")) }
+     val web = viewModel.webProvider
+     val activeServiceName = web?.second ?: viewModel.activeServiceName
+     val catalogAvailable by CatalogBackend.isAvailable.collectAsState()
+@@ -190,8 +184,6 @@ fun OnlineSearchResult(
+     val suggestionViewModel: com.mochyy.mochymusic.viewmodels.OnlineSearchSuggestionViewModel = hiltViewModel()
+     val suggestionState = if (searchActive && web == null) suggestionViewModel.viewState.collectAsState().value
+         else com.mochyy.mochymusic.viewmodels.SearchSuggestionViewState()
+-    val peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel()
+-    val peopleState by peopleViewModel.state.collectAsState()
+     val activeListState = rememberLazyListState()
+ 
+     val listState = rememberLazyListState()
+@@ -211,24 +203,17 @@ fun OnlineSearchResult(
+         { maxOf(collapse.value, searchActiveProgress.value) }
+     }
+ 
+-    LaunchedEffect(searchActive, query.text, viewModel.query, web, showingUsers) {
+-        peopleViewModel.limit.value = if (searchActive) 5 else 20
+-        peopleViewModel.includeSelf.value = !searchActive
+-        peopleViewModel.query.value = if (web != null || (!showingUsers && !searchActive)) "" else if (searchActive) query.text else viewModel.query
++    LaunchedEffect(searchActive, query.text, viewModel.query, web) {
+         if (searchActive) {
+             suggestionViewModel.query.value = query.text
+         }
+     }
+ 
+-    val selectedIndex = remember(showingUsers, searchFilter, activeCategories) {
+-        if (showingUsers) {
+-            activeCategories.indexOfFirst { it is SearchCategory.MochyUsers }.coerceAtLeast(0)
+-        } else {
+-            activeCategories.indexOfFirst { it is SearchCategory.Catalog && it.filter?.value == searchFilter?.value }.coerceAtLeast(0)
+-        }
++    val selectedIndex = remember(searchFilter, activeCategories) {
++        activeCategories.indexOfFirst { it is SearchCategory.Catalog && it.filter?.value == searchFilter?.value }.coerceAtLeast(0)
+     }
+ 
+-    LaunchedEffect(searchFilter, showingUsers, viewModel.selectedSource) { listState.scrollToItem(0) }
++    LaunchedEffect(searchFilter, viewModel.selectedSource) { listState.scrollToItem(0) }
+ 
+     LaunchedEffect(listState, itemsPage) {
+         snapshotFlow {
+@@ -332,7 +317,7 @@ fun OnlineSearchResult(
+             // wide screens show the results two to a row, so the rows aren't mostly empty space
+             val columns = if (screenWidthDp >= 600.dp) 2 else 1
+             // fresh pill-to-row morph state per category so tapping a category pill smoothly morphs its rows in
+-            val revealSeen = remember(showingUsers, searchFilter?.value, viewModel.selectedSource) {
++            val revealSeen = remember(searchFilter?.value, viewModel.selectedSource) {
+                 com.mochyy.mochymusic.ui.component.RevealSeenState()
+             }
+             val rowsHeight = (if (viewModel.sources.size > 1) 42.dp else 0.dp) + (if (web == null) 42.dp else 0.dp)
+@@ -349,57 +334,7 @@ fun OnlineSearchResult(
+                     bottom = bottomInset + 24.dp,
+                 ),
+             ) {
+-                if (showingUsers) {
+-                    when {
+-                        peopleState.loading -> item(key = "users_loading") {
+-                            SearchPillLoader()
+-                        }
+-                        peopleState.unofficial -> item(key = "users_unofficial") {
+-                            SearchStatusMessage(message = stringResource(R.string.socials_unofficial))
+-                        }
+-                        peopleState.signedOut -> item(key = "users_signed_out") {
+-                            SearchStatusMessage(
+-                                message = stringResource(R.string.search_users_sign_in),
+-                                actionLabel = stringResource(R.string.search_users_sign_in_action),
+-                                onAction = { navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.Socials) },
+-                            )
+-                        }
+-                        peopleState.tooShort -> item(key = "users_short") {
+-                            SearchStatusMessage(message = stringResource(R.string.search_users_min_chars))
+-                        }
+-                        peopleState.offline -> item(key = "users_offline") {
+-                            SearchStatusMessage(
+-                                message = stringResource(R.string.socials_offline),
+-                                actionLabel = stringResource(R.string.retry),
+-                                onAction = peopleViewModel::retry,
+-                            )
+-                        }
+-                        peopleState.people.isEmpty() -> item(key = "users_empty") {
+-                            SearchStatusMessage(message = stringResource(R.string.search_users_empty))
+-                        }
+-                        else -> {
+-                            items(
+-                                items = peopleState.people,
+-                                key = { "mochy_user_result_${it.id}" },
+-                                contentType = { "mochyUser" },
+-                            ) { person ->
+-                                Column(Modifier.pillMorphIn("user_${person.id}", revealSeen, cascade = true)) {
+-                                    com.mochyy.mochymusic.ui.screens.social.PersonRow(
+-                                        person = person,
+-                                        isMe = peopleState.myId != null && person.id == peopleState.myId,
+-                                        onOpen = {
+-                                            navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
+-                                        },
+-                                        onFollow = { peopleViewModel.toggleFollow(person) },
+-                                        textColor = SearchColors.Primary,
+-                                        softColor = SearchColors.Secondary,
+-                                    )
+-                                    SearchRule(horizontalPadding = SearchHorizontalPadding)
+-                                }
+-                            }
+-                        }
+-                    }
+-                } else if (activeServiceName != null) {
++                if (activeServiceName != null) {
+                     val result = serviceResult
+                     if (viewModel.serviceSearching && result == null) {
+                         item(key = "service_loading") {
+@@ -639,80 +574,6 @@ fun OnlineSearchResult(
+                         }
+ 
+                         var renderedSection = false
+-                        if (peopleState.people.isNotEmpty()) {
+-                            val ruleAbove = top != null
+-                            renderedSection = true
+-                            item(key = "summary_users_header") {
+-                                Column(
+-                                    modifier = Modifier
+-                                        .fillMaxWidth()
+-                                        .padding(horizontal = SearchHorizontalPadding)
+-                                        .pillMorphIn("summary_users_header", revealSeen, cascade = true),
+-                                ) {
+-                                    if (ruleAbove) {
+-                                        Box(
+-                                            modifier = Modifier
+-                                                .fillMaxWidth()
+-                                                .height(1.dp)
+-                                                .background(SearchColors.Divider)
+-                                        )
+-                                        Spacer(modifier = Modifier.height(18.dp))
+-                                    }
+-                                    Row(
+-                                        verticalAlignment = Alignment.CenterVertically,
+-                                        modifier = Modifier.fillMaxWidth(),
+-                                    ) {
+-                                        Text(
+-                                            text = stringResource(R.string.search_category_users),
+-                                            style = MaterialTheme.typography.titleLarge.copy(
+-                                                fontSize = 22.sp,
+-                                                fontWeight = FontWeight.Bold,
+-                                            ),
+-                                            color = SearchColors.Primary,
+-                                            maxLines = 1,
+-                                            overflow = TextOverflow.Ellipsis,
+-                                            modifier = Modifier.weight(1f),
+-                                        )
+-                                        if (peopleState.people.size > 3) {
+-                                            Spacer(modifier = Modifier.width(12.dp))
+-                                            Text(
+-                                                text = stringResource(R.string.search_users_see_all),
+-                                                style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, fontWeight = FontWeight.SemiBold),
+-                                                color = SearchColors.Primary,
+-                                                modifier = Modifier
+-                                                    .clip(RoundedCornerShape(50))
+-                                                    .background(SearchColors.Tile)
+-                                                    .clickable { showingUsers = true }
+-                                                    .padding(horizontal = 12.dp, vertical = 6.dp),
+-                                            )
+-                                        }
+-                                    }
+-                                    Spacer(modifier = Modifier.height(12.dp))
+-                                }
+-                            }
+-                            items(
+-                                items = peopleState.people.take(3),
+-                                key = { "summary_user_${it.id}" },
+-                                contentType = { "mochyUser" },
+-                            ) { person ->
+-                                Column(Modifier.pillMorphIn("summary_user_${person.id}", revealSeen, cascade = true)) {
+-                                    com.mochyy.mochymusic.ui.screens.social.PersonRow(
+-                                        person = person,
+-                                        isMe = peopleState.myId != null && person.id == peopleState.myId,
+-                                        onOpen = {
+-                                            navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
+-                                        },
+-                                        onFollow = { peopleViewModel.toggleFollow(person) },
+-                                        textColor = SearchColors.Primary,
+-                                        softColor = SearchColors.Secondary,
+-                                    )
+-                                    SearchRule(horizontalPadding = SearchHorizontalPadding)
+-                                }
+-                            }
+-                            item(key = "summary_users_gap") {
+-                                Spacer(modifier = Modifier.height(14.dp))
+-                            }
+-                        }
+ 
+                         page.summaries.forEachIndexed { index, section ->
+                             val rows = section.items.filter { it.id != top?.id }
+@@ -798,11 +659,7 @@ fun OnlineSearchResult(
+ 
+         val selectCategory: (Int) -> Unit = { index ->
+             when (val picked = activeCategories.getOrNull(index)) {
+-                is SearchCategory.MochyUsers -> showingUsers = true
+-                is SearchCategory.Catalog -> {
+-                    showingUsers = false
+-                    viewModel.filter.value = picked.filter
+-                }
++                is SearchCategory.Catalog -> viewModel.filter.value = picked.filter
+                 null -> Unit
+             }
+         }
+@@ -858,9 +715,6 @@ fun OnlineSearchResult(
+                             },
+                             navController = navController,
+                             topPadding = searchActiveTopPadding(),
+-                            people = peopleState.people,
+-                            myId = peopleState.myId,
+-                            onToggleFollow = peopleViewModel::toggleFollow,
+                         )
+                     }
+                 }
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchScreen.kt
+index 0a959d8f..91f763a3 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/OnlineSearchScreen.kt
+@@ -92,7 +92,6 @@ fun OnlineSearchScreen(
+     onDismiss: () -> Unit,
+     pureBlack: Boolean,
+     viewModel: OnlineSearchSuggestionViewModel = hiltViewModel(),
+-    peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel(),
+ ) {
+     val database = LocalDatabase.current
+     val keyboardController = LocalSoftwareKeyboardController.current
+@@ -107,9 +106,6 @@ fun OnlineSearchScreen(
+ 
+     val coroutineScope = rememberCoroutineScope()
+     val viewState by viewModel.viewState.collectAsState()
+-    // people on mochy, only once signed in to socials
+-    val people by peopleViewModel.people.collectAsState()
+-    LaunchedEffect(query) { peopleViewModel.query.value = query }
+     val context = androidx.compose.ui.platform.LocalContext.current
+     val recentSearches by remember { RecentSearches.items(context) }.collectAsState()
+ 
+@@ -237,39 +233,6 @@ fun OnlineSearchScreen(
+             }
+         }
+ 
+-        if (people.isNotEmpty()) {
+-            item(key = "people_header") {
+-                Text(
+-                    text = stringResource(R.string.social_people),
+-                    style = MaterialTheme.typography.titleMedium,
+-                    fontWeight = FontWeight.Bold,
+-                    color = MaterialTheme.colorScheme.primary,
+-                    modifier = Modifier.padding(start = 16.dp, top = 8.dp, bottom = 4.dp).animateItem()
+-                )
+-            }
+-        }
+-
+-        items(people, key = { "person_${it.id}" }, contentType = { "person" }) { person ->
+-            com.mochyy.mochymusic.ui.screens.social.PersonRow(
+-                person = person,
+-                isMe = false,
+-                onOpen = {
+-                    onDismiss()
+-                    navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
+-                },
+-                onFollow = { peopleViewModel.toggleFollow(person) },
+-                modifier = Modifier.animateItem(),
+-                textColor = MaterialTheme.colorScheme.onSurface,
+-                softColor = MaterialTheme.colorScheme.onSurfaceVariant,
+-            )
+-        }
+-
+-        if (people.isNotEmpty()) {
+-            item(key = "people_bottom_spacer") {
+-                Spacer(modifier = Modifier.height(16.dp).animateItem())
+-            }
+-        }
+-
+         if (viewState.items.isNotEmpty()) {
+             item(key = "search_divider") {
+                 Text(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchScreen.kt
+index 1d22cafd..30b17c5c 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchScreen.kt
+@@ -312,18 +312,12 @@ fun SearchScreen(
+                     }
+                 } else {
+                     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
+-                    val peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel()
+                     LaunchedEffect(active, query.text) {
+                         if (active) {
+                             suggestionViewModel.query.value = query.text
+-                            peopleViewModel.query.value = query.text
+                         }
+                     }
+-                    DisposableEffect(peopleViewModel) {
+-                        onDispose { peopleViewModel.query.value = "" }
+-                    }
+                     val suggestionState by suggestionViewModel.viewState.collectAsStateWithLifecycle()
+-                    val peopleState by peopleViewModel.state.collectAsStateWithLifecycle()
+                     val density = androidx.compose.ui.platform.LocalDensity.current
+                     val titleTravelPx = remember(density) { with(density) { SearchTitleBlockHeight.toPx() } }
+                     Box(
+@@ -354,9 +348,6 @@ fun SearchScreen(
+                                 }
+                             },
+                             navController = navController,
+-                            people = peopleState.people,
+-                            myId = peopleState.myId,
+-                            onToggleFollow = peopleViewModel::toggleFollow,
+                         )
+                     }
+                 }
+@@ -582,9 +573,6 @@ internal fun SearchActiveContent(
+     navController: NavController,
+     topPadding: Dp = searchActiveTopPadding(),
+     expandedTop: Dp = 0.dp,
+-    people: List<com.mochyy.mochymusic.social.SocialPerson> = emptyList(),
+-    myId: String? = null,
+-    onToggleFollow: ((com.mochyy.mochymusic.social.SocialPerson) -> Unit)? = null,
+ ) {
+     val playerConnection = LocalPlayerConnection.current
+     val database = LocalDatabase.current
+@@ -629,19 +617,16 @@ internal fun SearchActiveContent(
+         .calculateBottomPadding()
+ 
+     // keep recommendations & live suggestions fixed to the top whenever query changes or new top sections prepend
+-    val handleSearch = query.trim().startsWith("@")
+     LaunchedEffect(query) {
+         listState.scrollToItem(0)
+     }
+-    val topAnchorKey = remember(query, handleSearch, state, people) {
++    val topAnchorKey = remember(query, state) {
+         if (query.isEmpty()) {
+             state.history.firstOrNull()?.query ?: state.recommendedSongs.firstOrNull()?.id
+         } else {
+-            (if (handleSearch) people.firstOrNull()?.id else null)
+-                ?: state.libraryItems.firstOrNull()?.id
++            state.libraryItems.firstOrNull()?.id
+                 ?: state.topMatches.firstOrNull()?.id
+                 ?: state.suggestions.firstOrNull()
+-                ?: people.firstOrNull()?.id
+                 ?: state.items.firstOrNull()?.id
+                 ?: state.recommendedSongs.firstOrNull()?.id
+         }
+@@ -718,42 +703,6 @@ internal fun SearchActiveContent(
+         } else {
+             var renderedSection = false
+ 
+-            fun addPeopleSection() {
+-                if (people.isEmpty()) return
+-                val ruleAbove = renderedSection
+-                renderedSection = true
+-                item(key = "mochy_users_header") {
+-                    ArrivingRow("mochy_users_header", revealSeen) {
+-                        if (ruleAbove) Spacer(modifier = Modifier.height(10.dp))
+-                        SearchSectionHeader(
+-                            title = stringResource(R.string.search_category_users),
+-                            ruleAbove = ruleAbove,
+-                        )
+-                    }
+-                }
+-                items(
+-                    items = people,
+-                    key = { "mochy_user_${it.id}" },
+-                    contentType = { "mochyUser" },
+-                ) { person ->
+-                    ArrivingRow("mochy_user_${person.id}", revealSeen) {
+-                        com.mochyy.mochymusic.ui.screens.social.PersonRow(
+-                            person = person,
+-                            isMe = myId != null && person.id == myId,
+-                            onOpen = {
+-                                navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
+-                            },
+-                            onFollow = { onToggleFollow?.invoke(person) },
+-                            textColor = SearchColors.Primary,
+-                            softColor = SearchColors.Secondary,
+-                        )
+-                    }
+-                }
+-            }
+-
+-            // searching with @handle puts Mochy Users straight at the top
+-            if (handleSearch) addPeopleSection()
+-
+             // on top, so nothing you're about to tap moves when the source answers
+             if (answer.libraryItems.isNotEmpty()) {
+                 val ruleAbove = renderedSection
+@@ -895,8 +844,6 @@ internal fun SearchActiveContent(
+                 }
+             }
+ 
+-            if (!handleSearch) addPeopleSection()
+-
+             val remaining = answer.items.filterNot { it == artist }
+             if (remaining.isNotEmpty()) {
+                 val ruleAbove = renderedSection
+@@ -931,7 +878,7 @@ internal fun SearchActiveContent(
+             }
+ 
+             val nothingYet = answer.libraryItems.isEmpty() && answer.suggestions.isEmpty() && answer.items.isEmpty() &&
+-                answer.topMatches.isEmpty() && answer.recommendedSongs.isEmpty() && people.isEmpty()
++                answer.topMatches.isEmpty() && answer.recommendedSongs.isEmpty()
+             if (nothingYet || answer.isLoading) {
+                 item(key = "suggest_loading") {
+                     if (localOnly) {
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchSidePane.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchSidePane.kt
+index 8f289db1..fe956a5f 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchSidePane.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/search/SearchSidePane.kt
+@@ -95,11 +95,8 @@ fun SearchSidePane(
+     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
+     val suggestionState = if (selected == null) suggestionViewModel.viewState.collectAsState().value
+         else com.mochyy.mochymusic.viewmodels.SearchSuggestionViewState()
+-    val peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel()
+-    val peopleState by peopleViewModel.state.collectAsState()
+     LaunchedEffect(query.text, selected) {
+         if (selected == null) suggestionViewModel.query.value = query.text
+-        peopleViewModel.query.value = if (selected == null) query.text else ""
+     }
+ 
+     val listState = rememberLazyListState()
+@@ -171,9 +168,6 @@ fun SearchSidePane(
+                 navController = navController,
+                 topPadding = top,
+                 expandedTop = searchTopBarHeight() - searchActiveTopPadding(),
+-                people = peopleState.people,
+-                myId = peopleState.myId,
+-                onToggleFollow = peopleViewModel::toggleFollow,
+             )
+         }
+ 
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/LookSettingsFront.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/LookSettingsFront.kt
+index 5385b9e0..62e54d25 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/LookSettingsFront.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/LookSettingsFront.kt
+@@ -17,7 +17,6 @@ import androidx.compose.ui.text.style.TextOverflow
+ import androidx.compose.ui.unit.dp
+ import com.mochyy.mochymusic.R
+ import com.mochyy.mochymusic.modules.skin.SkinSettings
+-import com.mochyy.mochymusic.modules.browser.ModuleFeed
+ import com.mochyy.mochymusic.ui.component.LookSettingsArrow
+ import com.mochyy.mochymusic.ui.component.LookSettingsCard
+ import com.mochyy.mochymusic.ui.component.LookSettingsRow
+@@ -25,7 +24,6 @@ import com.mochyy.mochymusic.ui.component.SettingsItem
+ import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
+ import com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.LookModulePages
+ 
+ /** one page of settings: where it goes, its name and its icon */
+@@ -61,16 +59,11 @@ internal fun LookSettingsFront(look: SkinSettings, open: (String) -> Unit, modif
+         SettingsFrontGroups.forEach { group ->
+             LookSettingsCard(look) {
+                 group.forEachIndexed { index, category -> CategoryRow(look, category, index > 0, place++, open) }
+-                if (group.any { it.route == "modules" } && ModuleFeed.FeedUrl.isNotBlank()) {
+-                    CategoryRow(look, StoreCategory, line = true, place++, open)
+-                }
+             }
+         }
+     }
+ }
+ 
+-private val StoreCategory = SettingsCategory(ModuleBrowserRoute, R.string.settings_module_store, R.drawable.puzzle)
+-
+ @Composable
+ private fun CategoryRow(look: SkinSettings, category: SettingsCategory, line: Boolean, place: Int, open: (String) -> Unit) {
+     val item = SettingsItem(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
+index fce072d5..54535378 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/MochySettingsScreen.kt
+@@ -2,14 +2,12 @@
+ 
+ package com.mochyy.mochymusic.ui.screens.settings
+ 
+-import com.mochyy.mochymusic.modules.browser.ModuleFeed
+ import com.mochyy.mochymusic.modules.skin.SettingsFront
+ import com.mochyy.mochymusic.ui.component.LookSettingsArrow
+ import com.mochyy.mochymusic.ui.component.LookSettingsCard
+ import com.mochyy.mochymusic.ui.component.LookSettingsRow
+ import com.mochyy.mochymusic.ui.component.SettingsItem
+ import com.mochyy.mochymusic.ui.motion.tween
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.component.navigateToTab
+ import androidx.activity.compose.BackHandler
+ import androidx.compose.animation.AnimatedContent
+@@ -398,14 +396,6 @@ fun MochySettingsScreen(navController: NavController, pane: SettingsPane? = null
+                             Column(modifier = contentItemModifier.fillMaxWidth()) {
+                                 RecommendedCard(recommendations = recommendations, open = open)
+ 
+-                                if (ModuleFeed.FeedUrl.isNotBlank()) {
+-                                    Spacer(modifier = Modifier.height(14.dp))
+-                                    ModuleStoreCard(
+-                                        onClick = { open(ModuleBrowserRoute) },
+-                                        modifier = Modifier.padding(horizontal = 20.dp),
+-                                    )
+-                                }
+-
+                                 Spacer(modifier = Modifier.height(18.dp))
+ 
+                                 Box(
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-index fa15a8db..95deaefc 100644
+index fa15a8db..37682e49 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
 +++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/ProfileScreen.kt
-@@ -173,7 +173,7 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
+@@ -136,7 +136,6 @@ import com.mochyy.mochymusic.constants.ProfileCardNumberKey
+ import com.mochyy.mochymusic.constants.ProfileJoinedEpochDayKey
+ import com.mochyy.mochymusic.constants.ProfilePicUriKey
+ import com.mochyy.mochymusic.constants.UsernameKey
+-import com.mochyy.mochymusic.modules.browser.ModuleFeed
+ import com.mochyy.mochymusic.ui.component.GlassState
+ import com.mochyy.mochymusic.ui.component.HomeContentInset
+ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
+@@ -145,7 +144,6 @@ import com.mochyy.mochymusic.ui.component.glassRoot
+ import com.mochyy.mochymusic.ui.motion.spring
+ import com.mochyy.mochymusic.ui.motion.tween
+ import com.mochyy.mochymusic.ui.screens.donate.showSupportSheet
+-import com.mochyy.mochymusic.ui.screens.profile.ProfileMorphHost
+ import com.mochyy.mochymusic.ui.screens.profile.rememberProfileMorphState
+ import com.mochyy.mochymusic.ui.screens.profiles.CardLook
+ import com.mochyy.mochymusic.ui.screens.profiles.LocalProfileSheet
+@@ -173,15 +171,12 @@ import com.mochyy.mochymusic.ui.screens.recap.recapBarcodeCaption
  import com.mochyy.mochymusic.ui.screens.recap.recapBarcodePayload
  import com.mochyy.mochymusic.ui.screens.recap.recapDots
  import com.mochyy.mochymusic.ui.screens.recap.rememberRecapTime
@@ -2511,7 +3802,15 @@ index fa15a8db..95deaefc 100644
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevAvatar
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPeople
  import com.mochyy.mochymusic.ui.screens.settings.devspace.DevPlaygroundRoute
-@@ -340,7 +340,7 @@ fun ProfileScreen(navController: NavController) {
+-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.screens.setup.onboarding.IdCardAspect
+ import com.mochyy.mochymusic.ui.screens.setup.onboarding.ProfileIdCard
+-import com.mochyy.mochymusic.ui.screens.social.SocialRoutes
+ import com.mochyy.mochymusic.ui.screens.update.rememberUpdateState
+ import com.mochyy.mochymusic.ui.screens.update.showAboutSheet
+ import com.mochyy.mochymusic.ui.screens.update.showUpdateSheet
+@@ -340,7 +335,7 @@ fun ProfileScreen(navController: NavController) {
      }
      val measurer = rememberTextMeasurer()
      val giant = remember {
@@ -2520,7 +3819,17 @@ index fa15a8db..95deaefc 100644
      }
  
      // whether there's a recap waiting, so the pull hint can say so now and then
-@@ -899,7 +899,7 @@ fun ProfileScreen(navController: NavController) {
+@@ -736,9 +731,6 @@ fun ProfileScreen(navController: NavController) {
+                                         )
+                                     },
+                                 ) {
+-                                    if (expand > 0f) return@combinedClickable
+-                                    haptics.performHapticFeedback(HapticFeedbackType.ContextClick)
+-                                    profile.open()
+                                 },
+                         ) {
+                             Box(leaning) {
+@@ -899,7 +891,7 @@ fun ProfileScreen(navController: NavController) {
                          val openDevSpace: (Int) -> Unit = remember(zoomOutState, navController) {
                              { personIndex ->
                                  zoomOutState.dismissAll()
@@ -2529,7 +3838,22 @@ index fa15a8db..95deaefc 100644
                              }
                          }
                          val hasUpdate = updateState is com.mochyy.mochymusic.core.updater.UpdateState.Available
-@@ -965,14 +965,16 @@ fun ProfileScreen(navController: NavController) {
+@@ -925,12 +917,8 @@ fun ProfileScreen(navController: NavController) {
+                         Spacer(Modifier.height(12.dp))
+                         MascotBannerCard(
+                             mascotRes = R.drawable.mochy_box,
+-                            title = stringResource(R.string.profile_module_store),
+-                            onClick = {
+-                                navController.navigate(
+-                                    if (ModuleFeed.FeedUrl.isNotBlank()) ModuleBrowserRoute else "modules",
+-                                )
+-                            },
++                            title = stringResource(R.string.module_manager_title),
++                            onClick = { navController.navigate("modules") },
+                         )
+ 
+                         val menuState = com.mochyy.mochymusic.ui.component.LocalMenuState.current
+@@ -965,16 +953,6 @@ fun ProfileScreen(navController: NavController) {
                                  modifier = Modifier.weight(1f),
                              )
                          }
@@ -2541,19 +3865,302 @@ index fa15a8db..95deaefc 100644
 -                            contentDescription = stringResource(R.string.profile_discord_cd),
 -                            onClick = { context.openDevUrl(DiscordUrl) },
 -                        )
-+                        if (Brand.DiscordUrl.isNotBlank()) {
-+                            Spacer(Modifier.height(12.dp))
-+                            MascotBannerCard(
-+                                mascotRes = R.drawable.mochy_discord,
-+                                eyebrow = stringResource(R.string.profile_join_bar_eyebrow),
-+                                title = stringResource(R.string.profile_join_bar_title),
-+                                contentDescription = stringResource(R.string.profile_discord_cd),
-+                                onClick = { context.openDevUrl(Brand.DiscordUrl) },
-+                            )
-+                        }
-                         Spacer(Modifier.height(12.dp))
-                         SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
+-                        Spacer(Modifier.height(12.dp))
+-                        SocialsTile(onClick = { navController.navigate(SocialRoutes.Socials) })
                          Spacer(Modifier.height(180.dp))
+                     }
+                     },
+@@ -1066,13 +1044,6 @@ fun ProfileScreen(navController: NavController) {
+             }
+         }
+ 
+-        ProfileMorphHost(
+-            state = profile,
+-            username = accountName,
+-            photo = photo,
+-            cardNumber = cardNumber,
+-            navController = navController,
+-        )
+     }
+ 
+     story?.let { (data, anchors) ->
+@@ -1555,67 +1526,7 @@ private fun DeveloperCard(onClick: () -> Unit) {
+     }
+ }
+ 
+-@Composable
+-private fun SocialsTile(onClick: () -> Unit) {
+-    val interaction = remember { MutableInteractionSource() }
+-    Box(
+-        modifier = Modifier
+-            .fillMaxWidth()
+-            .height(94.dp)
+-            .tactilePressScale(interaction)
+-            .clip(ProfileCardShape)
+-            .background(PageCard)
+-            .drawWithCache {
+-                val topStar = buildRoundedStarPath(
+-                    center = Offset(size.width * 0.67f, size.height * 0.14f),
+-                    outerRadius = size.height * 0.56f,
+-                    innerRadius = size.height * 0.27f,
+-                    rotationDeg = -18f,
+-                )
+-                val bottomStar = buildRoundedStarPath(
+-                    center = Offset(size.width * 0.90f, size.height * 0.88f),
+-                    outerRadius = size.height * 0.62f,
+-                    innerRadius = size.height * 0.30f,
+-                    rotationDeg = 18f,
+-                )
+-                onDrawBehind {
+-                    drawPath(topStar, color = Color(0xFF3A3522))
+-                    drawPath(bottomStar, color = Color(0xFF3A3522))
+-                }
+-            }
+-            .clickable(interactionSource = interaction, indication = RemoteFocus, onClick = onClick)
+-            .padding(horizontal = 22.dp, vertical = 18.dp),
+-    ) {
+-        Column(modifier = Modifier.align(Alignment.CenterStart)) {
+-            Text(
+-                text = stringResource(R.string.profile_socials_eyebrow),
+-                style = TextStyle(
+-                    fontFamily = InterFontFamily,
+-                    fontWeight = FontWeight.Medium,
+-                    fontSize = 12.sp,
+-                    letterSpacing = (-0.2).sp,
+-                    color = Color(0xFF9A9A9A),
+-                ),
+-                maxLines = 1,
+-                overflow = TextOverflow.Ellipsis,
+-            )
+-            Spacer(Modifier.height(2.dp))
+-            Text(
+-                text = stringResource(R.string.profile_socials_title),
+-                style = TextStyle(
+-                    fontFamily = InterFontFamily,
+-                    fontWeight = FontWeight.Bold,
+-                    fontSize = 24.sp,
+-                    lineHeight = 27.sp,
+-                    letterSpacing = (-0.6).sp,
+-                    color = Color.White,
+-                ),
+-                maxLines = 1,
+-                overflow = TextOverflow.Ellipsis,
+-            )
+-        }
+-    }
+-}
++
+ 
+ @Composable
+ private fun SupportTile(
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsCatalog.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsCatalog.kt
+index 7d05c882..0db55100 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsCatalog.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsCatalog.kt
+@@ -13,7 +13,6 @@ import com.mochyy.mochymusic.ui.screens.settings.importsync.YouTubeSyncRoute
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.discord.DiscordRoute
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.scrobbleServiceRoute
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ 
+ internal data class SettingsEntry(
+     val title: String,
+@@ -45,7 +44,6 @@ internal val SettingsCategoriesCatalog: List<SettingsCategoryDef> = listOf(
+     SettingsCategoryDef("integrations", IntegrationsRoute, R.string.integrations, R.drawable.integration),
+     SettingsCategoryDef("devices", DeviceIntegrationRoute, R.string.devices_title, R.drawable.cast_connected),
+     SettingsCategoryDef("modules", "modules", R.string.settings_modules_category, R.drawable.library_add),
+-    SettingsCategoryDef("module_store", ModuleBrowserRoute, R.string.settings_module_store, R.drawable.puzzle),
+ )
+ 
+ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
+@@ -62,7 +60,6 @@ internal fun findSettingsCategory(raw: String): SettingsCategoryDef? {
+         "integrations" -> "integrations"
+         "devices", "device_integration" -> "devices"
+         "modules" -> "modules"
+-        "store", "module_store", "module_browser" -> "module_store"
+         else -> clean
+     }
+     return SettingsCategoriesCatalog.firstOrNull { it.id == mapped || it.route == clean }
+@@ -78,7 +75,7 @@ internal val LocalizedSettingsTitles = mapOf(
+     "Animation" to R.string.appearance_animation,
+     "Lyrics animation" to R.string.appearance_lyrics_animation,
+     "Larp mode" to R.string.larp_mode,
+-    "Preload mochy" to R.string.settings_preload_animations,
++    "Preload effects" to R.string.settings_preload_animations,
+     "Haptics" to R.string.settings_haptics,
+     "Haptic sensitivity" to R.string.settings_haptics_sensitivity,
+     "Disable App Updates notice" to R.string.settings_updates_notice,
+@@ -219,7 +216,7 @@ internal val SettingsIndex = listOf(
+     // App behaviour
+     SettingsEntry("App behaviour", "App behaviour", "general_settings", "general app language updates network data library privacy"),
+     SettingsEntry("Larp mode", "App behaviour", "general_settings", "larp 67 flac 768 khz wadax atlantis dac hi-res lossless bit-perfect flex"),
+-    SettingsEntry("Preload mochy", "App behaviour", "general_settings", "preload motion startup loading smooth transitions blur performance", R.string.settings_preload_animations),
++    SettingsEntry("Preload effects", "App behaviour", "general_settings", "preload motion startup loading smooth transitions blur performance", R.string.settings_preload_animations),
+     SettingsEntry("App language", "App behaviour", "general_settings", "language bahasa locale device system indonesia english translate", R.string.app_language),
+     SettingsEntry("Haptics", "App behaviour", "general_settings", "haptics vibration tactile feedback touch buzz click feel disable off", R.string.settings_haptics),
+     SettingsEntry("Haptic sensitivity", "App behaviour", "general_settings", "haptic sensitivity strength gentle strong vibration tactile intensity", R.string.settings_haptics_sensitivity),
+@@ -306,7 +303,7 @@ internal val SettingsIndex = listOf(
+     SettingsEntry("Dolby Atmos", "Audio Lab", "audio_fx", "atmos spatial surround 3d immersive"),
+     SettingsEntry("Playback speed", "Audio Lab", "audio_fx", "tempo pitch slowed nightcore preserve pitch"),
+     SettingsEntry("Exponential volume", "Audio Lab", "audio_fx", "volume curve logarithmic limit"),
+-    SettingsEntry("Modules", "Module Manager", "modules", "module manager modules looks sources packs integrations audio fx minigames plugin extension store", R.string.module_manager_title),
++    SettingsEntry("Modules", "Module Manager", "modules", "module manager modules looks sources packs integrations audio fx minigames plugin extension", R.string.module_manager_title),
+     SettingsEntry("App Manager", "Module Manager", com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute, "app manager nodes graph slots search home up next stream download lyrics song info covers canvas sync import share looks template", R.string.app_manager),
+     SettingsEntry("Apple Music", "Module Manager", "module/applemusic", "apple music itunes subscription stream aac playlists albums history"),
+     SettingsEntry("Spotify", "Module Manager", "module/spotify", "spotify module import playlists albums canvas links"),
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsGridView.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsGridView.kt
+index c28d1169..f20c12df 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsGridView.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/SettingsGridView.kt
+@@ -65,7 +65,6 @@ import androidx.lifecycle.LifecycleEventObserver
+ import androidx.lifecycle.LifecycleOwner
+ import androidx.navigation.NavBackStackEntry
+ import com.mochyy.mochymusic.R
+-import com.mochyy.mochymusic.modules.browser.ModuleFeed
+ import com.mochyy.mochymusic.ui.component.SettingsHighlight
+ import com.mochyy.mochymusic.ui.component.containerTransformSource
+ import com.mochyy.mochymusic.ui.component.rememberResourcePainter
+@@ -73,7 +72,6 @@ import com.mochyy.mochymusic.ui.motion.spring
+ import com.mochyy.mochymusic.ui.screens.devices.DeviceIntegrationRoute
+ import com.mochyy.mochymusic.ui.screens.settings.appmanager.AppManagerRoute
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.IntegrationsRoute
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleSettingsGridPages
+ import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
+ import com.mochyy.mochymusic.ui.screens.settings.storage.StorageRoute
+@@ -324,28 +322,6 @@ internal fun LazyListScope.settingsGridItems(
+                 artwork = { DeviceIntegrationCardArtwork() },
+             )
+ 
+-            if (ModuleFeed.FeedUrl.isNotBlank()) {
+-                SettingsGridCard(
+-                    title = stringResource(R.string.settings_module_store),
+-                    iconRes = R.drawable.puzzle,
+-                    selected = selected == ModuleBrowserRoute,
+-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(ModuleBrowserRoute) else null,
+-                    onClick = { openFromGridCard(ModuleBrowserRoute) },
+-                    modifier = Modifier.fillMaxWidth(),
+-                    artwork = {
+-                        Image(
+-                            painter = rememberResourcePainter(R.drawable.mochy_discord),
+-                            contentDescription = null,
+-                            contentScale = ContentScale.Fit,
+-                            modifier = Modifier
+-                                .align(Alignment.BottomEnd)
+-                                .padding(end = 18.dp, top = 8.dp)
+-                                .fillMaxHeight(),
+-                        )
+-                    },
+-                )
+-            }
+-
+             ModuleSettingsGridPages(
+                 open = openFromGridCard,
+                 selected = selected,
+@@ -529,28 +505,6 @@ internal fun SettingsGridContent(
+                 artwork = { DeviceIntegrationCardArtwork() },
+             )
+ 
+-            if (ModuleFeed.FeedUrl.isNotBlank()) {
+-                SettingsGridCard(
+-                    title = stringResource(R.string.settings_module_store),
+-                    iconRes = R.drawable.puzzle,
+-                    selected = selected == ModuleBrowserRoute,
+-                    transformKey = if (enableExpandTransform) settingsCardTransformKey(ModuleBrowserRoute) else null,
+-                    onClick = { openFromGridCard(ModuleBrowserRoute) },
+-                    modifier = Modifier.fillMaxWidth(),
+-                    artwork = {
+-                        Image(
+-                            painter = rememberResourcePainter(R.drawable.mochy_discord),
+-                            contentDescription = null,
+-                            contentScale = ContentScale.Fit,
+-                            modifier = Modifier
+-                                .align(Alignment.BottomEnd)
+-                                .padding(end = 18.dp, top = 8.dp)
+-                                .fillMaxHeight(),
+-                        )
+-                    },
+-                )
+-            }
+-
+             ModuleSettingsGridPages(
+                 open = openFromGridCard,
+                 selected = selected,
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AddNodeSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AddNodeSheet.kt
+index b0fced7b..74373224 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AddNodeSheet.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AddNodeSheet.kt
+@@ -42,16 +42,15 @@ internal fun PopupSheetState.showAddNodeSheet(
+     viewModel: AppManagerViewModel,
+     only: Slot?,
+     onPick: (Slot) -> Unit,
+-    onGetModules: () -> Unit,
+ ) {
+     var sheet: PopupSheetHandle? = null
+     sheet = showWithHandle {
+-        AddNodeContent(viewModel, only, onPick = { slot -> onPick(slot); sheet?.dismiss() }, onGetModules = { sheet?.dismiss(); onGetModules() })
++        AddNodeContent(viewModel, only, onPick = { slot -> onPick(slot); sheet?.dismiss() })
+     }
+ }
+ 
+ @Composable
+-private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick: (Slot) -> Unit, onGetModules: () -> Unit) {
++private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick: (Slot) -> Unit) {
+     val slots by viewModel.slots.collectAsState()
+     val navBottom = WindowInsets.stableSystemBars.asPaddingValues().calculateBottomPadding()
+     val shown = (if (only != null) listOf(only) else Slot.entries).mapNotNull { slots[it] }
+@@ -72,11 +71,6 @@ private fun AddNodeContent(viewModel: AppManagerViewModel, only: Slot?, onPick:
+         recommended.forEach { view -> SlotPickRow(view, onPick) }
+         if (rest.isNotEmpty()) GroupLabel(stringResource(R.string.graph_add_other))
+         rest.forEach { view -> SlotPickRow(view, onPick) }
+-        SheetOptionRow(
+-            title = stringResource(R.string.graph_get_modules),
+-            onClick = onGetModules,
+-            leading = { Box(Modifier.size(12.dp).clip(CircleShape).background(GraphColors.Soft)) },
+-        )
+     }
+ }
+ 
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AppManagerScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AppManagerScreen.kt
+index 2eb5a272..804cdaab 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AppManagerScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/appmanager/AppManagerScreen.kt
+@@ -61,11 +61,9 @@ import com.mochyy.mochymusic.ui.component.LocalPlayerBottomSheetState
+ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
+ import com.mochyy.mochymusic.ui.motion.tween
+ import com.mochyy.mochymusic.ui.screens.settings.integrations.integrationManageRoute
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.ModulesRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.moduleCategoryRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.moduleRoute
+-import com.mochyy.mochymusic.ui.screens.settings.modules.ModuleBrowserRoute
+ import com.mochyy.mochymusic.ui.screens.settings.modules.showFindModulesSheet
+ import com.mochyy.mochymusic.ui.theme.CircleShape
+ import com.mochyy.mochymusic.ui.theme.InterFontFamily
+@@ -164,7 +162,6 @@ fun AppManagerScreen(
+                     addModules = {
+                         overlay.showFindModulesSheet(
+                             viewModel = modulesViewModel,
+-                            onOpenStore = { navController.navigate(ModuleBrowserRoute) },
+                             onOpenSecurity = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute) },
+                         ) { id -> openModule(id) }
+                     },
+@@ -185,7 +182,6 @@ fun AppManagerScreen(
+                         overlay.showAddNodeSheet(
+                             viewModel, only,
+                             onPick = { slot -> viewModel.addNode(slot, spot, wide) },
+-                            onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                         )
+                     },
+                     setSplit = viewModel::setSplit,
+@@ -224,7 +220,6 @@ fun AppManagerScreen(
+                     overlay.showAddNodeSheet(
+                         viewModel, null,
+                         onPick = { slot -> viewModel.addNode(slot, Spot(center.x / density, center.y / density), wide) },
+-                        onGetModules = { navController.navigate(ModuleBrowserRoute) },
+                     )
+                 },
+             )
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt
 index 3fc8724e..c365c1f1 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/devspace/DevProfiles.kt
@@ -2636,6 +4243,156 @@ index 8a0dcecd..f41286a2 100644
              label = { target ->
                  when (target) {
                      PresenceButtonTarget.YOUTUBE_MUSIC -> context.getString(R.string.discord_target_youtube_music)
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/FindModulesSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/FindModulesSheet.kt
+index 161d60f1..bded38a6 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/FindModulesSheet.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/FindModulesSheet.kt
+@@ -11,7 +11,6 @@ import androidx.compose.animation.AnimatedContent
+ import androidx.compose.animation.fadeIn
+ import androidx.compose.animation.fadeOut
+ import androidx.compose.animation.togetherWith
+-import androidx.compose.foundation.Image
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.border
+ import androidx.compose.foundation.clickable
+@@ -44,7 +43,6 @@ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.draw.rotate
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.SolidColor
+-import androidx.compose.ui.layout.ContentScale
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+ import androidx.compose.ui.res.painterResource
+@@ -54,7 +52,6 @@ import androidx.compose.ui.text.TextStyle
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.input.ImeAction
+ import androidx.compose.ui.text.input.KeyboardType
+-import androidx.compose.ui.text.style.TextDecoration
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.em
+ import androidx.compose.ui.unit.sp
+@@ -69,11 +66,9 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
+ import com.mochyy.mochymusic.ui.component.PopupSheetState
+ import com.mochyy.mochymusic.ui.component.SheetPillButton
+ import com.mochyy.mochymusic.ui.component.TopToaster
+-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
+ import com.mochyy.mochymusic.ui.motion.tween
+ import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+ import com.mochyy.mochymusic.ui.screens.search.SearchColors
+-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
+ import com.mochyy.mochymusic.ui.theme.InterFontFamily
+ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+ import com.mochyy.mochymusic.viewmodels.ModulesViewModel
+@@ -81,7 +76,6 @@ import kotlinx.coroutines.launch
+ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+ 
+ internal val ProblemColor = Color(0xFFFF8A80)
+-private const val ModulesTroubleUrl = "https://mochy.fun/wiki/#modules-trouble"
+ 
+ // android file pickers have no mime type for custom .mochypck files, so accept all files and check magic bytes on open
+ internal val ZipTypes = arrayOf("*/*")
+@@ -89,7 +83,6 @@ internal val ZipTypes = arrayOf("*/*")
+ /** opens the sheet; [onAdded] gets the new module's id once it's in, to open its page */
+ fun PopupSheetState.showFindModulesSheet(
+     viewModel: ModulesViewModel,
+-    onOpenStore: (() -> Unit)? = null,
+     onOpenSecurity: () -> Unit,
+     onAdded: (String) -> Unit,
+ ) {
+@@ -101,12 +94,6 @@ fun PopupSheetState.showFindModulesSheet(
+                 sheet?.dismiss()
+                 onOpenSecurity()
+             },
+-            onOpenStore = onOpenStore?.let { open ->
+-                {
+-                    sheet?.dismiss()
+-                    open()
+-                }
+-            },
+             onAdded = { id ->
+                 sheet?.dismiss()
+                 onAdded(id)
+@@ -239,7 +226,6 @@ private sealed interface AddStep {
+ @Composable
+ private fun FindModulesContent(
+     viewModel: ModulesViewModel,
+-    onOpenStore: (() -> Unit)?,
+     onOpenSecurity: () -> Unit,
+     onAdded: (String) -> Unit,
+     onDismiss: () -> Unit,
+@@ -450,7 +436,6 @@ private fun FindModulesContent(
+                     problem = null
+                     step = AddStep.ByLink
+                 },
+-                onOpenStore = onOpenStore,
+                 onGoBack = onDismiss,
+             )
+ 
+@@ -490,7 +475,6 @@ private fun AddModuleHomeStep(
+     problem: String?,
+     onPickZip: () -> Unit,
+     onAddByLink: () -> Unit,
+-    onOpenStore: (() -> Unit)?,
+     onGoBack: () -> Unit,
+ ) {
+     ModuleSheetBody(onGoBack) {
+@@ -542,43 +526,6 @@ private fun AddModuleHomeStep(
+         }
+         problem?.let { ProblemText(it) }
+ 
+-        if (onOpenStore != null) {
+-            Spacer(Modifier.height(14.dp))
+-            Text(
+-                text = stringResource(R.string.modules_add_or),
+-                color = Color.White.copy(alpha = 0.65f),
+-                fontFamily = InterFontFamily,
+-                fontSize = 13.sp,
+-                modifier = Modifier.padding(start = 2.dp),
+-            )
+-            Spacer(Modifier.height(10.dp))
+-            Row(
+-                verticalAlignment = Alignment.CenterVertically,
+-                modifier = Modifier
+-                    .fillMaxWidth()
+-                    .clip(RoundedCornerShape(18.dp))
+-                    .background(Color(0xFF2B2B2F))
+-                    .clickable(enabled = !checking, onClick = onOpenStore)
+-                    .padding(horizontal = 14.dp, vertical = 12.dp),
+-            ) {
+-                Image(
+-                    painter = rememberResourcePainter(R.drawable.mochy_box),
+-                    contentDescription = null,
+-                    contentScale = ContentScale.Fit,
+-                    modifier = Modifier.size(50.dp),
+-                )
+-                Spacer(Modifier.width(14.dp))
+-                Text(
+-                    text = stringResource(R.string.settings_module_store),
+-                    color = Color.White,
+-                    fontFamily = InterFontFamily,
+-                    fontWeight = FontWeight.SemiBold,
+-                    fontSize = 18.sp,
+-                    letterSpacing = (-0.02).em,
+-                )
+-            }
+-        }
+-
+     }
+ }
+ 
+@@ -727,11 +674,7 @@ private fun AddModuleByLinkStep(
+                 fontFamily = InterFontFamily,
+                 fontSize = 13.sp,
+                 lineHeight = 18.sp,
+-                textDecoration = TextDecoration.Underline,
+-                modifier = Modifier
+-                    .clip(RoundedCornerShape(6.dp))
+-                    .clickable { context.openDevUrl(ModulesTroubleUrl) }
+-                    .padding(vertical = 2.dp),
++                modifier = Modifier.padding(vertical = 2.dp),
+             )
+         }
+ 
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleBrowserScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleBrowserScreen.kt
 index 7e4840b3..11eba6c0 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleBrowserScreen.kt
@@ -2658,6 +4415,18 @@ index 7e4840b3..11eba6c0 100644
                      }
                  }
                  if (person != null) {
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleCategoryScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleCategoryScreen.kt
+index ab47046b..6ad7756e 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleCategoryScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleCategoryScreen.kt
+@@ -90,7 +90,6 @@ fun ModuleCategoryScreen(navController: NavController, category: ModuleCategory,
+     val findMore = {
+         overlay.showFindModulesSheet(
+             viewModel = viewModel,
+-            onOpenStore = { navController.navigate(ModuleBrowserRoute) },
+             onOpenSecurity = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute) },
+         ) { id -> navController.navigate(moduleRoute(id)) }
+     }
 diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreGate.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreGate.kt
 index bf4e8903..40803498 100644
 --- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModuleStoreGate.kt
@@ -2682,6 +4451,164 @@ index bf4e8903..40803498 100644
 +            Spacer(Modifier.height(18.dp))
 +            PillButton(text = stringResource(R.string.module_store_fork_get), filled = true, onClick = { context.openDevUrl(ownPage) })
 +        }
+     }
+ }
+ 
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulesScreen.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulesScreen.kt
+index 2ac281a6..9daa1df0 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulesScreen.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ModulesScreen.kt
+@@ -2,7 +2,6 @@
+ 
+ package com.mochyy.mochymusic.ui.screens.settings.modules
+ 
+-import androidx.compose.foundation.Image
+ import androidx.compose.foundation.background
+ import androidx.compose.foundation.clickable
+ import androidx.compose.foundation.interaction.MutableInteractionSource
+@@ -43,8 +42,6 @@ import androidx.compose.ui.draw.clip
+ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.painter.Painter
+ import androidx.compose.ui.graphics.vector.rememberVectorPainter
+-import androidx.compose.ui.layout.ContentScale
+-import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.painterResource
+ import androidx.compose.ui.res.pluralStringResource
+ import androidx.compose.ui.res.stringResource
+@@ -59,9 +56,7 @@ import com.mochyy.mochymusic.modules.ModuleCategories
+ import com.mochyy.mochymusic.modules.ModuleCategory
+ import com.mochyy.mochymusic.ui.component.LocalZoomOutOverlayState
+ import com.mochyy.mochymusic.ui.component.hubCard
+-import com.mochyy.mochymusic.ui.component.rememberResourcePainter
+ import com.mochyy.mochymusic.ui.screens.settings.appmanager.appManagerRoute
+-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
+ import com.mochyy.mochymusic.ui.theme.CircleShape
+ import com.mochyy.mochymusic.ui.theme.InterFontFamily
+ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+@@ -73,9 +68,6 @@ const val ModulesRoute = "modules"
+ const val ModuleRoutePattern = "module/{id}"
+ fun moduleRoute(id: String) = "module/${android.net.Uri.encode(id)}"
+ 
+-/** how to make a module, the guide on mochy's wiki */
+-const val ModuleDocsUrl = "https://realidkroo.github.io/Mochy-Music/wiki/#modules-types"
+-
+ private val HubTileColor = Color(0xFF1A1A1D)
+ 
+ /** the shelves the hub shows, in the mockup's order */
+@@ -91,7 +83,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
+     val packs by viewModel.installedPacks.collectAsState()
+     val offered by viewModel.specials.offered.collectAsState()
+     val overlay = LocalZoomOutOverlayState.current
+-    val context = LocalContext.current
+     // lyrics, song info and tools have no tile of their own yet, so they count with sources
+     val counts = remember(entries, packs, offered) {
+         val byCategory = entries.groupingBy { ModuleCategories.of(it).onHub() }.eachCount()
+@@ -124,17 +115,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
+                 letterSpacing = (-0.03).em, color = Color.White,
+                 modifier = Modifier.padding(top = 10.dp, bottom = 8.dp),
+             )
+-            WideHubCard(
+-                title = stringResource(R.string.settings_module_store),
+-                leading = {
+-                    Image(
+-                        rememberResourcePainter(R.drawable.mochy_box), null,
+-                        contentScale = ContentScale.Fit,
+-                        modifier = Modifier.size(66.dp),
+-                    )
+-                },
+-                onClick = { navController.navigate(ModuleBrowserRoute) },
+-            )
+             HubShelves.chunked(columns).forEach { row ->
+                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                     row.forEach { category ->
+@@ -162,7 +142,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
+                         .clickable {
+                             overlay.showFindModulesSheet(
+                                 viewModel = viewModel,
+-                                onOpenStore = { navController.navigate(ModuleBrowserRoute) },
+                                 onOpenSecurity = { navController.navigate(com.mochyy.mochymusic.ui.screens.settings.SecuritySettingsRoute) },
+                             ) { id -> navController.navigate(moduleRoute(id)) }
+                         }
+@@ -174,11 +153,6 @@ fun ModulesScreen(navController: NavController, viewModel: ModulesViewModel = hi
+                     Text(stringResource(R.string.module_manager_add), fontFamily = InterFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, color = Color.White)
+                 }
+             }
+-            Text(
+-                stringResource(R.string.module_manager_make_one),
+-                fontFamily = InterFontFamily, fontSize = 12.sp, color = Color(0xFF8A8A8E),
+-                modifier = Modifier.align(Alignment.CenterHorizontally).clip(CircleShape).clickable { context.openDevUrl(ModuleDocsUrl) }.padding(10.dp),
+-            )
+         }
+     }
+ }
+diff --git a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ScriptWarningSheet.kt b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ScriptWarningSheet.kt
+index ba6e4afb..28b1a0e5 100644
+--- a/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ScriptWarningSheet.kt
++++ b/app/src/main/kotlin/com/mochyy/mochymusic/ui/screens/settings/modules/ScriptWarningSheet.kt
+@@ -21,7 +21,6 @@ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.res.stringResource
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.style.TextAlign
+-import androidx.compose.ui.text.style.TextDecoration
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.em
+ import androidx.compose.ui.unit.sp
+@@ -32,7 +31,6 @@ import com.mochyy.mochymusic.ui.component.PopupSheetHandle
+ import com.mochyy.mochymusic.ui.component.PopupSheetState
+ import com.mochyy.mochymusic.ui.component.SheetPillButton
+ import com.mochyy.mochymusic.ui.screens.audiolab.LabColors
+-import com.mochyy.mochymusic.ui.screens.settings.devspace.openDevUrl
+ import com.mochyy.mochymusic.ui.theme.CircleShape
+ import com.mochyy.mochymusic.ui.theme.InterFontFamily
+ import com.mochyy.mochymusic.ui.theme.RoundedCornerShape
+@@ -44,7 +42,6 @@ private val BlockAccent = Color(0xFFFF6B63)
+ private val BlockDiamond = Color(0xFFC56C6C)
+ private val BlockFill = Color(0x26FF453A)
+ private val WarningCardShape by squarable { RoundedCornerShape(20.dp) }
+-private const val MochyDevUrl = "https://mochy.dev"
+ 
+ // pops up before running or adding a script / code module so nobody installs sketchy stuff blind
+ internal fun PopupSheetState.showScriptWarningSheet(
+@@ -178,7 +175,6 @@ internal fun BlockedModuleContent(
+     onOpenSecurity: (() -> Unit)? = null,
+     onGoBack: () -> Unit,
+ ) {
+-    val context = LocalContext.current
+     ModuleSheetBody(onGoBack) {
+         WarningHeader(stringResource(R.string.modules_blocked_title))
+ 
+@@ -219,13 +215,13 @@ internal fun BlockedModuleContent(
+             Spacer(Modifier.height(24.dp))
+             SheetPillButton(stringResource(R.string.security_settings), onClick = onOpenSecurity)
+         }
+-        if (showHelp) BlockedHelp(creator, onOpenDevUrl = { context.openDevUrl(MochyDevUrl) })
++        if (showHelp) BlockedHelp(creator)
+     }
+ }
+ 
+ // what a person or the module's maker can do about a block
+ @Composable
+-private fun BlockedHelp(creator: String?, onOpenDevUrl: () -> Unit) {
++private fun BlockedHelp(creator: String?) {
+     Column {
+         Spacer(Modifier.height(24.dp))
+         Text(
+@@ -273,18 +269,6 @@ private fun BlockedHelp(creator: String?, onOpenDevUrl: () -> Unit) {
+             fontSize = 14.sp,
+             lineHeight = 20.sp,
+         )
+-        Text(
+-            text = stringResource(R.string.modules_blocked_dev_url),
+-            color = Color.White.copy(alpha = 0.9f),
+-            fontFamily = InterFontFamily,
+-            fontSize = 14.sp,
+-            textDecoration = TextDecoration.Underline,
+-            modifier = Modifier
+-                .padding(top = 2.dp)
+-                .clip(RoundedCornerShape(6.dp))
+-                .clickable(onClick = onOpenDevUrl)
+-                .padding(vertical = 2.dp),
+-        )
      }
  }
  

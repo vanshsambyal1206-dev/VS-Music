@@ -312,18 +312,12 @@ fun SearchScreen(
                     }
                 } else {
                     val suggestionViewModel: OnlineSearchSuggestionViewModel = hiltViewModel()
-                    val peopleViewModel: com.mochyy.mochymusic.viewmodels.PeopleSearchViewModel = hiltViewModel()
                     LaunchedEffect(active, query.text) {
                         if (active) {
                             suggestionViewModel.query.value = query.text
-                            peopleViewModel.query.value = query.text
                         }
                     }
-                    DisposableEffect(peopleViewModel) {
-                        onDispose { peopleViewModel.query.value = "" }
-                    }
                     val suggestionState by suggestionViewModel.viewState.collectAsStateWithLifecycle()
-                    val peopleState by peopleViewModel.state.collectAsStateWithLifecycle()
                     val density = androidx.compose.ui.platform.LocalDensity.current
                     val titleTravelPx = remember(density) { with(density) { SearchTitleBlockHeight.toPx() } }
                     Box(
@@ -354,9 +348,6 @@ fun SearchScreen(
                                 }
                             },
                             navController = navController,
-                            people = peopleState.people,
-                            myId = peopleState.myId,
-                            onToggleFollow = peopleViewModel::toggleFollow,
                         )
                     }
                 }
@@ -582,9 +573,6 @@ internal fun SearchActiveContent(
     navController: NavController,
     topPadding: Dp = searchActiveTopPadding(),
     expandedTop: Dp = 0.dp,
-    people: List<com.mochyy.mochymusic.social.SocialPerson> = emptyList(),
-    myId: String? = null,
-    onToggleFollow: ((com.mochyy.mochymusic.social.SocialPerson) -> Unit)? = null,
 ) {
     val playerConnection = LocalPlayerConnection.current
     val database = LocalDatabase.current
@@ -629,19 +617,16 @@ internal fun SearchActiveContent(
         .calculateBottomPadding()
 
     // keep recommendations & live suggestions fixed to the top whenever query changes or new top sections prepend
-    val handleSearch = query.trim().startsWith("@")
     LaunchedEffect(query) {
         listState.scrollToItem(0)
     }
-    val topAnchorKey = remember(query, handleSearch, state, people) {
+    val topAnchorKey = remember(query, state) {
         if (query.isEmpty()) {
             state.history.firstOrNull()?.query ?: state.recommendedSongs.firstOrNull()?.id
         } else {
-            (if (handleSearch) people.firstOrNull()?.id else null)
-                ?: state.libraryItems.firstOrNull()?.id
+            state.libraryItems.firstOrNull()?.id
                 ?: state.topMatches.firstOrNull()?.id
                 ?: state.suggestions.firstOrNull()
-                ?: people.firstOrNull()?.id
                 ?: state.items.firstOrNull()?.id
                 ?: state.recommendedSongs.firstOrNull()?.id
         }
@@ -717,42 +702,6 @@ internal fun SearchActiveContent(
             }
         } else {
             var renderedSection = false
-
-            fun addPeopleSection() {
-                if (people.isEmpty()) return
-                val ruleAbove = renderedSection
-                renderedSection = true
-                item(key = "mochy_users_header") {
-                    ArrivingRow("mochy_users_header", revealSeen) {
-                        if (ruleAbove) Spacer(modifier = Modifier.height(10.dp))
-                        SearchSectionHeader(
-                            title = stringResource(R.string.search_category_users),
-                            ruleAbove = ruleAbove,
-                        )
-                    }
-                }
-                items(
-                    items = people,
-                    key = { "mochy_user_${it.id}" },
-                    contentType = { "mochyUser" },
-                ) { person ->
-                    ArrivingRow("mochy_user_${person.id}", revealSeen) {
-                        com.mochyy.mochymusic.ui.screens.social.PersonRow(
-                            person = person,
-                            isMe = myId != null && person.id == myId,
-                            onOpen = {
-                                navController.navigate(com.mochyy.mochymusic.ui.screens.social.SocialRoutes.profile(person.handle))
-                            },
-                            onFollow = { onToggleFollow?.invoke(person) },
-                            textColor = SearchColors.Primary,
-                            softColor = SearchColors.Secondary,
-                        )
-                    }
-                }
-            }
-
-            // searching with @handle puts Mochy Users straight at the top
-            if (handleSearch) addPeopleSection()
 
             // on top, so nothing you're about to tap moves when the source answers
             if (answer.libraryItems.isNotEmpty()) {
@@ -895,8 +844,6 @@ internal fun SearchActiveContent(
                 }
             }
 
-            if (!handleSearch) addPeopleSection()
-
             val remaining = answer.items.filterNot { it == artist }
             if (remaining.isNotEmpty()) {
                 val ruleAbove = renderedSection
@@ -931,7 +878,7 @@ internal fun SearchActiveContent(
             }
 
             val nothingYet = answer.libraryItems.isEmpty() && answer.suggestions.isEmpty() && answer.items.isEmpty() &&
-                answer.topMatches.isEmpty() && answer.recommendedSongs.isEmpty() && people.isEmpty()
+                answer.topMatches.isEmpty() && answer.recommendedSongs.isEmpty()
             if (nothingYet || answer.isLoading) {
                 item(key = "suggest_loading") {
                     if (localOnly) {

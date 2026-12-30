@@ -90,11 +90,9 @@ fun LocalPlaylistMenu(
     val database = LocalDatabase.current
     val isYouTubePlaylist = playlist.playlist.browseId != null
     val imported by remember(database, playlist.id) { database.importedPlaylist(playlist.id) }.collectAsState(initial = null)
-    val (sharedPlaylists, canCreateMochyLink) = rememberPlaylistLinkDeps()
-    val mochyUrl = playlist.playlist.remoteId?.let { com.mochyy.mochymusic.social.SharedPlaylists.webUrl(it) }
     val ytUrl = remember(playlist.playlist.browseId, imported) { youtubePlaylistUrl(playlist.playlist.browseId, imported) }
     val externalUrl = remember(imported) { externalPlaylistUrl(imported) }
-    val shareUrl = mochyUrl ?: ytUrl ?: externalUrl
+    val shareUrl = ytUrl ?: externalUrl
     val resync = rememberPlaylistResync(playlist.id, playlist.playlist.browseId, navController, onDismiss)
     val profileShare = com.mochyy.mochymusic.ui.screens.social.rememberLocalPlaylistProfileShare(
         playlistId = playlist.id,
@@ -338,18 +336,6 @@ fun LocalPlaylistMenu(
                             title = { Text(stringResource(R.string.playlist_collaborate)) },
                             icon = { Icon(painter = painterResource(R.drawable.group_add), contentDescription = null) },
                             onClick = onCollaborate,
-                        )
-                    )
-                }
-
-                if (playlist.playlist.remoteId != null || canCreateMochyLink) {
-                    add(
-                        copyMochyPlaylistLinkItem(
-                            context = context,
-                            title = playlist.playlist.name,
-                            existingRemoteId = playlist.playlist.remoteId,
-                            onCreateLink = { done -> sharedPlaylists.shareLinkSoon(playlist.id, done) },
-                            onDismiss = onDismiss,
                         )
                     )
                 }
